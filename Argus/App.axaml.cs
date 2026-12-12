@@ -1,8 +1,11 @@
+using Argus.Options;
 using Argus.ViewModels;
 using Argus.Views;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Argus;
 
@@ -15,9 +18,26 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        var collection = new ServiceCollection();
+
+        collection.AddLogging(b => b.AddConsole());
+
+        collection.AddTransient<MainViewModel>();
+
+        var os = new OptionsService();
+        os.Load();
+
+        collection.AddSingleton<IOptions>(os);
+        collection.AddSingleton<IWritableOptions>(os);
+        collection.AddSingleton<IBiosOptionsService>(os);
+
+        var services = collection.BuildServiceProvider();
+
+        var viewModel = services.GetRequiredService<MainViewModel>();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow { DataContext = new MainViewModel() };
+            desktop.MainWindow = new MainWindow { DataContext = viewModel };
         }
 
         base.OnFrameworkInitializationCompleted();

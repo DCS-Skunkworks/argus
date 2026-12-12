@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Argus.Options;
 
-public class BiosOptions
+public class BiosOptions : IBiosOptions
 {
     private const string ScriptsFolderName = "Scripts";
     private const string DcsBiosFolderName = "DCS-BIOS";
