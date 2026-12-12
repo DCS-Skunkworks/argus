@@ -3,6 +3,7 @@
   <component name="AvaloniaProject">
     <option name="projectPerEditor">
       <map>
+        <entry key="Argus/App.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Views/MainWindow.axaml" value="Argus/Argus.csproj" />
       </map>
     </option>
