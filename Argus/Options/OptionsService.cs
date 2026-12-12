@@ -1,9 +1,9 @@
 ﻿using System;
 using System.IO;
+using System.IO.Abstractions;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Argus.Options.Bios;
-using Argus.Options.File;
 
 namespace Argus.Options;
 
@@ -23,9 +23,9 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory)
 
     public async Task Load()
     {
-        if (fileSystem.Exists(_saveLocation))
+        if (fileSystem.File.Exists(_saveLocation))
         {
-            var contents = await fileSystem.ReadFileAsync(_saveLocation);
+            var contents = await fileSystem.File.ReadAllTextAsync(_saveLocation);
             var data = JsonSerializer.Deserialize<ApplicationOptions>(contents);
             _options = data ?? await LoadDefaultOptions();
         }
@@ -46,9 +46,9 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory)
     {
         changeOptions(_options);
         var contents = JsonSerializer.Serialize(_options);
-        fileSystem.CreateDirectory(saveDirectory);
+        fileSystem.Directory.CreateDirectory(saveDirectory);
 
-        await fileSystem.WriteFileAsync(_saveLocation, contents);
+        await fileSystem.File.WriteAllTextAsync(_saveLocation, contents);
     }
 
     public async Task Reset()

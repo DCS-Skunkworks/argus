@@ -1,8 +1,9 @@
-﻿using System.Text.Json;
+﻿using System.IO.Abstractions;
+using System.IO.Abstractions.TestingHelpers;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Argus.Options;
 using Argus.Options.Bios;
-using Argus.Options.File;
 
 namespace ArgusTests.Options;
 
@@ -13,7 +14,7 @@ public class OptionsServiceTests
     [Fact]
     public async Task Load_ExistingOptions_ReturnsOptions()
     {
-        var fs = new MemoryFileSystem();
+        var fs = new MockFileSystem();
         var expected = new ApplicationOptions
         {
             Bios = new BiosOptions
@@ -33,7 +34,7 @@ public class OptionsServiceTests
             Theme = Theme.Dark,
         };
 
-        fs.WriteFileAsync(SettingsFileName, JsonSerializer.Serialize(expected));
+        await fs.File.WriteAllTextAsync(SettingsFileName, JsonSerializer.Serialize(expected));
 
         var os = new OptionsService(fs, string.Empty);
         await os.Load();
@@ -52,7 +53,7 @@ public class OptionsServiceTests
     [Fact]
     public async Task Reset_Options_Resets()
     {
-        var fs = new MemoryFileSystem();
+        var fs = new MockFileSystem();
         var os = await NewOptionsService(fs);
 
         const Theme newTheme = Theme.Dark;
@@ -67,7 +68,7 @@ public class OptionsServiceTests
     [Fact]
     public async Task Save_Options_Saves()
     {
-        var fs = new MemoryFileSystem();
+        var fs = new MockFileSystem();
         var os = await NewOptionsService(fs);
         await os.Load();
 
@@ -81,53 +82,9 @@ public class OptionsServiceTests
 
     private static async Task<OptionsService> NewOptionsService(IFileSystem? fs = null)
     {
-        fs ??= new MemoryFileSystem();
-        var os = new OptionsService(fs, string.Empty);
+        fs ??= new MockFileSystem();
+        var os = new OptionsService(fs, "dir");
         await os.Load();
         return os;
-    }
-
-    private class MemoryFileSystem : IFileSystem
-    {
-        private readonly Dictionary<string, string> _files = [];
-
-        public Task<string> ReadFileAsync(string path)
-        {
-            return Task.FromResult(_files[path]);
-        }
-
-        public Task WriteFileAsync(string path, string contents)
-        {
-            _files[path] = contents;
-            return Task.CompletedTask;
-        }
-
-        public async IAsyncEnumerable<string> ReadLinesAsync(string path)
-        {
-            foreach (var line in await ReadAllLinesAsync(path))
-            {
-                yield return line;
-            }
-        }
-
-        public async Task<string[]> ReadAllLinesAsync(string path)
-        {
-            return (await ReadFileAsync(path)).Split(Environment.NewLine);
-        }
-
-        public async Task WriteAllLinesAsync(string path, IEnumerable<string> contents)
-        {
-            await WriteFileAsync(path, string.Join(Environment.NewLine, contents));
-        }
-
-        public void CreateDirectory(string path)
-        {
-            // no-op
-        }
-
-        public bool Exists(string path)
-        {
-            return _files.ContainsKey(path);
-        }
     }
 }
