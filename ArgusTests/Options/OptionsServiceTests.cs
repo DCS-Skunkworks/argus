@@ -11,7 +11,7 @@ public class OptionsServiceTests
     private const string SettingsFileName = "settings.json";
 
     [Fact]
-    public void Load_ExistingOptions_ReturnsOptions()
+    public async Task Load_ExistingOptions_ReturnsOptions()
     {
         var fs = new MemoryFileSystem();
         var expected = new ApplicationOptions
@@ -33,57 +33,57 @@ public class OptionsServiceTests
             Theme = Theme.Dark,
         };
 
-        fs.WriteFile(SettingsFileName, JsonSerializer.Serialize(expected));
+        fs.WriteFileAsync(SettingsFileName, JsonSerializer.Serialize(expected));
 
         var os = new OptionsService(fs, string.Empty);
-        os.Load();
+        await os.Load();
 
         Assert.Equivalent(expected, os.ApplicationOptions);
     }
 
     [Fact]
-    public void Load_NewOptions_ReturnsDefault()
+    public async Task Load_NewOptions_ReturnsDefault()
     {
-        var options = NewOptionsService();
+        var options = await NewOptionsService();
 
         Assert.Equivalent(ApplicationOptions.Default(), options.ApplicationOptions);
     }
 
     [Fact]
-    public void Reset_Options_Resets()
+    public async Task Reset_Options_Resets()
     {
         var fs = new MemoryFileSystem();
-        var os = NewOptionsService(fs);
+        var os = await NewOptionsService(fs);
 
         const Theme newTheme = Theme.Dark;
 
-        os.Save(o => o.Theme = newTheme);
-        os.Reset();
+        await os.Save(o => o.Theme = newTheme);
+        await os.Reset();
 
-        os = NewOptionsService(fs);
+        os = await NewOptionsService(fs);
         Assert.Equivalent(ApplicationOptions.Default(), os.ApplicationOptions);
     }
 
     [Fact]
-    public void Save_Options_Saves()
+    public async Task Save_Options_Saves()
     {
         var fs = new MemoryFileSystem();
-        var os = NewOptionsService(fs);
-        os.Load();
+        var os = await NewOptionsService(fs);
+        await os.Load();
 
         const Theme newTheme = Theme.Dark;
 
-        os.Save(o => o.Theme = newTheme);
+        await os.Save(o => o.Theme = newTheme);
 
-        var options = NewOptionsService(fs);
+        var options = await NewOptionsService(fs);
         Assert.Equal(newTheme, options.ApplicationOptions.Theme);
     }
 
-    private static OptionsService NewOptionsService(IFileSystem? fs = null)
+    private static async Task<OptionsService> NewOptionsService(IFileSystem? fs = null)
     {
         fs ??= new MemoryFileSystem();
         var os = new OptionsService(fs, string.Empty);
-        os.Load();
+        await os.Load();
         return os;
     }
 
@@ -91,14 +91,33 @@ public class OptionsServiceTests
     {
         private readonly Dictionary<string, string> _files = [];
 
-        public string ReadFile(string path)
+        public Task<string> ReadFileAsync(string path)
         {
-            return _files[path];
+            return Task.FromResult(_files[path]);
         }
 
-        public void WriteFile(string path, string contents)
+        public Task WriteFileAsync(string path, string contents)
         {
             _files[path] = contents;
+            return Task.CompletedTask;
+        }
+
+        public async IAsyncEnumerable<string> ReadLinesAsync(string path)
+        {
+            foreach (var line in await ReadAllLinesAsync(path))
+            {
+                yield return line;
+            }
+        }
+
+        public async Task<string[]> ReadAllLinesAsync(string path)
+        {
+            return (await ReadFileAsync(path)).Split(Environment.NewLine);
+        }
+
+        public async Task WriteAllLinesAsync(string path, IEnumerable<string> contents)
+        {
+            await WriteFileAsync(path, string.Join(Environment.NewLine, contents));
         }
 
         public void CreateDirectory(string path)

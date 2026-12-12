@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Argus.Options.Bios;
 using Argus.Options.File;
 
@@ -20,38 +21,38 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory)
 
     public IBiosOptions BiosOptions => ApplicationOptions.Bios;
 
-    public void Load()
+    public async Task Load()
     {
         if (fileSystem.Exists(_saveLocation))
         {
-            var contents = fileSystem.ReadFile(_saveLocation);
+            var contents = await fileSystem.ReadFileAsync(_saveLocation);
             var data = JsonSerializer.Deserialize<ApplicationOptions>(contents);
-            _options = data ?? LoadDefaultOptions();
+            _options = data ?? await LoadDefaultOptions();
         }
         else
         {
-            LoadDefaultOptions();
+            await LoadDefaultOptions();
         }
     }
 
-    private ApplicationOptions LoadDefaultOptions()
+    private async Task<ApplicationOptions> LoadDefaultOptions()
     {
         _options = ApplicationOptions.Default();
-        Save(_ => { });
+        await Save(_ => { });
         return _options;
     }
 
-    public void Save(Action<ApplicationOptions> changeOptions)
+    public async Task Save(Action<ApplicationOptions> changeOptions)
     {
         changeOptions(_options);
         var contents = JsonSerializer.Serialize(_options);
         fileSystem.CreateDirectory(saveDirectory);
 
-        fileSystem.WriteFile(_saveLocation, contents);
+        await fileSystem.WriteFileAsync(_saveLocation, contents);
     }
 
-    public void Reset()
+    public async Task Reset()
     {
-        LoadDefaultOptions();
+        await LoadDefaultOptions();
     }
 }

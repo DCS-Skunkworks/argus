@@ -1,15 +1,33 @@
-﻿namespace Argus.Options.File;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Argus.Options.File;
 
 public class FileSystem : IFileSystem
 {
-    public string ReadFile(string path)
+    public async Task<string> ReadFileAsync(string path)
     {
-        return System.IO.File.ReadAllText(path);
+        return await System.IO.File.ReadAllTextAsync(path);
     }
 
-    public void WriteFile(string path, string contents)
+    public async Task WriteFileAsync(string path, string contents)
     {
-        System.IO.File.WriteAllText(path, contents);
+        await System.IO.File.WriteAllTextAsync(path, contents);
+    }
+
+    public IAsyncEnumerable<string> ReadLinesAsync(string path)
+    {
+        return System.IO.File.ReadLinesAsync(path);
+    }
+
+    public async Task<string[]> ReadAllLinesAsync(string path)
+    {
+        return await System.IO.File.ReadAllLinesAsync(path);
+    }
+
+    public async Task WriteAllLinesAsync(string path, IEnumerable<string> contents)
+    {
+        await System.IO.File.WriteAllLinesAsync(path, contents);
     }
 
     public void CreateDirectory(string path)

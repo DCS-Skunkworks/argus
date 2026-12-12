@@ -1,9 +1,10 @@
 using System;
+using System.Threading.Tasks;
 
 namespace Argus.Options;
 
 public interface IWritableOptions : IOptions
 {
-    void Save(Action<ApplicationOptions> changeOptions);
-    void Reset();
+    Task Save(Action<ApplicationOptions> changeOptions);
+    Task Reset();
 }

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using Argus.Options;
 using Argus.Options.Bios;
 using Argus.Options.File;
@@ -30,7 +31,8 @@ public partial class App : Application
 
         var fs = new FileSystem();
         var os = new OptionsService(fs, SaveDirectory());
-        os.Load();
+        var loadTask = new Task(async () => await os.Load());
+        loadTask.RunSynchronously();
 
         collection.AddSingleton<IOptions>(os);
         collection.AddSingleton<IWritableOptions>(os);
