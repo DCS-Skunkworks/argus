@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace Argus.Options;
+namespace Argus.Options.Bios;
 
 public interface IBiosOptions
 {

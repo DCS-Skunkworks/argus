@@ -1,19 +1,19 @@
 ﻿using System;
 using System.IO;
 using System.Text.Json;
+using Argus.Options.Bios;
+using Argus.Options.File;
 
 namespace Argus.Options;
 
-public class OptionsService : IWritableOptions, IBiosOptionsService
+public class OptionsService(IFileSystem fileSystem, string saveDirectory)
+    : IWritableOptions,
+        IBiosOptionsService
 {
-    private static readonly string SaveDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "Argus"
-    );
-    private static readonly string SaveLocation = Path.Combine(SaveDirectory, "settings.json");
+    private readonly string _saveLocation = Path.Combine(saveDirectory, "settings.json");
 
     // set in Load()
-    private ApplicationOptions _options = null!;
+    private ApplicationOptions _options = ApplicationOptions.Default();
 
     public ApplicationOptions ApplicationOptions =>
         _options ?? throw new Exception("Options not yet loaded");
@@ -22,9 +22,9 @@ public class OptionsService : IWritableOptions, IBiosOptionsService
 
     public void Load()
     {
-        if (File.Exists(SaveLocation))
+        if (fileSystem.Exists(_saveLocation))
         {
-            var contents = File.ReadAllText(SaveLocation);
+            var contents = fileSystem.ReadFile(_saveLocation);
             var data = JsonSerializer.Deserialize<ApplicationOptions>(contents);
             _options = data ?? LoadDefaultOptions();
         }
@@ -45,9 +45,9 @@ public class OptionsService : IWritableOptions, IBiosOptionsService
     {
         changeOptions(_options);
         var contents = JsonSerializer.Serialize(_options);
-        Directory.CreateDirectory(SaveDirectory);
+        fileSystem.CreateDirectory(saveDirectory);
 
-        File.WriteAllText(SaveLocation, contents);
+        fileSystem.WriteFile(_saveLocation, contents);
     }
 
     public void Reset()

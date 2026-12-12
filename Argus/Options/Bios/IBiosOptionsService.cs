@@ -1,4 +1,4 @@
-﻿namespace Argus.Options;
+﻿namespace Argus.Options.Bios;
 
 public interface IBiosOptionsService
 {

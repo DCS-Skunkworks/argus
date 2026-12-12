@@ -1,4 +1,8 @@
+using System;
+using System.IO;
 using Argus.Options;
+using Argus.Options.Bios;
+using Argus.Options.File;
 using Argus.ViewModels;
 using Argus.Views;
 using Avalonia;
@@ -24,7 +28,8 @@ public partial class App : Application
 
         collection.AddTransient<MainViewModel>();
 
-        var os = new OptionsService();
+        var fs = new FileSystem();
+        var os = new OptionsService(fs, SaveDirectory());
         os.Load();
 
         collection.AddSingleton<IOptions>(os);
@@ -41,5 +46,13 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static string SaveDirectory()
+    {
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "Argus"
+        );
     }
 }
