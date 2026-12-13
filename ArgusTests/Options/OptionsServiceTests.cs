@@ -34,7 +34,11 @@ public class OptionsServiceTests
             Theme = Theme.Dark,
         };
 
-        await fs.File.WriteAllTextAsync(SettingsFileName, JsonSerializer.Serialize(expected));
+        await fs.File.WriteAllTextAsync(
+            SettingsFileName,
+            JsonSerializer.Serialize(expected),
+            TestContext.Current.CancellationToken
+        );
 
         var os = new OptionsService(fs, string.Empty);
         await os.Load();
