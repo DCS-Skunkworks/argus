@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO.Abstractions;
 using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
@@ -9,11 +8,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Argus.Bios.Installer.Github;
 
-public class GithubClient(
-    IHttpClientFactory httpClientFactory,
-    IFileSystem fileSystem,
-    ILogger<GithubClient> log
-) : IGithubClient
+public class GithubClient(IHttpClientFactory httpClientFactory, ILogger<GithubClient> log)
+    : IGithubClient
 {
     private const string LatestReleaseUrl =
         "https://api.github.com/repos/DCS-Skunkworks/dcs-bios/releases/latest";
