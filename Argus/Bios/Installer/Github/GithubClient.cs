@@ -30,35 +30,30 @@ public class GithubClient(
         {
             // probably a github rate limit. we'll just skip for now
             // network can also be offline
-            log.LogWarning("exception fetching latest version from github: {Exception}", ex);
+            log.LogError("exception fetching latest version from github: {Exception}", ex);
             return null;
         }
     }
 
-    public async Task<IDirectoryInfo?> DownloadRelease(GithubReleaseResponse release)
+    public async Task<bool> DownloadRelease(string assetUrl, string path)
     {
-        log.LogInformation("downloading latest version of dcs-bios");
-        var latestRelease = release;
-
-        var asset = latestRelease.Assets.FirstOrDefault(a =>
-            a.Name == $"DCS-BIOS_{latestRelease.TagName}.zip"
-        );
-
-        if (asset is null)
+        try
         {
-            log.LogWarning("unable to find release asset");
-            return null;
+            var client = httpClientFactory.CreateClient();
+            var result = await client.GetAsync(assetUrl);
+            await using var contentStream = await result.Content.ReadAsStreamAsync();
+            await using var zip = new ZipArchive(contentStream);
+
+            await zip.ExtractToDirectoryAsync(path);
+        }
+        catch (Exception ex)
+        {
+            // probably a github rate limit. we'll just skip for now
+            // network can also be offline
+            log.LogError("exception downloading release from github: {Exception}", ex);
+            return false;
         }
 
-        var client = httpClientFactory.CreateClient();
-        var result = await client.GetAsync(asset.BrowserDownloadUrl);
-        await using var contentStream = await result.Content.ReadAsStreamAsync();
-        await using var zip = new ZipArchive(contentStream);
-
-        var temporaryDownloadLocation = fileSystem.Directory.CreateTempSubdirectory();
-        // todo: figure out a way to test this
-        await zip.ExtractToDirectoryAsync(temporaryDownloadLocation.FullName);
-
-        return temporaryDownloadLocation;
+        return true;
     }
 }

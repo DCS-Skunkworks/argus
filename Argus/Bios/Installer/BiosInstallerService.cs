@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -8,6 +7,11 @@ using System.Threading.Tasks;
 using Argus.Bios.Installer.Github;
 using Argus.Options.Bios;
 using Microsoft.Extensions.Logging;
+using CurrentVersionResult = Argus.Core.Result<
+    Argus.Bios.Installer.CurrentVersionStatus,
+    System.Version
+>;
+using DownloadResult = Argus.Core.Result<Argus.Bios.Installer.DownloadStatus, string>;
 
 namespace Argus.Bios.Installer;
 
@@ -22,21 +26,18 @@ public class BiosInstallerService(
 
     private static readonly Regex BiosConfigVersionMatcher = Regexer.BiosConfigVersionRegex();
 
-    public async Task<UpdateResponse> CheckForUpdates()
+    public async Task<GithubReleaseResponse?> GetLatestRelease()
     {
-        var latestRelease = await githubClient.GetLatestRelease();
-        var currentVersion = await GetCurrentVersion();
-
-        return new UpdateResponse(currentVersion, latestRelease);
+        return await githubClient.GetLatestRelease();
     }
 
-    private async Task<Version?> GetCurrentVersion()
+    public async Task<CurrentVersionResult> GetCurrentVersion()
     {
         var dcsBiosPath = options.BiosOptions.DcsBiosPath;
 
         if (dcsBiosPath is null)
         {
-            return null;
+            return CurrentVersionResult.Fail(CurrentVersionStatus.DcsBiosPathNotConfigured);
         }
 
         var configFilePath = Environment.ExpandEnvironmentVariables(
@@ -45,76 +46,73 @@ public class BiosInstallerService(
 
         if (!fileSystem.File.Exists(configFilePath))
         {
-            return null;
+            return CurrentVersionResult.Fail(CurrentVersionStatus.ConfigFileNotFound);
         }
 
         var biosConfigLines = fileSystem.File.ReadLinesAsync(configFilePath);
-        var configLine = await biosConfigLines
+        var versionLine = await biosConfigLines
             .Select(l => l.Trim())
             .Select(l => BiosConfigVersionMatcher.Match(l))
             .FirstOrDefaultAsync(m => m.Success);
 
-        if (configLine is null)
+        if (versionLine is null)
         {
-            return null;
+            return CurrentVersionResult.Fail(CurrentVersionStatus.VersionLineNotFound);
         }
 
-        var currentVersion = configLine.Groups[1].Value;
-        var currentVersionAsVersion = Version.TryParse(currentVersion, out var v) ? v : null;
-
-        return currentVersionAsVersion;
+        var currentVersion = versionLine.Groups[1].Value;
+        return Version.TryParse(currentVersion, out var v)
+            ? CurrentVersionResult.Success(v)
+            : CurrentVersionResult.Fail(CurrentVersionStatus.InvalidVersion);
     }
 
-    public async Task DownloadAndInstall(GithubReleaseResponse release)
+    public async Task<DownloadResult> Download(GithubReleaseResponse release)
     {
-        var location = await Download(release);
+        var location = fileSystem.Directory.CreateTempSubdirectory();
 
-        if (location is null)
+        log.LogInformation("downloading latest version of dcs-bios");
+
+        var asset = release.Assets.FirstOrDefault(a => a.Name == $"DCS-BIOS_{release.TagName}.zip");
+
+        if (asset is null)
         {
-            log.LogError("Error downloading new dcs-bios version");
-            return;
+            log.LogWarning("unable to find release asset");
+            return DownloadResult.Fail(DownloadStatus.AssetNotFound);
+        }
+
+        var downloadSuccess = await githubClient.DownloadRelease(
+            asset.BrowserDownloadUrl,
+            location.FullName
+        );
+
+        if (!downloadSuccess)
+        {
+            fileSystem.Directory.Delete(location.FullName, true);
+
+            return DownloadResult.Fail(DownloadStatus.DownloadFailed);
         }
 
         log.LogInformation("downloaded dcs-bios to {Path}", location.FullName);
 
-        try
-        {
-            await Install(location);
-        }
-        finally
-        {
-            log.LogInformation("removing temporary directory {Path}", location.FullName);
-            fileSystem.Directory.Delete(location.FullName, true);
-        }
+        return DownloadResult.Success(location.FullName);
     }
 
-    private async Task<IDirectoryInfo?> Download(GithubReleaseResponse release)
-    {
-        return await githubClient.DownloadRelease(release);
-    }
-
-    private async Task Install(IDirectoryInfo downloadLocation)
+    public async Task<InstallStatus> Install(string downloadPath)
     {
         var biosPath = options.BiosOptions.DcsBiosPath;
 
         if (biosPath is null)
         {
             log.LogWarning("unable to download dcs-bios without valid path");
-            return;
+            return InstallStatus.DcsBiosPathNotConfigured;
         }
 
-        var temporaryInstallLocation = fileSystem.Path.Combine(
-            downloadLocation.FullName,
-            "DCS-BIOS"
-        );
+        var temporaryInstallLocation = fileSystem.Path.Combine(downloadPath, "DCS-BIOS");
 
         if (!fileSystem.Directory.Exists(temporaryInstallLocation))
         {
-            log.LogError(
-                "temporary download directory empty {Directory}",
-                downloadLocation.FullName
-            );
-            return;
+            log.LogError("temporary download directory empty {Directory}", downloadPath);
+            return InstallStatus.DownloadDirectoryEmpty;
         }
 
         var installLocation = Environment.ExpandEnvironmentVariables(biosPath);
@@ -131,16 +129,31 @@ public class BiosInstallerService(
 
         fileSystem.Directory.Move(temporaryInstallLocation, installLocation);
 
-        await UpdateExportLua();
+        var updateExportLuaResult = await UpdateExportLua();
+
+        if (updateExportLuaResult is UpdateExportLuaResult.Success)
+        {
+            log.LogInformation("removing temporary directory {Path}", downloadPath);
+            fileSystem.Directory.Delete(downloadPath, true);
+        }
+
+        return updateExportLuaResult switch
+        {
+            UpdateExportLuaResult.Success => InstallStatus.Success,
+            UpdateExportLuaResult.NoDcsBiosScriptsPath => InstallStatus.DcsBiosPathNotConfigured,
+            UpdateExportLuaResult.InvalidFormat => InstallStatus.InvalidExportLuaFormat,
+            _ => throw new ArgumentOutOfRangeException(nameof(updateExportLuaResult)),
+        };
     }
 
-    private async Task UpdateExportLua()
+    private async Task<UpdateExportLuaResult> UpdateExportLua()
     {
         var scriptsPath = options.BiosOptions.DcsScriptsPath;
         if (scriptsPath is null)
         {
+            // this shouldn't be reachable if called from Install where DcsPath is already checked
             log.LogWarning("no scripts path present, unable to update export.lua");
-            return;
+            return UpdateExportLuaResult.NoDcsBiosScriptsPath;
         }
 
         scriptsPath = Environment.ExpandEnvironmentVariables(scriptsPath);
@@ -157,7 +170,7 @@ public class BiosInstallerService(
         if (!fileSystem.File.Exists(exportLuaPath))
         {
             await fileSystem.File.WriteAllLinesAsync(exportLuaPath, contents);
-            return;
+            return UpdateExportLuaResult.Success;
         }
 
         var exportLuaContents = await fileSystem.File.ReadAllLinesAsync(exportLuaPath);
@@ -174,7 +187,7 @@ public class BiosInstallerService(
                 if (end < i)
                 {
                     log.LogError("invalid export.lua format, aborting update");
-                    return;
+                    return UpdateExportLuaResult.InvalidFormat;
                 }
 
                 i = end;
@@ -202,6 +215,8 @@ public class BiosInstallerService(
         }
 
         await fileSystem.File.WriteAllLinesAsync(exportLuaPath, newExportLuaLines);
+
+        return UpdateExportLuaResult.Success;
     }
 }
 
@@ -213,4 +228,19 @@ internal static partial class Regexer
         """
     )]
     internal static partial Regex BiosConfigVersionRegex();
+}
+
+internal enum UpdateExportLuaResult
+{
+    Success,
+
+    /// <summary>
+    /// The DCS-BIOS path has not been configured.
+    /// </summary>
+    NoDcsBiosScriptsPath,
+
+    /// <summary>
+    /// The Export.lua file contained a sentinel start string, but no sentinel end string.
+    /// </summary>
+    InvalidFormat,
 }

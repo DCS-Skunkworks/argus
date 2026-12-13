@@ -9,95 +9,22 @@ namespace ArgusTests.Bios.Installer;
 
 public class BiosInstallerServiceTests
 {
-    #region CheckForUpdates
+    #region GetLatestRelease
+
+    // passthrough to GitHub API, nothing to test
+
+    #endregion
+
+    #region GetCurrentVersion
 
     [Fact]
-    public async Task CheckForUpdates_UnableToFetchLatestVersion()
+    public async Task GetCurrentVersion_Success()
     {
-        // no latest release
-        var githubClient = new MockGithubClient(null);
+        const string installedVersion = "1.2.3";
+
         var fs = new MockFileSystem();
-        var service = new BiosInstallerService(
-            githubClient,
-            await NewOptionsService(fs),
-            fs,
-            new NullLogger<BiosInstallerService>()
-        );
-        var response = await service.CheckForUpdates();
-
-        Assert.Equal(UpdateResponse.UpdateStatus.UnableToFetchLatestVersion, response.Status);
-    }
-
-    [Fact]
-    public async Task CheckForUpdates_UnableToFetchLatestVersion_InvalidTag()
-    {
-        // tag name must start with "v"
-        var latestRelease = new GithubReleaseResponse(
-            "tagName",
-            "DCS-BIOS v1.2.3",
-            false,
-            false,
-            string.Empty,
-            []
-        );
-        var githubClient = new MockGithubClient(latestRelease);
-        var fs = new MockFileSystem();
-        var service = new BiosInstallerService(
-            githubClient,
-            await NewOptionsService(fs),
-            fs,
-            new NullLogger<BiosInstallerService>()
-        );
-        var response = await service.CheckForUpdates();
-
-        Assert.Equal(UpdateResponse.UpdateStatus.UnableToFetchLatestVersion, response.Status);
-    }
-
-    [Fact]
-    public async Task CheckForUpdates_BiosNotInstalled()
-    {
-        var latestRelease = new GithubReleaseResponse(
-            "v1.2.3",
-            "DCS-BIOS v1.2.3",
-            false,
-            false,
-            string.Empty,
-            []
-        );
-        var githubClient = new MockGithubClient(latestRelease);
-        // fs has no bios config file
-        var fs = new MockFileSystem();
-        var service = new BiosInstallerService(
-            githubClient,
-            await NewOptionsService(fs),
-            fs,
-            new NullLogger<BiosInstallerService>()
-        );
-        var response = await service.CheckForUpdates();
-
-        Assert.Equal(UpdateResponse.UpdateStatus.BiosNotInstalled, response.Status);
-    }
-
-    [Theory]
-    [InlineData("0.10.0")]
-    [InlineData("1.2.2")]
-    [InlineData("1.2")]
-    public async Task CheckForUpdates_InstalledOutdatedVersion(string installedVersion)
-    {
-        var latestRelease = new GithubReleaseResponse(
-            "v1.2.3",
-            "DCS-BIOS v1.2.3",
-            false,
-            false,
-            string.Empty,
-            []
-        );
-        var githubClient = new MockGithubClient(latestRelease);
-        // fs has no bios config file
-        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
         var os = await NewOptionsService(fs);
-        await os.Load();
-        var path = fs.Path.Combine(os.BiosOptions.DcsBiosPath!, "BIOSConfig.lua");
         WriteSampleBiosConfigFile(fs, os.BiosOptions.DcsBiosPath!, installedVersion);
 
         var service = new BiosInstallerService(
@@ -106,32 +33,82 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var response = await service.CheckForUpdates();
+        var (status, version) = await service.GetCurrentVersion();
 
-        Assert.Equal(UpdateResponse.UpdateStatus.InstalledOutdatedVersion, response.Status);
+        Assert.Equal(CurrentVersionStatus.Success, status);
+        Assert.Equal(installedVersion, version!.ToString());
     }
 
-    [Theory]
-    [InlineData("1.2.3")]
-    [InlineData("1.2.4")]
-    [InlineData("1.3.0")]
-    [InlineData("2.0.0")]
-    public async Task CheckForUpdates_InstalledLatestVersion(string installedVersion)
+    [Fact]
+    public async Task GetCurrentVersion_Fail_DcsBiosPathNotConfigured()
     {
-        var latestRelease = new GithubReleaseResponse(
-            "v1.2.3",
-            "DCS-BIOS v1.2.3",
-            false,
-            false,
-            string.Empty,
-            []
-        );
-        var githubClient = new MockGithubClient(latestRelease);
-        // fs has no bios config file
         var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
         var os = await NewOptionsService(fs);
-        await os.Load();
+        await os.Save(o => o.Bios.DcsPath = null);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+        var (status, version) = await service.GetCurrentVersion();
+
+        Assert.Equal(CurrentVersionStatus.DcsBiosPathNotConfigured, status);
+        Assert.Null(version);
+    }
+
+    [Fact]
+    public async Task GetCurrentVersion_Fail_ConfigFileNotFound()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+        var (status, version) = await service.GetCurrentVersion();
+
+        Assert.Equal(CurrentVersionStatus.ConfigFileNotFound, status);
+        Assert.Null(version);
+    }
+
+    [Fact]
+    public async Task GetCurrentVersion_Fail_VersionLineNotFound()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
         var path = fs.Path.Combine(os.BiosOptions.DcsBiosPath!, "BIOSConfig.lua");
+        fs.Directory.CreateDirectory(os.BiosOptions.DcsBiosPath!);
+        await fs.File.WriteAllTextAsync(path, "example", TestContext.Current.CancellationToken);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+        var (status, version) = await service.GetCurrentVersion();
+
+        Assert.Equal(CurrentVersionStatus.VersionLineNotFound, status);
+        Assert.Null(version);
+    }
+
+    [Fact]
+    public async Task GetCurrentVersion_Fail_InvalidVersion()
+    {
+        const string installedVersion = "1...";
+
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
         WriteSampleBiosConfigFile(fs, os.BiosOptions.DcsBiosPath!, installedVersion);
 
         var service = new BiosInstallerService(
@@ -140,16 +117,430 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var response = await service.CheckForUpdates();
+        var (status, version) = await service.GetCurrentVersion();
 
-        Assert.Equal(UpdateResponse.UpdateStatus.InstalledLatestVersion, response.Status);
+        Assert.Equal(CurrentVersionStatus.InvalidVersion, status);
+        Assert.Null(version);
     }
 
     #endregion
 
-    #region DownloadAndInstall
+    #region Download
 
-    // todo: test
+    [Fact]
+    public async Task Download_Success()
+    {
+        const string expectedAContents = "a";
+        const string aPath = "a.txt";
+        const string expectedBContents = "b";
+        const string bPath = "b/b.txt";
+
+        var latestRelease = new GithubReleaseResponse(
+            "v1.2.3",
+            "DCS-BIOS v1.2.3",
+            false,
+            false,
+            string.Empty,
+            [new GithubAsset($"DCS-BIOS_v1.2.3.zip", "https://example.com")]
+        );
+        var fs = new MockFileSystem();
+        List<MockGithubClient.FileData> files =
+        [
+            new(aPath, expectedAContents),
+            new(bPath, expectedBContents),
+        ];
+        var githubClient = new MockGithubClient(null, fs, files);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+        var (status, path) = await service.Download(latestRelease);
+
+        Assert.Equal(DownloadStatus.Success, status);
+
+        var aContents = await fs.File.ReadAllTextAsync(
+            fs.Path.Combine(path!, aPath),
+            TestContext.Current.CancellationToken
+        );
+        var bContents = await fs.File.ReadAllTextAsync(
+            fs.Path.Combine(path!, bPath),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Multiple(
+            () => Assert.Equal(expectedAContents, aContents),
+            () => Assert.Equal(expectedBContents, bContents)
+        );
+    }
+
+    [Fact]
+    public async Task Download_Fail_AssetNotFound()
+    {
+        var latestRelease = new GithubReleaseResponse(
+            "v1.2.3",
+            "DCS-BIOS v1.2.3",
+            false,
+            false,
+            string.Empty,
+            []
+        );
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+        var (status, path) = await service.Download(latestRelease);
+
+        Assert.Equal(DownloadStatus.AssetNotFound, status);
+        Assert.Null(path);
+    }
+
+    [Fact]
+    public async Task Download_Fail_DownloadFailed()
+    {
+        var latestRelease = new GithubReleaseResponse(
+            "v1.2.3",
+            "DCS-BIOS v1.2.3",
+            false,
+            false,
+            string.Empty,
+            [new GithubAsset($"DCS-BIOS_v1.2.3.zip", null!)]
+        );
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+        var (status, path) = await service.Download(latestRelease);
+
+        Assert.Multiple();
+        Assert.Equal(DownloadStatus.DownloadFailed, status);
+        Assert.Null(path);
+    }
+
+    #endregion
+
+    #region Install
+
+    private const string ExportLuaLine = "dofile(lfs.writedir() .. [[Scripts/DCS-BIOS/BIOS.lua]])";
+    private const string Sentinel = "-- @DCS-BIOS";
+    private const string SentinelStart = $"{Sentinel} start@";
+    private const string SentinelEnd = $"{Sentinel} end@";
+
+    // no export.lua
+    // export.lua does not contain bios
+    // export.lua contains bios
+    [Fact]
+    public async Task Install_Success_NoExportLua()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        await AssertSuccessfulInstall(service, fs, os);
+    }
+
+    [Fact]
+    public async Task Install_Success_NoExistingBios()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        const string existingExportLuaContents =
+            @"dofile(lfs.writedir() .. [[Scripts\DCS-INSIGHT\lib\DCSInsight.lua]])";
+
+        fs.Directory.CreateDirectory(os.BiosOptions.DcsScriptsPath!);
+        var exportLuaPath = fs.Path.Combine(os.BiosOptions.DcsScriptsPath!, "Export.lua");
+        await fs.File.WriteAllTextAsync(
+            exportLuaPath,
+            existingExportLuaContents,
+            TestContext.Current.CancellationToken
+        );
+
+        await AssertSuccessfulInstall(service, fs, os);
+
+        var exportLuaContents = await fs.File.ReadAllTextAsync(
+            exportLuaPath,
+            TestContext.Current.CancellationToken
+        );
+
+        const string expectedExportLuaContents = $"""
+            {existingExportLuaContents}
+            {SentinelStart}
+            {ExportLuaLine}
+            {SentinelEnd}
+
+            """;
+
+        Assert.Equal(expectedExportLuaContents, exportLuaContents);
+    }
+
+    [Fact]
+    public async Task Install_Success_ExistingBiosCommentedOut()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        const string existingExportLuaContents =
+            @"--dofile(lfs.writedir() .. [[Scripts\DCS-BIOS\BIOS.lua]])";
+
+        fs.Directory.CreateDirectory(os.BiosOptions.DcsScriptsPath!);
+        var exportLuaPath = fs.Path.Combine(os.BiosOptions.DcsScriptsPath!, "Export.lua");
+        await fs.File.WriteAllTextAsync(
+            exportLuaPath,
+            existingExportLuaContents,
+            TestContext.Current.CancellationToken
+        );
+
+        await AssertSuccessfulInstall(service, fs, os);
+
+        var exportLuaContents = await fs.File.ReadAllTextAsync(
+            exportLuaPath,
+            TestContext.Current.CancellationToken
+        );
+
+        const string expectedExportLuaContents = $"""
+            {existingExportLuaContents}
+            {SentinelStart}
+            {ExportLuaLine}
+            {SentinelEnd}
+
+            """;
+
+        Assert.Equal(expectedExportLuaContents, exportLuaContents);
+    }
+
+    [Fact]
+    public async Task Install_Success_ExistingBiosNoSentinel()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        const string existingExportLuaContents = """
+            dofile(lfs.writedir() .. [[Scripts\Export_BEH_Motion_Cls.lua]])
+            dofile(lfs.writedir() .. [[Scripts\DCS-BIOS\BIOS.lua]])
+            dofile(lfs.writedir() .. [[Scripts\DCS-INSIGHT\lib\DCSInsight.lua]])
+            """;
+
+        fs.Directory.CreateDirectory(os.BiosOptions.DcsScriptsPath!);
+        var exportLuaPath = fs.Path.Combine(os.BiosOptions.DcsScriptsPath!, "Export.lua");
+        await fs.File.WriteAllTextAsync(
+            exportLuaPath,
+            existingExportLuaContents,
+            TestContext.Current.CancellationToken
+        );
+
+        await AssertSuccessfulInstall(service, fs, os);
+
+        var exportLuaContents = await fs.File.ReadAllTextAsync(
+            exportLuaPath,
+            TestContext.Current.CancellationToken
+        );
+
+        const string expectedExportLuaContents = $"""
+            dofile(lfs.writedir() .. [[Scripts\Export_BEH_Motion_Cls.lua]])
+            {SentinelStart}
+            {ExportLuaLine}
+            {SentinelEnd}
+            dofile(lfs.writedir() .. [[Scripts\DCS-INSIGHT\lib\DCSInsight.lua]])
+
+            """;
+
+        Assert.Equal(expectedExportLuaContents, exportLuaContents);
+    }
+
+    [Fact]
+    public async Task Install_Success_ExistingBiosSentinel()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        const string existingExportLuaContents = $"""
+            dofile(lfs.writedir() .. [[Scripts\Export_BEH_Motion_Cls.lua]])
+            {SentinelStart}
+            {ExportLuaLine}
+            sometextthatshouldbeerased
+            {SentinelEnd}
+            dofile(lfs.writedir() .. [[Scripts\DCS-INSIGHT\lib\DCSInsight.lua]])
+
+            """;
+
+        fs.Directory.CreateDirectory(os.BiosOptions.DcsScriptsPath!);
+        var exportLuaPath = fs.Path.Combine(os.BiosOptions.DcsScriptsPath!, "Export.lua");
+        await fs.File.WriteAllTextAsync(
+            exportLuaPath,
+            existingExportLuaContents,
+            TestContext.Current.CancellationToken
+        );
+
+        await AssertSuccessfulInstall(service, fs, os);
+
+        var exportLuaContents = await fs.File.ReadAllTextAsync(
+            exportLuaPath,
+            TestContext.Current.CancellationToken
+        );
+
+        const string expectedExportLuaContents = $"""
+            dofile(lfs.writedir() .. [[Scripts\Export_BEH_Motion_Cls.lua]])
+            {SentinelStart}
+            {ExportLuaLine}
+            {SentinelEnd}
+            dofile(lfs.writedir() .. [[Scripts\DCS-INSIGHT\lib\DCSInsight.lua]])
+
+            """;
+
+        Assert.Equal(expectedExportLuaContents, exportLuaContents);
+    }
+
+    private static async Task AssertSuccessfulInstall(
+        IBiosInstallerService service,
+        IFileSystem fs,
+        OptionsService os
+    )
+    {
+        const string installFile = "a.txt";
+        const string installFileContents = "a";
+
+        var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
+        var biosDownloadDir = fs
+            .Directory.CreateDirectory(fs.Path.Combine(downloadDirectory, "DCS-BIOS"))
+            .FullName;
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(biosDownloadDir, installFile),
+            installFileContents
+        );
+
+        var status = await service.Install(downloadDirectory);
+
+        Assert.Equal(InstallStatus.Success, status);
+        var installedFile = fs.Path.Combine(os.BiosOptions.DcsBiosPath!, installFile);
+        Assert.True(fs.File.Exists(installedFile));
+        Assert.Equal(installFileContents, await fs.File.ReadAllTextAsync(installedFile));
+    }
+
+    [Fact]
+    public async Task Install_Fail_DcsBiosPathNotConfigured()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+        await os.Save(o => o.Bios.DcsPath = null);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var status = await service.Install(string.Empty);
+
+        Assert.Equal(InstallStatus.DcsBiosPathNotConfigured, status);
+    }
+
+    [Fact]
+    public async Task Install_Fail_DownloadDirectoryEmpty()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var dir = fs.Directory.CreateTempSubdirectory();
+        // if dir does not contain a DCS-BIOS folder, it is considered empty
+        var status = await service.Install(dir.FullName);
+
+        Assert.Equal(InstallStatus.DownloadDirectoryEmpty, status);
+    }
+
+    [Fact]
+    public async Task Install_Fail_InvalidExportLuaFormat()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
+        fs.Directory.CreateDirectory(fs.Path.Combine(downloadDirectory, "DCS-BIOS"));
+
+        fs.Directory.CreateDirectory(os.BiosOptions.DcsScriptsPath!);
+        // export.lua format is invalid when it contains a sentinel start but no sentinel end
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(os.BiosOptions.DcsScriptsPath!, "Export.lua"),
+            SentinelStart,
+            TestContext.Current.CancellationToken
+        );
+
+        var status = await service.Install(downloadDirectory);
+
+        Assert.Equal(InstallStatus.InvalidExportLuaFormat, status);
+    }
 
     #endregion
 
@@ -218,15 +609,34 @@ public class BiosInstallerServiceTests
     }
 }
 
-internal class MockGithubClient(GithubReleaseResponse? latestRelease) : IGithubClient
+internal class MockGithubClient(
+    GithubReleaseResponse? latestRelease,
+    IFileSystem fileSystem,
+    List<MockGithubClient.FileData> files
+) : IGithubClient
 {
     public Task<GithubReleaseResponse?> GetLatestRelease()
     {
         return Task.FromResult(latestRelease);
     }
 
-    public Task<IDirectoryInfo?> DownloadRelease(GithubReleaseResponse release)
+    public async Task<bool> DownloadRelease(string? assetUrl, string path)
     {
-        throw new NotImplementedException();
+        if (assetUrl is null)
+        {
+            return false;
+        }
+
+        foreach (var file in files)
+        {
+            var fullPath = fileSystem.Path.Combine(path, file.Path);
+            var d = fileSystem.Directory.GetParent(fullPath);
+            fileSystem.Directory.CreateDirectory(d!.FullName);
+            await fileSystem.File.WriteAllTextAsync(fullPath, file.Contents);
+        }
+
+        return true;
     }
+
+    internal record FileData(string Path, string Contents);
 }
