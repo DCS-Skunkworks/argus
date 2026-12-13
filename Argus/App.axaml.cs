@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.IO.Abstractions;
 using System.Threading.Tasks;
+using Argus.Bios.Installer;
+using Argus.Bios.Installer.Github;
 using Argus.Options;
 using Argus.Options.Bios;
 using Argus.ViewModels;
@@ -27,10 +29,19 @@ public partial class App : Application
 
         collection.AddLogging(b => b.AddConsole());
 
+        // view models
         collection.AddTransient<MainViewModel>();
 
+        // services
+        collection.AddHttpClient<IGithubClient, GithubClient>(c =>
+        {
+            c.DefaultRequestHeaders.Add("User-Agent", "DCS-Skunkworks/Argus");
+        });
+        collection.AddSingleton<IBiosInstallerService, BiosInstallerService>();
+
+        // options
         var fs = new FileSystem();
-        var os = new OptionsService(fs, SaveDirectory());
+        var os = new OptionsService(fs, SaveDirectory(fs));
         var loadTask = new Task(async () => await os.Load());
         loadTask.RunSynchronously();
 
@@ -50,9 +61,9 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static string SaveDirectory()
+    private static string SaveDirectory(IFileSystem fileSystem)
     {
-        return Path.Combine(
+        return fileSystem.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "Argus"
         );

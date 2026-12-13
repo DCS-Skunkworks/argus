@@ -11,7 +11,7 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory)
     : IWritableOptions,
         IBiosOptionsService
 {
-    private readonly string _saveLocation = Path.Combine(saveDirectory, "settings.json");
+    private readonly string _saveLocation = fileSystem.Path.Combine(saveDirectory, "settings.json");
 
     // set in Load()
     private ApplicationOptions _options = ApplicationOptions.Default();
