@@ -6,7 +6,7 @@
 ; #define MyAppVersion GetEnv('APP_VERSION') ; provided with /DMyAppVersion=<version>
 #define MyAppPublisher "DCS Skunkworks"
 #define MyAppURL "https://dcsbios.com"
-#define MyAppExeName "Argus.Desktop.exe"
+#define MyAppExeName "Argus.exe"
 #define PublishDirectory SourcePath + "bin\publish"
 
 [Setup]
