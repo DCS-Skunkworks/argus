@@ -11,6 +11,7 @@
     <Company>DCS Skunkworks</Company>
     <AssemblyVersion>0.1.0</AssemblyVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <LangVersion>default</LangVersion>
   </PropertyGroup>
 
   <PropertyGroup>
