@@ -10,7 +10,7 @@ env:
   PUBLISH_PROJECT: Argus
   PUBLISH_DIR: bin/publish
   ISS_FILE_NAME: installer.iss
-  INSTALLER_FILE_NAME: Argus
+  INSTALLER_FILE_NAME: argus-installer
   APPLICATION_PRETTY_NAME: 'Argus'
 
 jobs:
@@ -45,16 +45,16 @@ jobs:
         id: export-version
         run: echo "version=${{ env.APP_VERSION }}" >> $env:GITHUB_OUTPUT
 
-      # publishes to ${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}/${{ INSTALLER_FILE_NAME }}.exe
+      # publishes to ${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}/${{ INSTALLER_FILE_NAME }}-${{ env.APP_VERSION }}.exe
       - name: Compile .ISS to .EXE Installer
         run: |
-          ."C:\Program Files (x86)\Inno Setup 6\ISCC.exe" ${{ env.PUBLISH_PROJECT }}/installer.iss /O"${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}" /F"${{ env.INSTALLER_FILE_NAME }}" /DMyAppVersion=${{ env.APP_VERSION }}
+          ."C:\Program Files (x86)\Inno Setup 6\ISCC.exe" ${{ env.PUBLISH_PROJECT }}/installer.iss /O"${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}" /F"${{ env.INSTALLER_FILE_NAME }}-${{ env.APP_VERSION }}" /DMyAppVersion=${{ env.APP_VERSION }}
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.RUNTIME }}
-          path: ${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}/${{ env.INSTALLER_FILE_NAME }}.exe
+          path: ${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}/${{ env.INSTALLER_FILE_NAME }}-${{ env.APP_VERSION }}.exe
 
 # todo: add osx/linux jobs
 
@@ -85,7 +85,7 @@ jobs:
         run: dotnet tool install --global NetSparkleUpdater.Tools.AppCastGenerator
 
       - name: Generate Windows appcast
-        run: netsparkle-generate-appcast -a . --single-file ${{ env.INSTALLER_FILE_NAME }}.exe -o windows-x64 -n "${{ env.APPLICATION_PRETTY_NAME }}" -u https://pub-b119575c2ea047da88662d2acaf5d064.r2.dev/ --file-version ${{ env.WINDOWS_VERSION }}
+        run: netsparkle-generate-appcast -a . --single-file ${{ env.INSTALLER_FILE_NAME }}-${{env.WINDOWS_VERSION}}.exe -o windows-x64 -n "${{ env.APPLICATION_PRETTY_NAME }}" -u https://argusinstaller.dcsbios.com/ --file-version ${{ env.WINDOWS_VERSION }}
         env:
           SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
@@ -95,7 +95,7 @@ jobs:
         with:
           allowUpdates: true
           artifactErrorsFailBuild: true
-          artifacts: '${{ env.INSTALLER_FILE_NAME }}.exe,appcast.xml,appcast.xml.signature'
+          artifacts: '${{ env.INSTALLER_FILE_NAME }}-${{ env.WINDOWS_VERSION }}.exe,appcast.xml,appcast.xml.signature'
           commit: main
           makeLatest: true
           name: 'Rolling Build'

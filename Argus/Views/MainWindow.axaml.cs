@@ -14,7 +14,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         _sparkle = new SparkleUpdater(
-            "https://pub-b119575c2ea047da88662d2acaf5d064.r2.dev/appcast.xml",
+            "https://argusinstaller.dcsbios.com/appcast.xml",
             new Ed25519Checker(SecurityMode.Strict, "cmBb7PN+Cv/qrtVCefRDJkDJ6I6vyDprVRWqSI+TMyo=")
         )
         {
