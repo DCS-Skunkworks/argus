@@ -18,5 +18,5 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <TextBox Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+   <TextBlock Classes="page-title" Text="Check for updates" />
 </Window>

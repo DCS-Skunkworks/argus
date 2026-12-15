@@ -1,0 +1,176 @@
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="ColorBgPage">#F6F5F0</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgSidebar">#FBFAF7</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgSurface">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgSunken">#F6F5F0</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgSelected">#E6EDDF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgDisabled">#ECEAE3</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgInverse">#161A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgOverlay">#73161A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextPrimary">#161A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextBody">#4A5046</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextMuted">#5A6056</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextDisabled">#8B8F86</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextOnAction">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextLink">#1F5A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextOnWarning">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextInverse">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBorderSubtle">#E6E4DC</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBorderDefault">#CFCDC3</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBorderControl">#8B8F86</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionPrimary">#1F5A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionPrimaryHover">#2A6B1D</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionPrimaryPressed">#174510</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionPrimaryEdge">#123A0C</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionSecondary">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionSecondaryHover">#F6F5F0</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionSecondaryPressed">#E6EDDF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionSecondaryEdge">#D6D3C8</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionWarning">#973C00</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionWarningHover">#7B3306</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionWarningPressed">#461901</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionWarningEdge">#461901</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionDanger">#C10007</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionDangerHover">#9F0712</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionDangerPressed">#82181A</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionDangerEdge">#460809</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorCardEdge">#E2DFD5</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusSuccess">#1F5A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusSuccessBg">#E6EDDF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusWarning">#973C00</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusWarningBg">#FEF3C6</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusDanger">#C10007</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusDangerBg">#FFE2E2</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusNeutral">#8B8F86</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorFocusRing">#1F5A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorLogoBacking">#F6F5F0</SolidColorBrush>
+          <BoxShadows x:Key="ShadowEdgePrimary">inset -2 -3 0 0 #123A0C</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgePrimaryPressed">inset -1 -1 0 0 #123A0C</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeSecondary">inset -2 -3 0 0 #D6D3C8</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeSecondaryPressed">inset -1 -1 0 0 #D6D3C8</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeWarning">inset -2 -3 0 0 #461901</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeWarningPressed">inset -1 -1 0 0 #461901</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeDanger">inset -2 -3 0 0 #460809</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeDangerPressed">inset -1 -1 0 0 #460809</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeCard">inset -2 -3 0 0 #E2DFD5</BoxShadows>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="ColorBgPage">#121411</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgSidebar">#171A16</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgSurface">#1E221D</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgSunken">#0E100D</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgSelected">#1F2E1A</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgDisabled">#262A25</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgInverse">#EDEEE8</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBgOverlay">#99000000</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextPrimary">#EDEEE8</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextBody">#C3C7BC</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextMuted">#A2A79C</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextDisabled">#6B7166</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextOnAction">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextLink">#8FD67A</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextOnWarning">#161A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorTextInverse">#121411</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBorderSubtle">#2E332C</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBorderDefault">#363C34</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorBorderControl">#6B7166</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionPrimary">#2F7A21</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionPrimaryHover">#2A6B1D</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionPrimaryPressed">#1F5A14</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionPrimaryEdge">#123A0C</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionSecondary">#2E332C</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionSecondaryHover">#363C34</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionSecondaryPressed">#1F2E1A</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionSecondaryEdge">#050605</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionWarning">#FFD230</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionWarningHover">#FFB900</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionWarningPressed">#FFB900</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionWarningEdge">#BB4D00</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionDanger">#C10007</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionDangerHover">#9F0712</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionDangerPressed">#82181A</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorActionDangerEdge">#460809</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorCardEdge">#0E100D</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusSuccess">#8FD67A</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusSuccessBg">#1F2E1A</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusWarning">#FFD230</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusWarningBg">#461901</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusDanger">#FFA2A2</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusDangerBg">#460809</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorStatusNeutral">#6B7166</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorFocusRing">#8FD67A</SolidColorBrush>
+          <SolidColorBrush x:Key="ColorLogoBacking">#F6F5F0</SolidColorBrush>
+          <BoxShadows x:Key="ShadowEdgePrimary">inset -2 -3 0 0 #123A0C</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgePrimaryPressed">inset -1 -1 0 0 #123A0C</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeSecondary">inset -2 -3 0 0 #050605</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeSecondaryPressed">inset -1 -1 0 0 #050605</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeWarning">inset -2 -3 0 0 #BB4D00</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeWarningPressed">inset -1 -1 0 0 #BB4D00</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeDanger">inset -2 -3 0 0 #460809</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeDangerPressed">inset -1 -1 0 0 #460809</BoxShadows>
+          <BoxShadows x:Key="ShadowEdgeCard">inset -2 -3 0 0 #0E100D</BoxShadows>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <CornerRadius x:Key="RadiusSmall">6</CornerRadius>
+      <CornerRadius x:Key="RadiusControl">8</CornerRadius>
+      <CornerRadius x:Key="RadiusCard">12</CornerRadius>
+      <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+      <FontFamily x:Key="FontFamilySans">
+        avares://Argus/Assets/Fonts#IBM Plex Sans, Segoe UI
+      </FontFamily>
+      <FontFamily x:Key="FontFamilyMono">
+        avares://Argus/Assets/Fonts#IBM Plex Mono, Cascadia Mono, Consolas
+      </FontFamily>
+    </ResourceDictionary>
+  </Styles.Resources>
+  <Style Selector="TextBlock.page-title">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="36" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
+  <Style Selector="TextBlock.h3">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="28" />
+  </Style>
+  <Style Selector="TextBlock.text-app">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="20" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="20" />
+  </Style>
+  <Style Selector="TextBlock.small">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="16" />
+  </Style>
+  <Style Selector="TextBlock.small-label">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="16" />
+  </Style>
+  <Style Selector="TextBlock.code">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMono}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="20" />
+  </Style>
+</Styles>
