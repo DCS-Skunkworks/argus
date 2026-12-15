@@ -2,6 +2,7 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels"
+  xmlns:ui="using:Argus.Styles"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   mc:Ignorable="d"
@@ -18,5 +19,23 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
-   <TextBlock Classes="page-title" Text="Check for updates" />
+  <StackPanel Margin="32" Spacing="16">
+    <TextBlock Classes="page-title" Text="Argus App" />
+    <Button Width="200" Content="Check for updates" ui:Icon.Path="/Assets/Icons/refresh-cw.svg" />
+    <Button
+      Width="200"
+      Classes="primary"
+      Content="Download update"
+      ui:Icon.Path="/Assets/Icons/download.svg"
+    />
+    <Button Width="200" Classes="warning" Content="Reset Export.lua" />
+    <Button Width="200" Classes="danger" Content="Uninstall DCS-BIOS" />
+    <Button Width="200" Content="Check for updates" IsEnabled="False" />
+    <Button
+      Classes="icon"
+      ui:Icon.Path="/Assets/Icons/refresh-cw.svg"
+      ToolTip.Tip="Inspect BIOS data"
+    />
+    <TextBox Width="320" HorizontalAlignment="Left" Text="{Binding Greeting}" />
+  </StackPanel>
 </Window>

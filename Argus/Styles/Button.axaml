@@ -1,0 +1,135 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:svg="using:Avalonia.Svg.Skia"
+>
+  <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Background" Value="{DynamicResource ColorActionSecondary}" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderControl}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border
+          x:Name="PART_Border"
+          Background="{TemplateBinding Background}"
+          BorderBrush="{TemplateBinding BorderBrush}"
+          BorderThickness="{TemplateBinding BorderThickness}"
+          CornerRadius="{TemplateBinding CornerRadius}"
+          Padding="{TemplateBinding Padding}"
+        >
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+            <svg:Svg
+              Width="16"
+              Height="16"
+              VerticalAlignment="Center"
+              Path="{Binding $parent[Button].(ui:Icon.Path)}"
+              CurrentColor="{Binding $parent[Button].((ISolidColorBrush)Foreground).Color}"
+              IsVisible="{Binding $parent[Button].(ui:Icon.Path), Converter={x:Static ObjectConverters.IsNotNull}}"
+            />
+            <ContentPresenter
+              Content="{TemplateBinding Content}"
+              ContentTemplate="{TemplateBinding ContentTemplate}"
+              Foreground="{TemplateBinding Foreground}"
+              VerticalAlignment="Center"
+              IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+            />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^.icon">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="^ /template/ Border#PART_Border">
+      <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeSecondary}" />
+    </Style>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ColorActionSecondaryHover}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource ColorActionSecondaryPressed}" />
+      <Style Selector="^ /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeSecondaryPressed}" />
+      </Style>
+    </Style>
+
+    <Style Selector="^.primary">
+      <Setter Property="Background" Value="{DynamicResource ColorActionPrimary}" />
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextOnAction}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Style Selector="^ /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgePrimary}" />
+      </Style>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ColorActionPrimaryHover}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ColorActionPrimaryPressed}" />
+        <Style Selector="^ /template/ Border#PART_Border">
+          <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgePrimaryPressed}" />
+        </Style>
+      </Style>
+    </Style>
+
+    <Style Selector="^.warning">
+      <Setter Property="Background" Value="{DynamicResource ColorActionWarning}" />
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextOnWarning}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Style Selector="^ /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeWarning}" />
+      </Style>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ColorActionWarningHover}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ColorActionWarningPressed}" />
+        <Style Selector="^ /template/ Border#PART_Border">
+          <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeWarningPressed}" />
+        </Style>
+      </Style>
+    </Style>
+
+    <Style Selector="^.danger">
+      <Setter Property="Background" Value="{DynamicResource ColorActionDanger}" />
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextOnAction}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Style Selector="^ /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeDanger}" />
+      </Style>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ColorActionDangerHover}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ColorActionDangerPressed}" />
+        <Style Selector="^ /template/ Border#PART_Border">
+          <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeDangerPressed}" />
+        </Style>
+      </Style>
+    </Style>
+
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="{DynamicResource ColorBgDisabled}" />
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextDisabled}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Style Selector="^ /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="none" />
+      </Style>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>
