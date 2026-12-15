@@ -51,6 +51,14 @@
           <SolidColorBrush x:Key="ColorStatusNeutral">#8B8F86</SolidColorBrush>
           <SolidColorBrush x:Key="ColorFocusRing">#1F5A14</SolidColorBrush>
           <SolidColorBrush x:Key="ColorLogoBacking">#F6F5F0</SolidColorBrush>
+          <Color x:Key="SystemAccentColor">#1F5A14</Color>
+          <Color x:Key="SystemAccentColorDark1">#1F5A14</Color>
+          <Color x:Key="SystemAccentColorDark2">#1F5A14</Color>
+          <Color x:Key="SystemAccentColorDark3">#1F5A14</Color>
+          <Color x:Key="SystemAccentColorLight1">#1F5A14</Color>
+          <Color x:Key="SystemAccentColorLight2">#1F5A14</Color>
+          <Color x:Key="SystemAccentColorLight3">#1F5A14</Color>
+          <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush">#1F5A14</SolidColorBrush>
           <BoxShadows x:Key="ShadowEdgePrimary">inset -2 -3 0 0 #123A0C</BoxShadows>
           <BoxShadows x:Key="ShadowEdgePrimaryPressed">inset -1 -1 0 0 #123A0C</BoxShadows>
           <BoxShadows x:Key="ShadowEdgeSecondary">inset -2 -3 0 0 #D6D3C8</BoxShadows>
@@ -107,6 +115,14 @@
           <SolidColorBrush x:Key="ColorStatusNeutral">#6B7166</SolidColorBrush>
           <SolidColorBrush x:Key="ColorFocusRing">#8FD67A</SolidColorBrush>
           <SolidColorBrush x:Key="ColorLogoBacking">#F6F5F0</SolidColorBrush>
+          <Color x:Key="SystemAccentColor">#2F7A21</Color>
+          <Color x:Key="SystemAccentColorDark1">#2F7A21</Color>
+          <Color x:Key="SystemAccentColorDark2">#2F7A21</Color>
+          <Color x:Key="SystemAccentColorDark3">#2F7A21</Color>
+          <Color x:Key="SystemAccentColorLight1">#8FD67A</Color>
+          <Color x:Key="SystemAccentColorLight2">#8FD67A</Color>
+          <Color x:Key="SystemAccentColorLight3">#8FD67A</Color>
+          <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush">#8FD67A</SolidColorBrush>
           <BoxShadows x:Key="ShadowEdgePrimary">inset -2 -3 0 0 #123A0C</BoxShadows>
           <BoxShadows x:Key="ShadowEdgePrimaryPressed">inset -1 -1 0 0 #123A0C</BoxShadows>
           <BoxShadows x:Key="ShadowEdgeSecondary">inset -2 -3 0 0 #050605</BoxShadows>
@@ -122,6 +138,11 @@
       <CornerRadius x:Key="RadiusControl">8</CornerRadius>
       <CornerRadius x:Key="RadiusCard">12</CornerRadius>
       <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+      <Thickness x:Key="SystemControlFocusVisualPrimaryThickness">2</Thickness>
+      <Thickness x:Key="SystemControlFocusVisualSecondaryThickness">0</Thickness>
+      <Thickness x:Key="SystemControlFocusVisualMargin">-4</Thickness>
+      <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
       <FontFamily x:Key="FontFamilySans">
         avares://Argus/Assets/Fonts#IBM Plex Sans, Segoe UI
       </FontFamily>
