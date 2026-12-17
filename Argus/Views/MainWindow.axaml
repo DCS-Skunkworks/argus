@@ -123,6 +123,25 @@
           <ui:AppRadioButton Content="Nightly" GroupName="ChannelDisabled" IsEnabled="False" />
         </StackPanel>
       </StackPanel>
+      <StackPanel Spacing="16">
+        <ui:AppTabs SelectedIndex="0">
+          <ListBoxItem>System</ListBoxItem>
+          <ListBoxItem>Light</ListBoxItem>
+          <ListBoxItem>Dark</ListBoxItem>
+        </ui:AppTabs>
+        <ui:AppProgressBar
+          Width="320"
+          HorizontalAlignment="Left"
+          Label="Downloading v0.1.0"
+          Value="64"
+        />
+        <ui:AppProgressBar
+          Width="320"
+          HorizontalAlignment="Left"
+          Label="Checking for updates"
+          IsIndeterminate="True"
+        />
+      </StackPanel>
       <Border Classes="card" Width="400" HorizontalAlignment="Left">
         <StackPanel Spacing="12">
           <Grid ColumnDefinitions="*,Auto">

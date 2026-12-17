@@ -1,0 +1,94 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+>
+  <ControlTheme x:Key="{x:Type ui:AppProgressBar}" TargetType="ui:AppProgressBar">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <Grid.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding
+                  Path="$parent[ui:AppProgressBar].Label"
+                  Converter="{x:Static ObjectConverters.IsNotNull}"
+                />
+                <Binding Path="!$parent[ui:AppProgressBar].IsIndeterminate" />
+              </MultiBinding>
+            </Grid.IsVisible>
+            <TextBlock
+              Classes="label"
+              Text="{TemplateBinding Label}"
+              Foreground="{DynamicResource ColorTextPrimary}"
+            />
+            <TextBlock
+              x:Name="PART_Percentage"
+              Grid.Column="1"
+              Classes="small"
+              Text="{Binding $parent[ui:AppProgressBar].Percentage, StringFormat={}{0:0}%}"
+              Foreground="{DynamicResource ColorTextMuted}"
+            />
+          </Grid>
+          <Border
+            Height="8"
+            Background="{DynamicResource ColorBgSunken}"
+            BorderBrush="{DynamicResource ColorBorderSubtle}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusPill}"
+            ClipToBounds="True"
+          >
+            <Panel>
+              <Border
+                x:Name="PART_Indicator"
+                HorizontalAlignment="Left"
+                Background="{DynamicResource ColorActionPrimary}"
+                CornerRadius="{DynamicResource RadiusPill}"
+              />
+              <Border
+                x:Name="PART_Moving"
+                HorizontalAlignment="Left"
+                Background="{DynamicResource ColorActionPrimary}"
+                CornerRadius="{DynamicResource RadiusPill}"
+                Width="{Binding $parent[ui:AppProgressBar].TemplateSettings.ContainerWidth}"
+                IsVisible="False"
+              >
+                <Border.RenderTransform>
+                  <TranslateTransform />
+                </Border.RenderTransform>
+              </Border>
+            </Panel>
+          </Border>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:indeterminate">
+      <Style Selector="^ /template/ TextBlock#PART_Percentage">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="^ /template/ Border#PART_Indicator">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="^ /template/ Border#PART_Moving">
+        <Setter Property="IsVisible" Value="True" />
+        <Style.Animations>
+          <Animation Duration="0:0:1.5" IterationCount="Infinite" Easing="LinearEasing">
+            <KeyFrame Cue="0%">
+              <Setter
+                Property="TranslateTransform.X"
+                Value="{Binding $parent[ui:AppProgressBar].TemplateSettings.ContainerAnimationStartPosition}"
+              />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+              <Setter
+                Property="TranslateTransform.X"
+                Value="{Binding $parent[ui:AppProgressBar].TemplateSettings.ContainerAnimationEndPosition}"
+              />
+            </KeyFrame>
+          </Animation>
+        </Style.Animations>
+      </Style>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

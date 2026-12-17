@@ -16,7 +16,9 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="/Styles/AppButton.axaml" />
         <ResourceInclude Source="/Styles/AppCheckBox.axaml" />
+        <ResourceInclude Source="/Styles/AppProgressBar.axaml" />
         <ResourceInclude Source="/Styles/AppRadioButton.axaml" />
+        <ResourceInclude Source="/Styles/AppTabs.axaml" />
         <ResourceInclude Source="/Styles/AppTextBox.axaml" />
         <ResourceInclude Source="/Styles/AppToggleSwitch.axaml" />
         <ResourceInclude Source="/Styles/ToolTip.axaml" />
