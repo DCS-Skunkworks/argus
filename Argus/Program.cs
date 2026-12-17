@@ -1,5 +1,6 @@
 ﻿using System;
 using Avalonia;
+using Avalonia.Logging;
 
 namespace Argus;
 
@@ -21,5 +22,9 @@ sealed class Program
             .WithDeveloperTools()
 #endif
             .WithInterFont()
-            .LogToTrace();
+            .LogToTrace()
+#if DEBUG
+            .LogToDelegate(Console.WriteLine, LogEventLevel.Information, "HotAvalonia")
+#endif
+    ;
 }
