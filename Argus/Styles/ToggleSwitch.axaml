@@ -1,0 +1,87 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource ColorBorderControl}" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="KnobTransitions">
+      <Transitions>
+        <DoubleTransition Property="Canvas.Left" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Orientation="Horizontal" Background="Transparent">
+          <Panel VerticalAlignment="Center">
+            <Border
+              x:Name="PART_Ring"
+              Margin="-4"
+              BorderBrush="{DynamicResource ColorFocusRing}"
+              BorderThickness="2"
+              CornerRadius="16"
+              IsHitTestVisible="False"
+              IsVisible="False"
+            />
+            <Border
+              Width="44"
+              Height="24"
+              Padding="2"
+              Background="{TemplateBinding Background}"
+              CornerRadius="{DynamicResource RadiusPill}"
+            >
+              <Canvas x:Name="PART_SwitchKnob" Width="20" Height="20" HorizontalAlignment="Left">
+                <Panel x:Name="PART_MovingKnobs" Width="20" Height="20">
+                  <Ellipse x:Name="PART_Knob" Fill="{DynamicResource ColorBgSurface}" />
+                </Panel>
+              </Canvas>
+            </Border>
+          </Panel>
+          <ContentPresenter
+            Margin="10,0,0,0"
+            VerticalAlignment="Center"
+            Content="{TemplateBinding Content}"
+            ContentTemplate="{TemplateBinding ContentTemplate}"
+            Foreground="{TemplateBinding Foreground}"
+            IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+          />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^ /template/ ContentPresenter TextBlock">
+      <Setter Property="LineHeight" Value="20" />
+    </Style>
+
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ColorTextMuted}" />
+    </Style>
+    <Style Selector="^:checked">
+      <Setter Property="Background" Value="{DynamicResource ColorActionPrimary}" />
+    </Style>
+    <Style Selector="^:checked:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ColorActionPrimaryHover}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Ring">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="{DynamicResource ColorBgDisabled}" />
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextDisabled}" />
+      <Style Selector="^ /template/ Ellipse#PART_Knob">
+        <Setter Property="Fill" Value="{DynamicResource ColorTextDisabled}" />
+      </Style>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

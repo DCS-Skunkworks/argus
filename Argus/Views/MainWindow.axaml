@@ -23,7 +23,12 @@
 
   <StackPanel Margin="32" Spacing="16">
     <TextBlock HorizontalAlignment="Left" Classes="page-title" Text="Argus App" />
-    <Button Width="200" HorizontalAlignment="Left" Content="Check for updates" ui:Icon.Path="/Assets/Icons/refresh-cw.svg" />
+    <Button
+      Width="200"
+      HorizontalAlignment="Left"
+      Content="Check for updates"
+      ui:Icon.Path="/Assets/Icons/refresh-cw.svg"
+    />
     <Button
       Width="200"
       HorizontalAlignment="Left"
@@ -74,6 +79,12 @@
       ui:Field.Hint="The folder that contains Scripts."
       ui:Icon.Path="/Assets/Icons/folder-open.svg"
     />
+    <StackPanel Spacing="12">
+      <ToggleSwitch Content="Check for updates automatically" IsChecked="True" />
+      <ToggleSwitch Content="Check for updates automatically" IsChecked="False" />
+      <ToggleSwitch Content="Check for updates automatically" IsChecked="True" IsEnabled="False" />
+      <ToggleSwitch Content="Check for updates automatically" IsChecked="False" IsEnabled="False" />
+    </StackPanel>
     <Border Classes="card" Width="400" HorizontalAlignment="Left">
       <StackPanel Spacing="12">
         <Grid ColumnDefinitions="*,Auto">

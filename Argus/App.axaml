@@ -16,6 +16,7 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="/Styles/Button.axaml" />
         <ResourceInclude Source="/Styles/TextBox.axaml" />
+        <ResourceInclude Source="/Styles/ToggleSwitch.axaml" />
         <ResourceInclude Source="/Styles/ToolTip.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
