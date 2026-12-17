@@ -3,6 +3,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
+  xmlns:svg="using:Avalonia.Svg.Skia"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   mc:Ignorable="d"
@@ -37,5 +38,53 @@
       ToolTip.Tip="Inspect BIOS data"
     />
     <TextBox Width="320" HorizontalAlignment="Left" Text="{Binding Greeting}" />
+    <Border Classes="card" Width="400" HorizontalAlignment="Left">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="label" Text="DCS-BIOS server" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Classes="pill success">
+            <TextBlock Text="Running" />
+          </Border>
+        </Grid>
+        <TextBlock Text="The DCS-BIOS server is running." />
+        <Button
+          HorizontalAlignment="Left"
+          Content="Restart server"
+          ui:Icon.Path="/Assets/Icons/refresh-cw.svg"
+        />
+      </StackPanel>
+    </Border>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Border Classes="pill success">
+        <TextBlock Text="Up to date" />
+      </Border>
+      <Border Classes="pill warning">
+        <TextBlock Text="Update available" />
+      </Border>
+      <Border Classes="pill danger">
+        <TextBlock Text="Update failed" />
+      </Border>
+      <Border Classes="pill">
+        <TextBlock Text="Nightly" />
+      </Border>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="24">
+      <StackPanel Classes="status success">
+        <Ellipse />
+        <TextBlock Text="Running" />
+      </StackPanel>
+      <StackPanel Classes="status">
+        <Ellipse />
+        <TextBlock Text="Not running" />
+      </StackPanel>
+      <StackPanel Classes="status danger">
+        <Ellipse />
+        <TextBlock Text="Not found" />
+      </StackPanel>
+      <StackPanel Classes="status checking">
+        <svg:Svg Path="/Assets/Icons/loader-circle.svg" />
+        <TextBlock Text="Checking" />
+      </StackPanel>
+    </StackPanel>
   </StackPanel>
 </Window>

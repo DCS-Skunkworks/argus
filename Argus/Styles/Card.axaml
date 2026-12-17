@@ -1,0 +1,13 @@
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource ColorBgSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderDefault}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeCard}" />
+    <Setter Property="Padding" Value="20" />
+  </Style>
+</Styles>

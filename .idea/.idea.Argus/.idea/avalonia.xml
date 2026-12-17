@@ -5,7 +5,11 @@
       <map>
         <entry key="Argus/App.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/Button.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Styles/Card.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Styles/Pill.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Styles/Status.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/Tokens.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Styles/ToolTip.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Views/MainWindow.axaml" value="Argus/Argus.csproj" />
       </map>
     </option>
