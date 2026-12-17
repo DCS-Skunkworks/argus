@@ -21,19 +21,23 @@
 
   <StackPanel Margin="32" Spacing="16">
     <TextBlock Classes="page-title" Text="Argus App" />
-    <Button Width="200" Content="Check for updates" ui:Icon.Path="/Assets/Icons/refresh-cw.svg" />
-    <Button
+    <ui:IconButton
+      Width="200"
+      Content="Check for updates"
+      IconPath="/Assets/Icons/refresh-cw.svg"
+    />
+    <ui:IconButton
       Width="200"
       Classes="primary"
       Content="Download update"
-      ui:Icon.Path="/Assets/Icons/download.svg"
+      IconPath="/Assets/Icons/download.svg"
     />
-    <Button Width="200" Classes="warning" Content="Reset Export.lua" />
-    <Button Width="200" Classes="danger" Content="Uninstall DCS-BIOS" />
-    <Button Width="200" Content="Check for updates" IsEnabled="False" />
-    <Button
+    <ui:IconButton Width="200" Classes="warning" Content="Reset Export.lua" />
+    <ui:IconButton Width="200" Classes="danger" Content="Uninstall DCS-BIOS" />
+    <ui:IconButton Width="200" Content="Check for updates" IsEnabled="False" />
+    <ui:IconButton
       Classes="icon"
-      ui:Icon.Path="/Assets/Icons/refresh-cw.svg"
+      IconPath="/Assets/Icons/refresh-cw.svg"
       ToolTip.Tip="Inspect BIOS data"
     />
     <TextBox Width="320" HorizontalAlignment="Left" Text="{Binding Greeting}" />

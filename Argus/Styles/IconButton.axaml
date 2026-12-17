@@ -4,7 +4,7 @@
   xmlns:ui="using:Argus.Styles"
   xmlns:svg="using:Avalonia.Svg.Skia"
 >
-  <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+  <ControlTheme x:Key="{x:Type ui:IconButton}" TargetType="ui:IconButton">
     <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="14,0" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
@@ -36,9 +36,9 @@
               Width="16"
               Height="16"
               VerticalAlignment="Center"
-              Path="{Binding $parent[Button].(ui:Icon.Path)}"
+              Path="{TemplateBinding IconPath}"
               CurrentColor="{Binding $parent[Button].((ISolidColorBrush)Foreground).Color}"
-              IsVisible="{Binding $parent[Button].(ui:Icon.Path), Converter={x:Static ObjectConverters.IsNotNull}}"
+              IsVisible="{TemplateBinding IconPath, Converter={x:Static ObjectConverters.IsNotNull}}"
             />
             <ContentPresenter
               Content="{TemplateBinding Content}"
