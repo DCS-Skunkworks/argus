@@ -158,6 +158,13 @@
           <ComboBoxItem>Local build</ComboBoxItem>
         </ui:AppSelect>
       </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="32">
+        <ui:AppLink Content="Go to settings" />
+        <ui:AppLink
+          Content="GitHub Issues"
+          NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/issues"
+        />
+      </StackPanel>
       <Border Classes="card" Width="400" HorizontalAlignment="Left">
         <StackPanel Spacing="12">
           <Grid ColumnDefinitions="*,Auto">

@@ -1,0 +1,66 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:svg="using:Avalonia.Svg.Skia"
+>
+  <ControlTheme x:Key="{x:Type ui:AppLink}" TargetType="ui:AppLink">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextLink}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <Border
+            x:Name="PART_Ring"
+            Margin="-4"
+            BorderBrush="{DynamicResource ColorFocusRing}"
+            BorderThickness="2"
+            CornerRadius="{DynamicResource RadiusSmall}"
+            IsHitTestVisible="False"
+            IsVisible="False"
+          />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock
+              x:Name="PART_Label"
+              Text="{TemplateBinding Content}"
+              Foreground="{TemplateBinding Foreground}"
+              VerticalAlignment="Center"
+            />
+            <svg:Svg
+              Width="16"
+              Height="16"
+              VerticalAlignment="Center"
+              Path="/Assets/Icons/arrow-right.svg"
+              CurrentColor="{Binding $parent[Button].((ISolidColorBrush)Foreground).Color}"
+              IsVisible="{TemplateBinding NavigateUri, Converter={x:Static ObjectConverters.IsNull}}"
+            />
+            <svg:Svg
+              Width="16"
+              Height="16"
+              VerticalAlignment="Center"
+              Path="/Assets/Icons/arrow-up-right.svg"
+              CurrentColor="{Binding $parent[Button].((ISolidColorBrush)Foreground).Color}"
+              IsVisible="{TemplateBinding NavigateUri, Converter={x:Static ObjectConverters.IsNotNull}}"
+            />
+          </StackPanel>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ TextBlock#PART_Label">
+      <Setter Property="TextDecorations">
+        <TextDecorationCollection>
+          <TextDecoration Location="Underline" StrokeOffset="3" StrokeOffsetUnit="Pixel" />
+        </TextDecorationCollection>
+      </Setter>
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Ring">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>
