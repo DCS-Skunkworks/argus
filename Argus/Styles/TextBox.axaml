@@ -1,0 +1,157 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:svg="using:Avalonia.Svg.Skia"
+>
+  <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="Background" Value="{DynamicResource ColorBgSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderControl}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CaretBrush" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource ColorBgSelected}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="ContextFlyout" Value="{DynamicResource DefaultTextBoxContextFlyout}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ui:Field.Label)}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="6">
+          <TextBlock
+            Classes="label"
+            Text="{Binding $parent[TextBox].(ui:Field.Label)}"
+            Foreground="{TemplateBinding Foreground}"
+            IsVisible="{Binding $parent[TextBox].(ui:Field.Label), Converter={x:Static ObjectConverters.IsNotNull}}"
+          />
+          <Panel>
+            <Border
+              x:Name="PART_Ring"
+              Margin="-4"
+              BorderBrush="{DynamicResource ColorFocusRing}"
+              BorderThickness="2"
+              CornerRadius="12"
+              IsHitTestVisible="False"
+              IsVisible="False"
+            />
+            <Border
+              x:Name="PART_Border"
+              Height="40"
+              Cursor="IBeam"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              Padding="{TemplateBinding Padding}"
+            >
+              <Grid
+                x:Name="PART_Input"
+                ColumnDefinitions="Auto,*"
+                TextElement.Foreground="{DynamicResource ColorTextMuted}"
+              >
+                <svg:Svg
+                  Width="16"
+                  Height="16"
+                  Margin="0,0,8,0"
+                  VerticalAlignment="Center"
+                  Path="{Binding $parent[TextBox].(ui:Icon.Path)}"
+                  CurrentColor="{Binding $parent[Grid].((ISolidColorBrush)(TextElement.Foreground)).Color}"
+                  IsVisible="{Binding $parent[TextBox].(ui:Icon.Path), Converter={x:Static ObjectConverters.IsNotNull}}"
+                />
+                <ScrollViewer
+                  x:Name="PART_ScrollViewer"
+                  Grid.Column="1"
+                  HorizontalScrollBarVisibility="Hidden"
+                  VerticalScrollBarVisibility="Disabled"
+                  VerticalAlignment="Center"
+                  TextElement.Foreground="{TemplateBinding Foreground}"
+                >
+                  <TextPresenter
+                    x:Name="PART_TextPresenter"
+                    Text="{TemplateBinding Text, Mode=TwoWay}"
+                    CaretIndex="{TemplateBinding CaretIndex}"
+                    SelectionStart="{TemplateBinding SelectionStart}"
+                    SelectionEnd="{TemplateBinding SelectionEnd}"
+                    CaretBrush="{TemplateBinding CaretBrush}"
+                    SelectionBrush="{TemplateBinding SelectionBrush}"
+                    SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                    LineHeight="{TemplateBinding LineHeight}"
+                  />
+                </ScrollViewer>
+              </Grid>
+            </Border>
+          </Panel>
+          <TextBlock
+            Classes="small"
+            Text="{Binding $parent[TextBox].(ui:Field.Hint)}"
+            Foreground="{DynamicResource ColorTextMuted}"
+            TextWrapping="Wrap"
+          >
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding
+                  Path="$parent[TextBox].(ui:Field.Hint)"
+                  Converter="{x:Static ObjectConverters.IsNotNull}"
+                />
+                <Binding Path="!$parent[TextBox].(DataValidationErrors.HasErrors)" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+          <Grid
+            ColumnDefinitions="Auto,*"
+            TextElement.Foreground="{DynamicResource ColorStatusDanger}"
+            IsVisible="{Binding $parent[TextBox].(DataValidationErrors.HasErrors)}"
+          >
+            <svg:Svg
+              Width="14"
+              Height="14"
+              Margin="0,1,6,0"
+              VerticalAlignment="Top"
+              Path="/Assets/Icons/circle-alert.svg"
+              CurrentColor="{Binding $parent[Grid].((ISolidColorBrush)(TextElement.Foreground)).Color}"
+            />
+            <TextBlock
+              Grid.Column="1"
+              Classes="small"
+              Text="{Binding $parent[TextBox].(DataValidationErrors.Errors), Converter={x:Static ui:Field.FirstError}}"
+              TextWrapping="Wrap"
+            />
+          </Grid>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^.path">
+      <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMono}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style Selector="^:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorTextMuted}" />
+    </Style>
+    <Style Selector="^:focus">
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorActionPrimary}" />
+      <Style Selector="^ /template/ Border#PART_Ring">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </Style>
+    <Style Selector="^:error">
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorStatusDanger}" />
+    </Style>
+
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="{DynamicResource ColorBgDisabled}" />
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextDisabled}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderSubtle}" />
+      <Style Selector="^ /template/ Grid#PART_Input">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource ColorTextDisabled}" />
+      </Style>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

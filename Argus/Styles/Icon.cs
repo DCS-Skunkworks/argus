@@ -6,10 +6,10 @@ namespace Argus.Styles;
 public static class Icon
 {
     public static readonly AttachedProperty<string?> PathProperty =
-        AvaloniaProperty.RegisterAttached<Button, string?>("Path", typeof(Icon));
+        AvaloniaProperty.RegisterAttached<Control, string?>("Path", typeof(Icon));
 
-    public static string? GetPath(Button button) => button.GetValue(PathProperty);
+    public static string? GetPath(Control control) => control.GetValue(PathProperty);
 
-    public static void SetPath(Button button, string? value) =>
-        button.SetValue(PathProperty, value);
+    public static void SetPath(Control control, string? value) =>
+        control.SetValue(PathProperty, value);
 }

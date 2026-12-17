@@ -4,6 +4,7 @@
   xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
   xmlns:svg="using:Avalonia.Svg.Skia"
+  xmlns:generic="using:System.Collections.Generic"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   mc:Ignorable="d"
@@ -21,23 +22,58 @@
   </Design.DataContext>
 
   <StackPanel Margin="32" Spacing="16">
-    <TextBlock Classes="page-title" Text="Argus App" />
-    <Button Width="200" Content="Check for updates" ui:Icon.Path="/Assets/Icons/refresh-cw.svg" />
+    <TextBlock HorizontalAlignment="Left" Classes="page-title" Text="Argus App" />
+    <Button Width="200" HorizontalAlignment="Left" Content="Check for updates" ui:Icon.Path="/Assets/Icons/refresh-cw.svg" />
     <Button
       Width="200"
+      HorizontalAlignment="Left"
       Classes="primary"
       Content="Download update"
       ui:Icon.Path="/Assets/Icons/download.svg"
     />
-    <Button Width="200" Classes="warning" Content="Reset Export.lua" />
-    <Button Width="200" Classes="danger" Content="Uninstall DCS-BIOS" />
-    <Button Width="200" Content="Check for updates" IsEnabled="False" />
+    <Button Width="200" HorizontalAlignment="Left" Classes="warning" Content="Reset Export.lua" />
+    <Button Width="200" HorizontalAlignment="Left" Classes="danger" Content="Uninstall DCS-BIOS" />
+    <Button Width="200" HorizontalAlignment="Left" Content="Check for updates" IsEnabled="False" />
     <Button
       Classes="icon"
+      HorizontalAlignment="Left"
       ui:Icon.Path="/Assets/Icons/refresh-cw.svg"
       ToolTip.Tip="Inspect BIOS data"
     />
-    <TextBox Width="320" HorizontalAlignment="Left" Text="{Binding Greeting}" />
+    <TextBox
+      Width="380"
+      HorizontalAlignment="Left"
+      Classes="path"
+      Text="{Binding Greeting}"
+      ui:Field.Label="Saved Games folder"
+      ui:Field.Hint="The folder that contains Scripts."
+      ui:Icon.Path="/Assets/Icons/folder-open.svg"
+    />
+    <TextBox
+      Width="380"
+      HorizontalAlignment="Left"
+      Classes="path"
+      Text="C:\Users\USERNAME\Saved Games\DCS"
+      ui:Field.Label="Saved Games folder"
+      ui:Field.Hint="The folder that contains Scripts."
+      ui:Icon.Path="/Assets/Icons/folder-open.svg"
+    >
+      <DataValidationErrors.Errors>
+        <generic:List x:TypeArguments="x:Object">
+          <x:String>This folder has no Scripts folder.</x:String>
+        </generic:List>
+      </DataValidationErrors.Errors>
+    </TextBox>
+    <TextBox
+      Width="380"
+      HorizontalAlignment="Left"
+      Classes="path"
+      IsEnabled="False"
+      Text="C:\Users\USERNAME\Saved Games\DCS"
+      ui:Field.Label="Saved Games folder"
+      ui:Field.Hint="The folder that contains Scripts."
+      ui:Icon.Path="/Assets/Icons/folder-open.svg"
+    />
     <Border Classes="card" Width="400" HorizontalAlignment="Left">
       <StackPanel Spacing="12">
         <Grid ColumnDefinitions="*,Auto">
