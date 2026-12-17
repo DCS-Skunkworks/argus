@@ -1,0 +1,188 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:svg="using:Avalonia.Svg.Skia"
+>
+  <ControlTheme x:Key="{x:Type ui:AppSelect}" TargetType="ui:AppSelect">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource ColorBgSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderControl}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="MaxDropDownHeight" Value="312" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="ItemContainerTheme" Value="{DynamicResource AppSelectItem}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding $self.Label}" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Spacing="2" />
+      </ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="6">
+          <TextBlock
+            Classes="label"
+            Text="{TemplateBinding Label}"
+            Foreground="{TemplateBinding Foreground}"
+            IsHitTestVisible="False"
+            IsVisible="{TemplateBinding Label, Converter={x:Static ObjectConverters.IsNotNull}}"
+          />
+          <Panel>
+            <Border
+              x:Name="PART_Ring"
+              Margin="-4"
+              BorderBrush="{DynamicResource ColorFocusRing}"
+              BorderThickness="2"
+              CornerRadius="12"
+              IsHitTestVisible="False"
+              IsVisible="False"
+            />
+            <Border
+              x:Name="PART_Border"
+              Height="40"
+              Cursor="Hand"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              Padding="{TemplateBinding Padding}"
+            >
+              <Grid
+                x:Name="PART_Input"
+                ColumnDefinitions="*,Auto"
+                TextElement.Foreground="{DynamicResource ColorTextMuted}"
+              >
+                <ContentPresenter
+                  Content="{TemplateBinding SelectionBoxItem}"
+                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                  Foreground="{TemplateBinding Foreground}"
+                  VerticalAlignment="Center"
+                />
+                <svg:Svg
+                  Grid.Column="1"
+                  Width="16"
+                  Height="16"
+                  Margin="8,0,0,0"
+                  VerticalAlignment="Center"
+                  Path="/Assets/Icons/chevron-down.svg"
+                  CurrentColor="{Binding $parent[Grid].((ISolidColorBrush)(TextElement.Foreground)).Color}"
+                />
+              </Grid>
+            </Border>
+            <Popup
+              x:Name="PART_Popup"
+              Placement="Bottom"
+              VerticalOffset="6"
+              PlacementTarget="{Binding #PART_Border}"
+              IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+              IsLightDismissEnabled="True"
+              WindowManagerAddShadowHint="False"
+              MinWidth="{Binding #PART_Border.Bounds.Width}"
+              MaxHeight="{TemplateBinding MaxDropDownHeight}"
+            >
+              <Border
+                Background="{DynamicResource ColorBgSurface}"
+                BorderBrush="{DynamicResource ColorBorderDefault}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource RadiusCard}"
+                BoxShadow="{DynamicResource ShadowEdgeCard}"
+                Padding="4"
+              >
+                <ScrollViewer IsScrollChainingEnabled="False">
+                  <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Panel>
+          <TextBlock
+            Classes="small"
+            Text="{TemplateBinding Hint}"
+            Foreground="{DynamicResource ColorTextMuted}"
+            TextWrapping="Wrap"
+            IsHitTestVisible="False"
+            IsVisible="{TemplateBinding Hint, Converter={x:Static ObjectConverters.IsNotNull}}"
+          />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorTextMuted}" />
+    </Style>
+    <Style Selector="^:dropdownopen">
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorActionPrimary}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Ring">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="{DynamicResource ColorBgDisabled}" />
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextDisabled}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderSubtle}" />
+      <Style Selector="^ /template/ Grid#PART_Input">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource ColorTextDisabled}" />
+      </Style>
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="AppSelectItem" TargetType="ComboBoxItem">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="Background" Value="{DynamicResource ColorBgSurface}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border
+          Background="{TemplateBinding Background}"
+          CornerRadius="{DynamicResource RadiusSmall}"
+          Padding="{TemplateBinding Padding}"
+        >
+          <Grid ColumnDefinitions="*,Auto" TextElement.Foreground="{DynamicResource ColorTextLink}">
+            <ContentPresenter
+              Content="{TemplateBinding Content}"
+              ContentTemplate="{TemplateBinding ContentTemplate}"
+              Foreground="{TemplateBinding Foreground}"
+              VerticalAlignment="Center"
+            />
+            <svg:Svg
+              x:Name="PART_Check"
+              Grid.Column="1"
+              Width="16"
+              Height="16"
+              Margin="8,0,0,0"
+              VerticalAlignment="Center"
+              Path="/Assets/Icons/check.svg"
+              CurrentColor="{Binding $parent[Grid].((ISolidColorBrush)(TextElement.Foreground)).Color}"
+              IsVisible="False"
+            />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover, ^:focus-visible">
+      <Setter Property="Background" Value="{DynamicResource ColorBgSunken}" />
+    </Style>
+    <Style Selector="^:selected">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Style Selector="^ /template/ svg|Svg#PART_Check">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

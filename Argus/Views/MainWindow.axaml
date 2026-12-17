@@ -142,6 +142,22 @@
           IsIndeterminate="True"
         />
       </StackPanel>
+      <StackPanel Width="260" HorizontalAlignment="Left" Spacing="16">
+        <ui:AppSelect
+          Label="Release channel"
+          Hint="Nightly builds update every day."
+          SelectedIndex="0"
+        >
+          <ComboBoxItem>Stable</ComboBoxItem>
+          <ComboBoxItem>Nightly</ComboBoxItem>
+          <ComboBoxItem>Local build</ComboBoxItem>
+        </ui:AppSelect>
+        <ui:AppSelect Label="Release channel" SelectedIndex="0" IsEnabled="False">
+          <ComboBoxItem>Stable</ComboBoxItem>
+          <ComboBoxItem>Nightly</ComboBoxItem>
+          <ComboBoxItem>Local build</ComboBoxItem>
+        </ui:AppSelect>
+      </StackPanel>
       <Border Classes="card" Width="400" HorizontalAlignment="Left">
         <StackPanel Spacing="12">
           <Grid ColumnDefinitions="*,Auto">
