@@ -4,7 +4,7 @@
   xmlns:ui="using:Argus.Styles"
   xmlns:svg="using:Avalonia.Svg.Skia"
 >
-  <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+  <ControlTheme x:Key="{x:Type ui:AppTextBox}" TargetType="ui:AppTextBox">
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
     <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
@@ -20,15 +20,15 @@
     <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="ContextFlyout" Value="{DynamicResource DefaultTextBoxContextFlyout}" />
-    <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ui:Field.Label)}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding $self.Label}" />
     <Setter Property="Template">
       <ControlTemplate>
         <StackPanel Spacing="6">
           <TextBlock
             Classes="label"
-            Text="{Binding $parent[TextBox].(ui:Field.Label)}"
+            Text="{TemplateBinding Label}"
             Foreground="{TemplateBinding Foreground}"
-            IsVisible="{Binding $parent[TextBox].(ui:Field.Label), Converter={x:Static ObjectConverters.IsNotNull}}"
+            IsVisible="{TemplateBinding Label, Converter={x:Static ObjectConverters.IsNotNull}}"
           />
           <Panel>
             <Border
@@ -60,9 +60,9 @@
                   Height="16"
                   Margin="0,0,8,0"
                   VerticalAlignment="Center"
-                  Path="{Binding $parent[TextBox].(ui:Icon.Path)}"
+                  Path="{TemplateBinding IconPath}"
                   CurrentColor="{Binding $parent[Grid].((ISolidColorBrush)(TextElement.Foreground)).Color}"
-                  IsVisible="{Binding $parent[TextBox].(ui:Icon.Path), Converter={x:Static ObjectConverters.IsNotNull}}"
+                  IsVisible="{TemplateBinding IconPath, Converter={x:Static ObjectConverters.IsNotNull}}"
                 />
                 <ScrollViewer
                   x:Name="PART_ScrollViewer"
@@ -89,14 +89,14 @@
           </Panel>
           <TextBlock
             Classes="small"
-            Text="{Binding $parent[TextBox].(ui:Field.Hint)}"
+            Text="{TemplateBinding Hint}"
             Foreground="{DynamicResource ColorTextMuted}"
             TextWrapping="Wrap"
           >
             <TextBlock.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding
-                  Path="$parent[TextBox].(ui:Field.Hint)"
+                  Path="$parent[ui:AppTextBox].Hint"
                   Converter="{x:Static ObjectConverters.IsNotNull}"
                 />
                 <Binding Path="!$parent[TextBox].(DataValidationErrors.HasErrors)" />
@@ -119,7 +119,7 @@
             <TextBlock
               Grid.Column="1"
               Classes="small"
-              Text="{Binding $parent[TextBox].(DataValidationErrors.Errors), Converter={x:Static ui:Field.FirstError}}"
+              Text="{Binding $parent[TextBox].(DataValidationErrors.Errors), Converter={x:Static ui:AppTextBox.FirstError}}"
               TextWrapping="Wrap"
             />
           </Grid>

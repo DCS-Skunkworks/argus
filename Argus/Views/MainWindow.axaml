@@ -29,90 +29,98 @@
   <ScrollViewer>
     <StackPanel Margin="32" Spacing="16">
       <TextBlock HorizontalAlignment="Left" Classes="page-title" Text="Argus App" />
-      <ui:IconButton
-          Width="200"
-          Content="Check for updates"
-          IconPath="/Assets/Icons/refresh-cw.svg"
+      <ui:AppButton
+        Width="200"
+        Content="Check for updates"
+        IconPath="/Assets/Icons/refresh-cw.svg"
       />
-      <ui:IconButton
-          Width="200"
-          Classes="primary"
-          Content="Download update"
-          IconPath="/Assets/Icons/download.svg"
+      <ui:AppButton
+        Width="200"
+        Classes="primary"
+        Content="Download update"
+        IconPath="/Assets/Icons/download.svg"
       />
-      <ui:IconButton Width="200" Classes="warning" Content="Reset Export.lua" />
-      <ui:IconButton Width="200" Classes="danger" Content="Uninstall DCS-BIOS" />
-      <ui:IconButton Width="200" Content="Check for updates" IsEnabled="False" />
-      <ui:IconButton
-          Classes="icon"
-          IconPath="/Assets/Icons/refresh-cw.svg"
-          ToolTip.Tip="Inspect BIOS data"
+      <ui:AppButton Width="200" Classes="warning" Content="Reset Export.lua" />
+      <ui:AppButton Width="200" Classes="danger" Content="Uninstall DCS-BIOS" />
+      <ui:AppButton Width="200" Content="Check for updates" IsEnabled="False" />
+      <ui:AppButton
+        Classes="icon"
+        IconPath="/Assets/Icons/refresh-cw.svg"
+        ToolTip.Tip="Inspect BIOS data"
       />
-      <TextBox
+      <ui:AppTextBox
         Width="380"
         HorizontalAlignment="Left"
         Classes="path"
         Text="{Binding Greeting}"
-        ui:Field.Label="Saved Games folder"
-        ui:Field.Hint="The folder that contains Scripts."
-        ui:Icon.Path="/Assets/Icons/folder-open.svg"
+        Label="Saved Games folder"
+        Hint="The folder that contains Scripts."
+        IconPath="/Assets/Icons/folder-open.svg"
       />
-      <TextBox
+      <ui:AppTextBox
         Width="380"
         HorizontalAlignment="Left"
         Classes="path"
         Text="C:\Users\USERNAME\Saved Games\DCS"
-        ui:Field.Label="Saved Games folder"
-        ui:Field.Hint="The folder that contains Scripts."
-        ui:Icon.Path="/Assets/Icons/folder-open.svg"
+        Label="Saved Games folder"
+        Hint="The folder that contains Scripts."
+        IconPath="/Assets/Icons/folder-open.svg"
       >
         <DataValidationErrors.Errors>
           <generic:List x:TypeArguments="x:Object">
             <x:String>This folder has no Scripts folder.</x:String>
           </generic:List>
         </DataValidationErrors.Errors>
-      </TextBox>
-      <TextBox
+      </ui:AppTextBox>
+      <ui:AppTextBox
         Width="380"
         HorizontalAlignment="Left"
         Classes="path"
         IsEnabled="False"
         Text="C:\Users\USERNAME\Saved Games\DCS"
-        ui:Field.Label="Saved Games folder"
-        ui:Field.Hint="The folder that contains Scripts."
-        ui:Icon.Path="/Assets/Icons/folder-open.svg"
+        Label="Saved Games folder"
+        Hint="The folder that contains Scripts."
+        IconPath="/Assets/Icons/folder-open.svg"
       />
       <StackPanel Spacing="12">
-        <ToggleSwitch Content="Check for updates automatically" IsChecked="True" />
-        <ToggleSwitch Content="Check for updates automatically" IsChecked="False" />
-        <ToggleSwitch
+        <ui:AppToggleSwitch Content="Check for updates automatically" IsChecked="True" />
+        <ui:AppToggleSwitch Content="Check for updates automatically" IsChecked="False" />
+        <ui:AppToggleSwitch
           Content="Check for updates automatically"
           IsChecked="True"
           IsEnabled="False"
         />
-        <ToggleSwitch
+        <ui:AppToggleSwitch
           Content="Check for updates automatically"
           IsChecked="False"
           IsEnabled="False"
         />
       </StackPanel>
       <StackPanel Spacing="12">
-        <CheckBox Content="Check for updates automatically" IsChecked="True" />
-        <CheckBox Content="Check for updates automatically" IsChecked="False" />
-        <CheckBox Content="Check for updates automatically" IsChecked="True" IsEnabled="False" />
-        <CheckBox Content="Check for updates automatically" IsChecked="False" IsEnabled="False" />
+        <ui:AppCheckBox Content="Check for updates automatically" IsChecked="True" />
+        <ui:AppCheckBox Content="Check for updates automatically" IsChecked="False" />
+        <ui:AppCheckBox
+          Content="Check for updates automatically"
+          IsChecked="True"
+          IsEnabled="False"
+        />
+        <ui:AppCheckBox
+          Content="Check for updates automatically"
+          IsChecked="False"
+          IsEnabled="False"
+        />
         <StackPanel Orientation="Horizontal" Spacing="24">
-          <RadioButton Content="Stable" GroupName="Channel" IsChecked="True" />
-          <RadioButton Content="Nightly" GroupName="Channel" />
+          <ui:AppRadioButton Content="Stable" GroupName="Channel" IsChecked="True" />
+          <ui:AppRadioButton Content="Nightly" GroupName="Channel" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="24">
-          <RadioButton
+          <ui:AppRadioButton
             Content="Stable"
             GroupName="ChannelDisabled"
             IsChecked="True"
             IsEnabled="False"
           />
-          <RadioButton Content="Nightly" GroupName="ChannelDisabled" IsEnabled="False" />
+          <ui:AppRadioButton Content="Nightly" GroupName="ChannelDisabled" IsEnabled="False" />
         </StackPanel>
       </StackPanel>
       <Border Classes="card" Width="400" HorizontalAlignment="Left">
@@ -124,10 +132,10 @@
             </Border>
           </Grid>
           <TextBlock Text="The DCS-BIOS server is running." />
-          <Button
+          <ui:AppButton
             HorizontalAlignment="Left"
             Content="Restart server"
-            ui:Icon.Path="/Assets/Icons/refresh-cw.svg"
+            IconPath="/Assets/Icons/refresh-cw.svg"
           />
         </StackPanel>
       </Border>

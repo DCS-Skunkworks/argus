@@ -4,7 +4,7 @@
   xmlns:ui="using:Argus.Styles"
   xmlns:svg="using:Avalonia.Svg.Skia"
 >
-  <ControlTheme x:Key="{x:Type ui:IconButton}" TargetType="ui:IconButton">
+  <ControlTheme x:Key="{x:Type ui:AppButton}" TargetType="ui:AppButton">
     <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="14,0" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />

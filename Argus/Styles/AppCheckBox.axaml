@@ -1,23 +1,23 @@
 <ResourceDictionary
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:svg="using:Avalonia.Svg.Skia"
 >
-  <ControlTheme x:Key="{x:Type ToggleSwitch}" TargetType="ToggleSwitch">
+  <ControlTheme x:Key="{x:Type ui:AppCheckBox}" TargetType="ui:AppCheckBox">
     <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
     <Setter Property="FontSize" Value="14" />
-    <Setter Property="Background" Value="{DynamicResource ColorBorderControl}" />
+    <Setter Property="Background" Value="{DynamicResource ColorBgSurface}" />
     <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderControl}" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Transitions">
       <Transitions>
         <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
-      </Transitions>
-    </Setter>
-    <Setter Property="KnobTransitions">
-      <Transitions>
-        <DoubleTransition Property="Canvas.Left" Duration="0:0:0.12" Easing="CubicEaseOut" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" Easing="CubicEaseOut" />
       </Transitions>
     </Setter>
     <Setter Property="Template">
@@ -29,22 +29,28 @@
               Margin="-4"
               BorderBrush="{DynamicResource ColorFocusRing}"
               BorderThickness="2"
-              CornerRadius="16"
+              CornerRadius="8"
               IsHitTestVisible="False"
               IsVisible="False"
             />
             <Border
-              Width="44"
-              Height="24"
-              Padding="2"
+              x:Name="PART_Box"
+              Width="20"
+              Height="20"
               Background="{TemplateBinding Background}"
-              CornerRadius="{DynamicResource RadiusPill}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="4"
+              TextElement.Foreground="{DynamicResource ColorTextOnAction}"
             >
-              <Canvas x:Name="PART_SwitchKnob" Width="20" Height="20" HorizontalAlignment="Left">
-                <Panel x:Name="PART_MovingKnobs" Width="20" Height="20">
-                  <Ellipse x:Name="PART_Knob" Fill="{DynamicResource ColorBgSurface}" />
-                </Panel>
-              </Canvas>
+              <svg:Svg
+                x:Name="PART_Mark"
+                Width="14"
+                Height="14"
+                Path="/Assets/Icons/check.svg"
+                CurrentColor="{Binding $parent[Border].((ISolidColorBrush)(TextElement.Foreground)).Color}"
+                IsVisible="False"
+              />
             </Border>
           </Panel>
           <ContentPresenter
@@ -64,10 +70,14 @@
     </Style>
 
     <Style Selector="^:pointerover">
-      <Setter Property="Background" Value="{DynamicResource ColorTextMuted}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorTextMuted}" />
     </Style>
     <Style Selector="^:checked">
       <Setter Property="Background" Value="{DynamicResource ColorActionPrimary}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Style Selector="^ /template/ svg|Svg#PART_Mark">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
     </Style>
     <Style Selector="^:checked:pointerover">
       <Setter Property="Background" Value="{DynamicResource ColorActionPrimaryHover}" />
@@ -79,8 +89,10 @@
     <Style Selector="^:disabled">
       <Setter Property="Background" Value="{DynamicResource ColorBgDisabled}" />
       <Setter Property="Foreground" Value="{DynamicResource ColorTextDisabled}" />
-      <Style Selector="^ /template/ Ellipse#PART_Knob">
-        <Setter Property="Fill" Value="{DynamicResource ColorTextDisabled}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderSubtle}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Style Selector="^ /template/ Border#PART_Box">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource ColorTextDisabled}" />
       </Style>
     </Style>
   </ControlTheme>

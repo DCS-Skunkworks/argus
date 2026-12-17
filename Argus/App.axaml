@@ -14,11 +14,11 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="/Styles/IconButton.axaml" />
-        <ResourceInclude Source="/Styles/CheckBox.axaml" />
-        <ResourceInclude Source="/Styles/RadioButton.axaml" />
-        <ResourceInclude Source="/Styles/TextBox.axaml" />
-        <ResourceInclude Source="/Styles/ToggleSwitch.axaml" />
+        <ResourceInclude Source="/Styles/AppButton.axaml" />
+        <ResourceInclude Source="/Styles/AppCheckBox.axaml" />
+        <ResourceInclude Source="/Styles/AppRadioButton.axaml" />
+        <ResourceInclude Source="/Styles/AppTextBox.axaml" />
+        <ResourceInclude Source="/Styles/AppToggleSwitch.axaml" />
         <ResourceInclude Source="/Styles/ToolTip.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
