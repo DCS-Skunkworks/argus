@@ -85,6 +85,25 @@
       <ToggleSwitch Content="Check for updates automatically" IsChecked="True" IsEnabled="False" />
       <ToggleSwitch Content="Check for updates automatically" IsChecked="False" IsEnabled="False" />
     </StackPanel>
+    <StackPanel Spacing="12">
+      <CheckBox Content="Check for updates automatically" IsChecked="True" />
+      <CheckBox Content="Check for updates automatically" IsChecked="False" />
+      <CheckBox Content="Check for updates automatically" IsChecked="True" IsEnabled="False" />
+      <CheckBox Content="Check for updates automatically" IsChecked="False" IsEnabled="False" />
+      <StackPanel Orientation="Horizontal" Spacing="24">
+        <RadioButton Content="Stable" GroupName="Channel" IsChecked="True" />
+        <RadioButton Content="Nightly" GroupName="Channel" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="24">
+        <RadioButton
+          Content="Stable"
+          GroupName="ChannelDisabled"
+          IsChecked="True"
+          IsEnabled="False"
+        />
+        <RadioButton Content="Nightly" GroupName="ChannelDisabled" IsEnabled="False" />
+      </StackPanel>
+    </StackPanel>
     <Border Classes="card" Width="400" HorizontalAlignment="Left">
       <StackPanel Spacing="12">
         <Grid ColumnDefinitions="*,Auto">

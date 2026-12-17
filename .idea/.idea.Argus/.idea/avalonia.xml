@@ -6,7 +6,9 @@
         <entry key="Argus/App.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/Button.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/Card.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Styles/CheckBox.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/Pill.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Styles/RadioButton.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/Status.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/TextBox.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/ToggleSwitch.axaml" value="Argus/Argus.csproj" />

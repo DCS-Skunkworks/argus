@@ -1,0 +1,93 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton">
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource ColorBgSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderControl}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Orientation="Horizontal" Background="Transparent">
+          <Panel VerticalAlignment="Center">
+            <Ellipse
+              x:Name="PART_Ring"
+              Margin="-4"
+              Stroke="{DynamicResource ColorFocusRing}"
+              StrokeThickness="2"
+              IsHitTestVisible="False"
+              IsVisible="False"
+            />
+            <Border
+              Width="20"
+              Height="20"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="10"
+            >
+              <Ellipse
+                x:Name="PART_Dot"
+                Width="8"
+                Height="8"
+                Fill="{DynamicResource ColorTextOnAction}"
+                IsVisible="False"
+              />
+            </Border>
+          </Panel>
+          <ContentPresenter
+            Margin="10,0,0,0"
+            VerticalAlignment="Center"
+            Content="{TemplateBinding Content}"
+            ContentTemplate="{TemplateBinding ContentTemplate}"
+            Foreground="{TemplateBinding Foreground}"
+            IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+          />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^ /template/ ContentPresenter TextBlock">
+      <Setter Property="LineHeight" Value="20" />
+    </Style>
+
+    <Style Selector="^:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorTextMuted}" />
+    </Style>
+    <Style Selector="^:checked">
+      <Setter Property="Background" Value="{DynamicResource ColorActionPrimary}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Style Selector="^ /template/ Ellipse#PART_Dot">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </Style>
+    <Style Selector="^:checked:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ColorActionPrimaryHover}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Ellipse#PART_Ring">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="{DynamicResource ColorBgDisabled}" />
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextDisabled}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderSubtle}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Style Selector="^ /template/ Ellipse#PART_Dot">
+        <Setter Property="Fill" Value="{DynamicResource ColorTextDisabled}" />
+      </Style>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>
