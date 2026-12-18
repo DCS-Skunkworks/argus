@@ -9,7 +9,7 @@ using Argus.Options.Bios;
 using Microsoft.Extensions.Logging;
 using CurrentVersionResult = Argus.Core.Result<
     Argus.Bios.Installer.CurrentVersionStatus,
-    System.Version
+    Argus.Bios.Installer.BiosVersion
 >;
 using DownloadResult = Argus.Core.Result<Argus.Bios.Installer.DownloadStatus, string>;
 
@@ -61,8 +61,22 @@ public class BiosInstallerService(
         }
 
         var currentVersion = versionLine.Groups[1].Value;
+
+        Version version;
+        var versionType = VersionType.Stable;
+
+        if (currentVersion.EndsWith("-nightly"))
+        {
+            versionType = VersionType.Nightly;
+            currentVersion = currentVersion.Split("-")[0];
+        }
+        else if (currentVersion == "0.0.0")
+        {
+            versionType = VersionType.Local;
+        }
+
         return Version.TryParse(currentVersion, out var v)
-            ? CurrentVersionResult.Success(v)
+            ? CurrentVersionResult.Success(new BiosVersion(v, versionType))
             : CurrentVersionResult.Fail(CurrentVersionStatus.InvalidVersion);
     }
 
@@ -224,7 +238,7 @@ internal static partial class Regexer
 {
     [GeneratedRegex(
         """
-        ^\s*version\s*=\s*"([\d\.]+)"
+        ^\s*version\s*=\s*"((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?)"
         """
     )]
     internal static partial Regex BiosConfigVersionRegex();

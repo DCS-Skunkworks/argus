@@ -1,5 +1,6 @@
 ﻿using System.IO.Abstractions;
 using System.IO.Abstractions.TestingHelpers;
+using System.Text.RegularExpressions;
 using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Argus.Options;
@@ -33,10 +34,57 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, version) = await service.GetCurrentVersion();
+        var (status, biosVersion) = await service.GetCurrentVersion();
 
         Assert.Equal(CurrentVersionStatus.Success, status);
-        Assert.Equal(installedVersion, version!.ToString());
+        Assert.Equal(installedVersion, biosVersion!.Version.ToString());
+        Assert.Equal(VersionType.Stable, biosVersion.Type);
+    }
+
+    [Fact]
+    public async Task GetCurrentVersion_Local_Success()
+    {
+        const string installedVersion = "0.0.0";
+
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+        WriteSampleBiosConfigFile(fs, os.BiosOptions.DcsBiosPath!, installedVersion);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+        var (status, biosVersion) = await service.GetCurrentVersion();
+
+        Assert.Equal(CurrentVersionStatus.Success, status);
+        Assert.Equal(installedVersion, biosVersion!.Version.ToString());
+        Assert.Equal(VersionType.Local, biosVersion.Type);
+    }
+
+    [Fact]
+    public async Task GetCurrentVersion_Nightly_Success()
+    {
+        const string installedVersion = "2026.12.18-nightly";
+
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+        var os = await NewOptionsService(fs);
+        WriteSampleBiosConfigFile(fs, os.BiosOptions.DcsBiosPath!, installedVersion);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            os,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+        var (status, biosVersion) = await service.GetCurrentVersion();
+
+        Assert.Equal(CurrentVersionStatus.Success, status);
+        Assert.Equal("2026.12.18", biosVersion!.Version.ToString());
+        Assert.Equal(VersionType.Nightly, biosVersion.Type);
     }
 
     [Fact]
