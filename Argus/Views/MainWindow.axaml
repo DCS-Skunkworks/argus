@@ -23,14 +23,15 @@
     >
       <StackPanel Spacing="24">
         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <Border
-            Background="{DynamicResource ColorLogoBacking}"
-            CornerRadius="{DynamicResource RadiusSmall}"
-            Padding="4"
-          >
-            <svg:Svg Width="36" Path="/Assets/logo.svg" Stretch="Uniform" />
-          </Border>
-          <TextBlock Classes="h3" Text="Argus" VerticalAlignment="Center" />
+          <svg:Svg Width="48" Path="/Assets/logo.svg" Stretch="Uniform" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Classes="h3" Text="Argus" />
+            <TextBlock
+              Classes="small"
+              Text="DCS-BIOS"
+              Foreground="{DynamicResource ColorTextMuted}"
+            />
+          </StackPanel>
         </StackPanel>
         <ui:AppNav
           SelectedValue="{Binding CurrentPage}"
