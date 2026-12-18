@@ -33,6 +33,7 @@
     <Fluent2Theme />
     <StyleInclude Source="/Styles/Tokens.axaml" />
     <StyleInclude Source="/Styles/Card.axaml" />
+    <StyleInclude Source="/Styles/Page.axaml" />
     <StyleInclude Source="/Styles/Pill.axaml" />
     <StyleInclude Source="/Styles/Status.axaml" />
     <Style Selector="Window">

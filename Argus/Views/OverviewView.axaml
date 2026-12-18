@@ -7,7 +7,7 @@
   x:Class="Argus.Views.OverviewView"
   x:DataType="vm:OverviewViewModel"
 >
-  <StackPanel Spacing="24">
+  <StackPanel Classes="page">
     <TextBlock Classes="page-title" Text="Overview" />
     <ui:AppButton Width="200" Content="Check for updates" IconPath="/Assets/Icons/refresh-cw.svg" />
     <ui:AppButton

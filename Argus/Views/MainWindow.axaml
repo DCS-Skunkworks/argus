@@ -56,12 +56,7 @@
       </StackPanel>
     </Border>
     <ScrollViewer Grid.Column="1">
-      <ContentControl
-        Margin="40,32,40,40"
-        MaxWidth="896"
-        HorizontalAlignment="Left"
-        Content="{Binding CurrentPage}"
-      />
+      <ContentControl Content="{Binding CurrentPage}" />
     </ScrollViewer>
   </Grid>
 </Window>
