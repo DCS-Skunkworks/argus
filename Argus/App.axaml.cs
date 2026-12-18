@@ -6,6 +6,7 @@ using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Argus.Options;
 using Argus.Options.Bios;
+using Argus.Services;
 using Argus.ViewModels;
 using Argus.Views;
 using Avalonia;
@@ -34,6 +35,9 @@ public partial class App : Application
         collection.AddSingleton<OverviewViewModel>();
         collection.AddSingleton<SettingsViewModel>();
 
+        // ui services
+        collection.AddSingleton<IThemeService, ThemeService>();
+
         // services
         collection.AddHttpClient<IGithubClient, GithubClient>(c =>
         {
@@ -52,6 +56,10 @@ public partial class App : Application
         collection.AddSingleton<IBiosOptionsService>(os);
 
         var services = collection.BuildServiceProvider();
+
+        services
+            .GetRequiredService<IThemeService>()
+            .Apply(services.GetRequiredService<IOptions>().ApplicationOptions.Theme);
 
         var viewModel = services.GetRequiredService<MainViewModel>();
 

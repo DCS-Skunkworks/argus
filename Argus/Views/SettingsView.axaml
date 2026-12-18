@@ -2,10 +2,45 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:options="using:Argus.Options"
   x:Class="Argus.Views.SettingsView"
   x:DataType="vm:SettingsViewModel"
 >
-  <StackPanel Spacing="24">
+  <StackPanel Classes="page">
     <TextBlock Classes="page-title" Text="Settings" />
+    <Border Classes="card">
+      <StackPanel Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <ui:AppIcon
+            Width="20"
+            Height="20"
+            Path="/Assets/Icons/settings.svg"
+            TextElement.Foreground="{DynamicResource ColorTextLink}"
+          />
+          <TextBlock Classes="h3" Text="Appearance" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
+          <StackPanel Spacing="4" VerticalAlignment="Center">
+            <TextBlock Classes="label" Text="Theme" />
+            <TextBlock
+              Classes="small"
+              Text="Follow the system or pick one."
+              Foreground="{DynamicResource ColorTextMuted}"
+            />
+          </StackPanel>
+          <ui:AppTabs
+            Grid.Column="1"
+            VerticalAlignment="Center"
+            SelectedValue="{Binding Theme}"
+            SelectedValueBinding="{Binding Tag, x:DataType=ListBoxItem}"
+          >
+            <ListBoxItem Content="System" Tag="{x:Static options:Theme.System}" />
+            <ListBoxItem Content="Light" Tag="{x:Static options:Theme.Light}" />
+            <ListBoxItem Content="Dark" Tag="{x:Static options:Theme.Dark}" />
+          </ui:AppTabs>
+        </Grid>
+      </StackPanel>
+    </Border>
   </StackPanel>
 </UserControl>
