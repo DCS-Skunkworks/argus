@@ -7,9 +7,18 @@ namespace Argus.Bios.Installer;
 public interface IBiosInstallerService
 {
     Task<GithubReleaseResponse?> GetLatestRelease();
-    Task<Result<CurrentVersionStatus, System.Version>> GetCurrentVersion();
+    Task<Result<CurrentVersionStatus, BiosVersion>> GetCurrentVersion();
     Task<Result<DownloadStatus, string>> Download(GithubReleaseResponse release);
     Task<InstallStatus> Install(string downloadPath);
+}
+
+public record BiosVersion(System.Version Version, VersionType Type);
+
+public enum VersionType
+{
+    Stable,
+    Nightly,
+    Local,
 }
 
 public enum InstallStatus
