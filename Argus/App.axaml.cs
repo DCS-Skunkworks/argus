@@ -31,6 +31,8 @@ public partial class App : Application
 
         // view models
         collection.AddTransient<MainViewModel>();
+        collection.AddSingleton<OverviewViewModel>();
+        collection.AddSingleton<SettingsViewModel>();
 
         // services
         collection.AddHttpClient<IGithubClient, GithubClient>(c =>

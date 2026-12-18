@@ -1,0 +1,193 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:Argus.ViewModels"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:generic="using:System.Collections.Generic"
+  x:Class="Argus.Views.OverviewView"
+  x:DataType="vm:OverviewViewModel"
+>
+  <StackPanel Spacing="24">
+    <TextBlock Classes="page-title" Text="Overview" />
+    <ui:AppButton Width="200" Content="Check for updates" IconPath="/Assets/Icons/refresh-cw.svg" />
+    <ui:AppButton
+      Width="200"
+      Classes="primary"
+      Content="Download update"
+      IconPath="/Assets/Icons/download.svg"
+    />
+    <ui:AppButton Width="200" Classes="warning" Content="Reset Export.lua" />
+    <ui:AppButton Width="200" Classes="danger" Content="Uninstall DCS-BIOS" />
+    <ui:AppButton Width="200" Content="Check for updates" IsEnabled="False" />
+    <ui:AppButton
+      Classes="icon"
+      IconPath="/Assets/Icons/refresh-cw.svg"
+      ToolTip.Tip="Inspect BIOS data"
+    />
+    <ui:AppTextBox
+      Width="380"
+      HorizontalAlignment="Left"
+      Classes="path"
+      Text="{Binding Greeting}"
+      Label="Saved Games folder"
+      Hint="The folder that contains Scripts."
+      IconPath="/Assets/Icons/folder-open.svg"
+    />
+    <ui:AppTextBox
+      Width="380"
+      HorizontalAlignment="Left"
+      Classes="path"
+      Text="C:\Users\USERNAME\Saved Games\DCS"
+      Label="Saved Games folder"
+      Hint="The folder that contains Scripts."
+      IconPath="/Assets/Icons/folder-open.svg"
+    >
+      <DataValidationErrors.Errors>
+        <generic:List x:TypeArguments="x:Object">
+          <x:String>This folder has no Scripts folder.</x:String>
+        </generic:List>
+      </DataValidationErrors.Errors>
+    </ui:AppTextBox>
+    <ui:AppTextBox
+      Width="380"
+      HorizontalAlignment="Left"
+      Classes="path"
+      IsEnabled="False"
+      Text="C:\Users\USERNAME\Saved Games\DCS"
+      Label="Saved Games folder"
+      Hint="The folder that contains Scripts."
+      IconPath="/Assets/Icons/folder-open.svg"
+    />
+    <StackPanel Spacing="12">
+      <ui:AppToggleSwitch Content="Check for updates automatically" IsChecked="True" />
+      <ui:AppToggleSwitch Content="Check for updates automatically" IsChecked="False" />
+      <ui:AppToggleSwitch
+        Content="Check for updates automatically"
+        IsChecked="True"
+        IsEnabled="False"
+      />
+      <ui:AppToggleSwitch
+        Content="Check for updates automatically"
+        IsChecked="False"
+        IsEnabled="False"
+      />
+    </StackPanel>
+    <StackPanel Spacing="12">
+      <ui:AppCheckBox Content="Check for updates automatically" IsChecked="True" />
+      <ui:AppCheckBox Content="Check for updates automatically" IsChecked="False" />
+      <ui:AppCheckBox
+        Content="Check for updates automatically"
+        IsChecked="True"
+        IsEnabled="False"
+      />
+      <ui:AppCheckBox
+        Content="Check for updates automatically"
+        IsChecked="False"
+        IsEnabled="False"
+      />
+      <StackPanel Orientation="Horizontal" Spacing="24">
+        <ui:AppRadioButton Content="Stable" GroupName="Channel" IsChecked="True" />
+        <ui:AppRadioButton Content="Nightly" GroupName="Channel" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="24">
+        <ui:AppRadioButton
+          Content="Stable"
+          GroupName="ChannelDisabled"
+          IsChecked="True"
+          IsEnabled="False"
+        />
+        <ui:AppRadioButton Content="Nightly" GroupName="ChannelDisabled" IsEnabled="False" />
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Spacing="16">
+      <ui:AppTabs SelectedIndex="0">
+        <ListBoxItem>System</ListBoxItem>
+        <ListBoxItem>Light</ListBoxItem>
+        <ListBoxItem>Dark</ListBoxItem>
+      </ui:AppTabs>
+      <ui:AppProgressBar
+        Width="320"
+        HorizontalAlignment="Left"
+        Label="Downloading v0.1.0"
+        Value="64"
+      />
+      <ui:AppProgressBar
+        Width="320"
+        HorizontalAlignment="Left"
+        Label="Checking for updates"
+        IsIndeterminate="True"
+      />
+    </StackPanel>
+    <StackPanel Width="260" HorizontalAlignment="Left" Spacing="16">
+      <ui:AppSelect
+        Label="Release channel"
+        Hint="Nightly builds update every day."
+        SelectedIndex="0"
+      >
+        <ComboBoxItem>Stable</ComboBoxItem>
+        <ComboBoxItem>Nightly</ComboBoxItem>
+        <ComboBoxItem>Local build</ComboBoxItem>
+      </ui:AppSelect>
+      <ui:AppSelect Label="Release channel" SelectedIndex="0" IsEnabled="False">
+        <ComboBoxItem>Stable</ComboBoxItem>
+        <ComboBoxItem>Nightly</ComboBoxItem>
+        <ComboBoxItem>Local build</ComboBoxItem>
+      </ui:AppSelect>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="32">
+      <ui:AppLink Content="Go to settings" />
+      <ui:AppLink
+        Content="GitHub Issues"
+        NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/issues"
+      />
+    </StackPanel>
+    <Border Classes="card" Width="400" HorizontalAlignment="Left">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="label" Text="DCS-BIOS server" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Classes="pill success">
+            <TextBlock Text="Running" />
+          </Border>
+        </Grid>
+        <TextBlock Text="The DCS-BIOS server is running." />
+        <ui:AppButton
+          HorizontalAlignment="Left"
+          Content="Restart server"
+          IconPath="/Assets/Icons/refresh-cw.svg"
+        />
+      </StackPanel>
+    </Border>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Border Classes="pill success">
+        <TextBlock Text="Up to date" />
+      </Border>
+      <Border Classes="pill warning">
+        <TextBlock Text="Update available" />
+      </Border>
+      <Border Classes="pill danger">
+        <TextBlock Text="Update failed" />
+      </Border>
+      <Border Classes="pill">
+        <TextBlock Text="Nightly" />
+      </Border>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="24">
+      <StackPanel Classes="status success">
+        <Ellipse />
+        <TextBlock Text="Running" />
+      </StackPanel>
+      <StackPanel Classes="status">
+        <Ellipse />
+        <TextBlock Text="Not running" />
+      </StackPanel>
+      <StackPanel Classes="status danger">
+        <Ellipse />
+        <TextBlock Text="Not found" />
+      </StackPanel>
+      <StackPanel Classes="status checking">
+        <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
+        <TextBlock Text="Checking" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

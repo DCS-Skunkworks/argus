@@ -1,10 +1,14 @@
-using Argus.Options;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Argus.ViewModels;
 
-public partial class MainViewModel(IOptions options) : ViewModelBase
+public partial class MainViewModel(OverviewViewModel overview, SettingsViewModel settings)
+    : ViewModelBase
 {
+    public OverviewViewModel Overview { get; } = overview;
+
+    public SettingsViewModel Settings { get; } = settings;
+
     [ObservableProperty]
-    public partial string Greeting { get; set; } = options.ApplicationOptions.Bios.DcsPath;
+    public partial ViewModelBase CurrentPage { get; set; } = overview;
 }

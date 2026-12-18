@@ -7,6 +7,7 @@
         <entry key="Argus/Styles/AppButton.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/AppCheckBox.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/AppLink.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Styles/AppNav.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/AppProgressBar.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/AppRadioButton.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/AppSelect.axaml" value="Argus/Argus.csproj" />
@@ -23,6 +24,8 @@
         <entry key="Argus/Styles/Tokens.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/ToolTip.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Views/MainWindow.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Views/OverviewView.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Views/SettingsView.axaml" value="Argus/Argus.csproj" />
       </map>
     </option>
   </component>
