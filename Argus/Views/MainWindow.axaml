@@ -3,7 +3,6 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
-  xmlns:svg="using:Avalonia.Svg.Skia"
   xmlns:generic="using:System.Collections.Generic"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -209,7 +208,7 @@
           <TextBlock Text="Not found" />
         </StackPanel>
         <StackPanel Classes="status checking">
-          <svg:Svg Path="/Assets/Icons/loader-circle.svg" />
+          <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
           <TextBlock Text="Checking" />
         </StackPanel>
       </StackPanel>

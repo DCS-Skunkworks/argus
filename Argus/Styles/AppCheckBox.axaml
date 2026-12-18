@@ -2,7 +2,6 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ui="using:Argus.Styles"
-  xmlns:svg="using:Avalonia.Svg.Skia"
 >
   <ControlTheme x:Key="{x:Type ui:AppCheckBox}" TargetType="ui:AppCheckBox">
     <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
@@ -43,12 +42,11 @@
               CornerRadius="4"
               TextElement.Foreground="{DynamicResource ColorTextOnAction}"
             >
-              <svg:Svg
+              <ui:AppIcon
                 x:Name="PART_Mark"
                 Width="14"
                 Height="14"
                 Path="/Assets/Icons/check.svg"
-                CurrentColor="{Binding $parent[Border].((ISolidColorBrush)(TextElement.Foreground)).Color}"
                 IsVisible="False"
               />
             </Border>
@@ -75,7 +73,7 @@
     <Style Selector="^:checked">
       <Setter Property="Background" Value="{DynamicResource ColorActionPrimary}" />
       <Setter Property="BorderThickness" Value="0" />
-      <Style Selector="^ /template/ svg|Svg#PART_Mark">
+      <Style Selector="^ /template/ ui|AppIcon#PART_Mark">
         <Setter Property="IsVisible" Value="True" />
       </Style>
     </Style>

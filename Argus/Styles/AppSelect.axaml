@@ -2,7 +2,6 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ui="using:Argus.Styles"
-  xmlns:svg="using:Avalonia.Svg.Skia"
 >
   <ControlTheme x:Key="{x:Type ui:AppSelect}" TargetType="ui:AppSelect">
     <Setter Property="Padding" Value="12,0" />
@@ -64,14 +63,13 @@
                   Foreground="{TemplateBinding Foreground}"
                   VerticalAlignment="Center"
                 />
-                <svg:Svg
+                <ui:AppIcon
                   Grid.Column="1"
                   Width="16"
                   Height="16"
                   Margin="8,0,0,0"
                   VerticalAlignment="Center"
                   Path="/Assets/Icons/chevron-down.svg"
-                  CurrentColor="{Binding $parent[Grid].((ISolidColorBrush)(TextElement.Foreground)).Color}"
                 />
               </Grid>
             </Border>
@@ -159,7 +157,7 @@
               Foreground="{TemplateBinding Foreground}"
               VerticalAlignment="Center"
             />
-            <svg:Svg
+            <ui:AppIcon
               x:Name="PART_Check"
               Grid.Column="1"
               Width="16"
@@ -167,7 +165,6 @@
               Margin="8,0,0,0"
               VerticalAlignment="Center"
               Path="/Assets/Icons/check.svg"
-              CurrentColor="{Binding $parent[Grid].((ISolidColorBrush)(TextElement.Foreground)).Color}"
               IsVisible="False"
             />
           </Grid>
@@ -180,7 +177,7 @@
     </Style>
     <Style Selector="^:selected">
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Style Selector="^ /template/ svg|Svg#PART_Check">
+      <Style Selector="^ /template/ ui|AppIcon#PART_Check">
         <Setter Property="IsVisible" Value="True" />
       </Style>
     </Style>

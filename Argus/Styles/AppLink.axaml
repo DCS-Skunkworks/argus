@@ -2,7 +2,6 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ui="using:Argus.Styles"
-  xmlns:svg="using:Avalonia.Svg.Skia"
 >
   <ControlTheme x:Key="{x:Type ui:AppLink}" TargetType="ui:AppLink">
     <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
@@ -31,20 +30,18 @@
               Foreground="{TemplateBinding Foreground}"
               VerticalAlignment="Center"
             />
-            <svg:Svg
+            <ui:AppIcon
               Width="16"
               Height="16"
               VerticalAlignment="Center"
               Path="/Assets/Icons/arrow-right.svg"
-              CurrentColor="{Binding $parent[Button].((ISolidColorBrush)Foreground).Color}"
               IsVisible="{TemplateBinding NavigateUri, Converter={x:Static ObjectConverters.IsNull}}"
             />
-            <svg:Svg
+            <ui:AppIcon
               Width="16"
               Height="16"
               VerticalAlignment="Center"
               Path="/Assets/Icons/arrow-up-right.svg"
-              CurrentColor="{Binding $parent[Button].((ISolidColorBrush)Foreground).Color}"
               IsVisible="{TemplateBinding NavigateUri, Converter={x:Static ObjectConverters.IsNotNull}}"
             />
           </StackPanel>

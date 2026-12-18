@@ -2,7 +2,6 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ui="using:Argus.Styles"
-  xmlns:svg="using:Avalonia.Svg.Skia"
 >
   <ControlTheme x:Key="{x:Type ui:AppButton}" TargetType="ui:AppButton">
     <Setter Property="Height" Value="36" />
@@ -32,12 +31,11 @@
           Padding="{TemplateBinding Padding}"
         >
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-            <svg:Svg
+            <ui:AppIcon
               Width="16"
               Height="16"
               VerticalAlignment="Center"
               Path="{TemplateBinding IconPath}"
-              CurrentColor="{Binding $parent[Button].((ISolidColorBrush)Foreground).Color}"
               IsVisible="{TemplateBinding IconPath, Converter={x:Static ObjectConverters.IsNotNull}}"
             />
             <ContentPresenter
