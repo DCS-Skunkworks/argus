@@ -44,8 +44,8 @@ public partial class App : Application
         // options
         var fs = new FileSystem();
         var os = new OptionsService(fs, SaveDirectory(fs));
-        var loadTask = new Task(async () => await os.Load());
-        loadTask.RunSynchronously();
+        var loadTask = Task.Run(async () => await os.Load());
+        loadTask.GetAwaiter().GetResult();
 
         collection.AddSingleton<IOptions>(os);
         collection.AddSingleton<IWritableOptions>(os);

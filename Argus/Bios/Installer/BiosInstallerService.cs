@@ -238,7 +238,7 @@ internal static partial class Regexer
 {
     [GeneratedRegex(
         """
-        ^\s*version\s*=\s*"((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?)"
+        ^\s*version\s*=\s*"(.+?)"
         """
     )]
     internal static partial Regex BiosConfigVersionRegex();
