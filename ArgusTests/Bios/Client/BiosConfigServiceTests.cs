@@ -29,7 +29,8 @@ public class BiosConfigServiceTests
 
         Assert.Equal(ReloadConfigurationStatus.Success, status);
         Assert.NotNull(data);
-        Assert.Equal(["A-10C", "CommonData"], data.GetModules());
+        // collection order can vary
+        Assert.Equal(new List<string> { "A-10C", "CommonData" }.Order(), data.GetModules().Order());
         Assert.Equal(
             "ALT_MSL_FT",
             data.Configurations.Single(m => m.AircraftName == "CommonData")["Altitude"][
