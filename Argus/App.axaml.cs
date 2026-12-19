@@ -1,6 +1,7 @@
 using System;
 using System.IO.Abstractions;
 using System.Threading.Tasks;
+using Argus.Bios.Client;
 using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Argus.Options;
@@ -43,6 +44,9 @@ public partial class App : Application
             c.DefaultRequestHeaders.Add("User-Agent", "DCS-Skunkworks/Argus");
         });
         collection.AddSingleton<IBiosInstallerService, BiosInstallerService>();
+
+        collection.AddSingleton<IBiosConfigService, BiosConfigService>();
+        collection.AddSingleton<IBiosClientFactoryService, BiosClientFactoryService>();
 
         // options
         var fs = new FileSystem();

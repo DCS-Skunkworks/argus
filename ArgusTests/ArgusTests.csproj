@@ -28,4 +28,34 @@
   <ItemGroup>
     <ProjectReference Include="..\Argus\Argus.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Success\Scripts\DCS-BIOS\doc\json\A-10C.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Success\Scripts\DCS-BIOS\doc\json\AircraftAliases.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Success\Scripts\DCS-BIOS\doc\json\CommonData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Fail_AircraftAliasesFormatInvalid\Scripts\DCS-BIOS\doc\json\AircraftAliases.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Success_InvalidConfigsSkipped\Scripts\DCS-BIOS\doc\json\A-10C.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Success_InvalidConfigsSkipped\Scripts\DCS-BIOS\doc\json\AircraftAliases.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Success_InvalidConfigsSkipped\Scripts\DCS-BIOS\doc\json\CommonData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Fail_AircraftAliasesNotFound\Scripts\DCS-BIOS\doc\json\CommonData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bios\Client\Resources\ReloadConfiguration_Fail_AircraftAliasesNotFound\Scripts\DCS-BIOS\doc\json\A-10C.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

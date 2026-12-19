@@ -9,7 +9,6 @@ public class Server
 
     public enum ServerType
     {
-        Tcp,
         Udp,
     }
 }
