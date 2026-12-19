@@ -1,21 +1,9 @@
-﻿using System;
-using System.IO;
-using Argus.Options.Bios;
+﻿using Argus.Options.Bios;
 
 namespace Argus.Options;
 
 public class ApplicationOptions
 {
-    private static readonly string UserProfileFolder = Environment.GetFolderPath(
-        Environment.SpecialFolder.UserProfile
-    );
-
-    private static readonly string DefaultDcsSavedGamesFolder = Path.Combine(
-        UserProfileFolder,
-        "Saved Games",
-        "DCS"
-    );
-
     public required BiosOptions Bios { get; set; }
     public required Theme Theme { get; set; }
 
@@ -24,7 +12,7 @@ public class ApplicationOptions
         {
             Bios = new BiosOptions
             {
-                DcsPath = DefaultDcsSavedGamesFolder,
+                DcsPath = null,
                 ListenerServers =
                 [
                     new Server

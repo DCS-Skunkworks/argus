@@ -596,6 +596,7 @@ public class BiosInstallerServiceTests
         fs ??= new MockFileSystem();
         var os = new OptionsService(fs, "dir");
         await os.Load();
+        await os.Save(o => o.Bios.DcsPath = "dcs");
         return os;
     }
 
