@@ -1,6 +1,5 @@
 ﻿using System.IO.Abstractions;
 using System.IO.Abstractions.TestingHelpers;
-using System.Text.RegularExpressions;
 using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Argus.Options;

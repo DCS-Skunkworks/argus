@@ -1,7 +1,6 @@
 ﻿using System.IO.Abstractions;
 using System.IO.Abstractions.TestingHelpers;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Argus.Options;
 using Argus.Options.Bios;
 
