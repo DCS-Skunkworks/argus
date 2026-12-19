@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Argus.Bios.Client;
 using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
+using Argus.Dcs;
 using Argus.Options;
 using Argus.Options.Bios;
 using Argus.Services;
@@ -47,6 +48,8 @@ public partial class App : Application
 
         collection.AddSingleton<IBiosConfigService, BiosConfigService>();
         collection.AddSingleton<IBiosClientFactoryService, BiosClientFactoryService>();
+
+        collection.AddSingleton<IDcsLocatorService, DcsLocatorService>();
 
         // options
         var fs = new FileSystem();
