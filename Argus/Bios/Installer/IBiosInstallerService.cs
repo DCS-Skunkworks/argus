@@ -7,7 +7,7 @@ namespace Argus.Bios.Installer;
 public interface IBiosInstallerService
 {
     Task<GithubReleaseResponse?> GetLatestRelease();
-    Task<Result<CurrentVersionStatus, BiosVersion>> GetCurrentVersion();
+    Task<Result<CurrentVersionStatus, BiosVersion>> GetCurrentVersion(string dcsBiosPath);
     Task<Result<DownloadStatus, string>> Download(GithubReleaseResponse release);
     Task<InstallStatus> Install(string downloadPath);
 }
@@ -46,12 +46,7 @@ public enum CurrentVersionStatus
     Success,
 
     /// <summary>
-    /// The DCS-BIOS path has not been configured.
-    /// </summary>
-    DcsBiosPathNotConfigured,
-
-    /// <summary>
-    /// The configured DCS-BIOS path does not contain a config file.
+    /// The provided DCS-BIOS path does not contain a config file.
     /// </summary>
     ConfigFileNotFound,
 

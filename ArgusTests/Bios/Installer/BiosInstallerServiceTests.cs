@@ -33,7 +33,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, biosVersion) = await service.GetCurrentVersion();
+        var (status, biosVersion) = await service.GetCurrentVersion(
+            os.ApplicationOptions.Bios.DcsBiosPath!
+        );
 
         Assert.Equal(CurrentVersionStatus.Success, status);
         Assert.Equal(installedVersion, biosVersion!.Version.ToString());
@@ -56,7 +58,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, biosVersion) = await service.GetCurrentVersion();
+        var (status, biosVersion) = await service.GetCurrentVersion(
+            os.ApplicationOptions.Bios.DcsBiosPath!
+        );
 
         Assert.Equal(CurrentVersionStatus.Success, status);
         Assert.Equal(installedVersion, biosVersion!.Version.ToString());
@@ -79,7 +83,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, biosVersion) = await service.GetCurrentVersion();
+        var (status, biosVersion) = await service.GetCurrentVersion(
+            os.ApplicationOptions.Bios.DcsBiosPath!
+        );
 
         Assert.Equal(CurrentVersionStatus.Success, status);
         Assert.Equal("2026.12.18", biosVersion!.Version.ToString());
@@ -87,12 +93,19 @@ public class BiosInstallerServiceTests
     }
 
     [Fact]
-    public async Task GetCurrentVersion_Fail_DcsBiosPathNotConfigured()
+    public async Task GetCurrentVersion_Success_MultipleFolders()
     {
         var fs = new MockFileSystem();
         var githubClient = new MockGithubClient(null, fs, []);
         var os = await NewOptionsService(fs);
-        await os.Save(o => o.Bios.DcsPath = null);
+
+        const string folder1Name = "f1";
+        const string folder1Version = "1.2.3";
+        const string folder2Name = "f2";
+        const string folder2Version = "4.5.6";
+
+        WriteSampleBiosConfigFile(fs, folder1Name, folder1Version);
+        WriteSampleBiosConfigFile(fs, folder2Name, folder2Version);
 
         var service = new BiosInstallerService(
             githubClient,
@@ -100,10 +113,28 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, version) = await service.GetCurrentVersion();
 
-        Assert.Equal(CurrentVersionStatus.DcsBiosPathNotConfigured, status);
-        Assert.Null(version);
+        var (status1, version1) = await service.GetCurrentVersion(folder1Name);
+
+        Assert.Multiple(
+            () => Assert.Equal(CurrentVersionStatus.Success, status1),
+            () =>
+                Assert.Equal(
+                    new BiosVersion(new Version(folder1Version), VersionType.Stable),
+                    version1
+                )
+        );
+
+        var (status2, version2) = await service.GetCurrentVersion(folder2Name);
+
+        Assert.Multiple(
+            () => Assert.Equal(CurrentVersionStatus.Success, status2),
+            () =>
+                Assert.Equal(
+                    new BiosVersion(new Version(folder2Version), VersionType.Stable),
+                    version2
+                )
+        );
     }
 
     [Fact]
@@ -119,7 +150,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, version) = await service.GetCurrentVersion();
+        var (status, version) = await service.GetCurrentVersion(
+            os.ApplicationOptions.Bios.DcsBiosPath!
+        );
 
         Assert.Equal(CurrentVersionStatus.ConfigFileNotFound, status);
         Assert.Null(version);
@@ -142,7 +175,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, version) = await service.GetCurrentVersion();
+        var (status, version) = await service.GetCurrentVersion(
+            os.ApplicationOptions.Bios.DcsBiosPath!
+        );
 
         Assert.Equal(CurrentVersionStatus.VersionLineNotFound, status);
         Assert.Null(version);
@@ -164,7 +199,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, version) = await service.GetCurrentVersion();
+        var (status, version) = await service.GetCurrentVersion(
+            os.ApplicationOptions.Bios.DcsBiosPath!
+        );
 
         Assert.Equal(CurrentVersionStatus.InvalidVersion, status);
         Assert.Null(version);

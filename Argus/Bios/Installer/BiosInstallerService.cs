@@ -31,15 +31,8 @@ public class BiosInstallerService(
         return await githubClient.GetLatestRelease();
     }
 
-    public async Task<CurrentVersionResult> GetCurrentVersion()
+    public async Task<CurrentVersionResult> GetCurrentVersion(string dcsBiosPath)
     {
-        var dcsBiosPath = options.BiosOptions.DcsBiosPath;
-
-        if (dcsBiosPath is null)
-        {
-            return CurrentVersionResult.Fail(CurrentVersionStatus.DcsBiosPathNotConfigured);
-        }
-
         var configFilePath = Environment.ExpandEnvironmentVariables(
             fileSystem.Path.Combine(dcsBiosPath, BiosConfigFileName)
         );
