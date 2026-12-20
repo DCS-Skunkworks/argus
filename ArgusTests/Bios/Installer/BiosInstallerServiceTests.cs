@@ -1,8 +1,8 @@
-﻿using System.IO.Abstractions;
-using System.IO.Abstractions.TestingHelpers;
+using System.IO.Abstractions;
 using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Microsoft.Extensions.Logging.Abstractions;
+using Testably.Abstractions.Testing;
 
 namespace ArgusTests.Bios.Installer;
 
