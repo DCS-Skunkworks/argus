@@ -43,7 +43,7 @@ public partial class App : Application
 
         // ui services
         collection.AddSingleton<IThemeService, ThemeService>();
-        collection.AddSingleton<IFolderPickerService, FolderPickerService>();
+        collection.AddSingleton<IFolderService, FolderService>();
 
         // services
         collection.AddHttpClient<IGithubClient, GithubClient>(c =>
@@ -78,6 +78,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow { DataContext = viewModel };
+            viewModel.StartCommand.Execute(null);
         }
 
         base.OnFrameworkInitializationCompleted();

@@ -15,7 +15,7 @@ namespace Argus.ViewModels.Setup;
 public partial class SetupFindDcsViewModel(
     IDcsLocatorService locator,
     IBiosInstallerService installer,
-    IFolderPickerService folderPicker
+    IFolderService folderService
 ) : ViewModelBase
 {
     [ObservableProperty]
@@ -84,7 +84,7 @@ public partial class SetupFindDcsViewModel(
     [RelayCommand]
     private async Task ChooseFolder()
     {
-        var path = await folderPicker.PickFolder("Choose your DCS Saved Games folder");
+        var path = await folderService.PickFolder("Choose your DCS Saved Games folder");
         if (path is null)
         {
             return;

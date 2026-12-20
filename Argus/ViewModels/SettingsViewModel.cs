@@ -11,7 +11,7 @@ namespace Argus.ViewModels;
 public partial class SettingsViewModel(
     IWritableOptions options,
     IThemeService themes,
-    IFolderPickerService folderPicker,
+    IFolderService folderService,
     SetupViewModel setup
 ) : ViewModelBase
 {
@@ -31,7 +31,7 @@ public partial class SettingsViewModel(
     [RelayCommand]
     private async Task Browse()
     {
-        var path = await folderPicker.PickFolder("Choose your DCS Saved Games folder");
+        var path = await folderService.PickFolder("Choose your DCS Saved Games folder");
         if (path is null)
         {
             return;
