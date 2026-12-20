@@ -555,6 +555,204 @@ public class BiosInstallerServiceTests
 
     #endregion
 
+    #region Uninstall
+
+    // success, new export lua
+    // success, old export lua
+    // success, no export lua
+
+    [Fact]
+    public async Task Uninstall_Success_NewExportLuaModel()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var installDir = InstallDir(fs);
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(installDir, "a.txt"),
+            "a",
+            TestContext.Current.CancellationToken
+        );
+        var subDir = fs.Directory.CreateDirectory(fs.Path.Combine(installDir, "subdir"));
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(subDir.FullName, "b.txt"),
+            "b",
+            TestContext.Current.CancellationToken
+        );
+
+        const string line1 = @"dofile(lfs.writedir() .. [[Scripts\Export_BEH_Motion_Cls.lua]])";
+        const string line2 =
+            @"dofile(lfs.writedir() .. [[Scripts\DCS-INSIGHT\lib\DCSInsight.lua]])";
+
+        const string existingExportLuaContents = $"""
+            {line1}
+            {SentinelStart}
+            {ExportLuaLine}
+            {SentinelEnd}
+            {line2}
+
+            """;
+        var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
+        await fs.File.WriteAllTextAsync(
+            exportLuaPath,
+            existingExportLuaContents,
+            TestContext.Current.CancellationToken
+        );
+
+        await service.Uninstall(InstallDir(fs));
+
+        const string expectedExportLuaContents = $"""
+            {line1}
+            {line2}
+
+            """;
+
+        Assert.False(fs.Directory.Exists(installDir));
+        Assert.Equal(
+            expectedExportLuaContents,
+            await fs.File.ReadAllTextAsync(exportLuaPath, TestContext.Current.CancellationToken)
+        );
+    }
+
+    [Fact]
+    public async Task Uninstall_Success_OldExportLuaModel()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var installDir = InstallDir(fs);
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(installDir, "a.txt"),
+            "a",
+            TestContext.Current.CancellationToken
+        );
+        var subDir = fs.Directory.CreateDirectory(fs.Path.Combine(installDir, "subdir"));
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(subDir.FullName, "b.txt"),
+            "b",
+            TestContext.Current.CancellationToken
+        );
+
+        const string line1 = @"dofile(lfs.writedir() .. [[Scripts\Export_BEH_Motion_Cls.lua]])";
+        const string line2 =
+            @"dofile(lfs.writedir() .. [[Scripts\DCS-INSIGHT\lib\DCSInsight.lua]])";
+
+        const string existingExportLuaContents = $"""
+            {line1}
+            dofile(lfs.writedir() .. [[Scripts\DCS-BIOS\BIOS.lua]])
+            {line2}
+
+            """;
+        var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
+        await fs.File.WriteAllTextAsync(
+            exportLuaPath,
+            existingExportLuaContents,
+            TestContext.Current.CancellationToken
+        );
+
+        await service.Uninstall(InstallDir(fs));
+
+        const string expectedExportLuaContents = $"""
+            {line1}
+            {line2}
+
+            """;
+
+        Assert.False(fs.Directory.Exists(installDir));
+        Assert.Equal(
+            expectedExportLuaContents,
+            await fs.File.ReadAllTextAsync(exportLuaPath, TestContext.Current.CancellationToken)
+        );
+    }
+
+    [Fact]
+    public async Task Uninstall_Success_EmptyExportLua()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var installDir = InstallDir(fs);
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(installDir, "a.txt"),
+            "a",
+            TestContext.Current.CancellationToken
+        );
+        var subDir = fs.Directory.CreateDirectory(fs.Path.Combine(installDir, "subdir"));
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(subDir.FullName, "b.txt"),
+            "b",
+            TestContext.Current.CancellationToken
+        );
+
+        var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
+        await fs.File.WriteAllTextAsync(
+            exportLuaPath,
+            string.Empty,
+            TestContext.Current.CancellationToken
+        );
+
+        await service.Uninstall(InstallDir(fs));
+
+        Assert.False(fs.Directory.Exists(installDir));
+        Assert.Equal(
+            string.Empty,
+            await fs.File.ReadAllTextAsync(exportLuaPath, TestContext.Current.CancellationToken)
+        );
+    }
+
+    [Fact]
+    public async Task Uninstall_Success_NoExportLua()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var installDir = InstallDir(fs);
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(installDir, "a.txt"),
+            "a",
+            TestContext.Current.CancellationToken
+        );
+        var subDir = fs.Directory.CreateDirectory(fs.Path.Combine(installDir, "subdir"));
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(subDir.FullName, "b.txt"),
+            "b",
+            TestContext.Current.CancellationToken
+        );
+
+        var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
+
+        await service.Uninstall(InstallDir(fs));
+
+        Assert.False(fs.Directory.Exists(installDir));
+        Assert.False(fs.File.Exists(exportLuaPath));
+    }
+
+    #endregion
+
     private static string InstallDir(MockFileSystem fs)
     {
         var dir = fs.Directory.CreateDirectory("dcs");

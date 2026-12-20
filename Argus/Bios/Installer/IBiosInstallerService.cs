@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using Argus.Bios.Installer.Github;
 using Argus.Core;
 
@@ -10,6 +10,7 @@ public interface IBiosInstallerService
     Task<Result<CurrentVersionStatus, BiosVersion>> GetCurrentVersion(string dcsBiosPath);
     Task<Result<DownloadStatus, string>> Download(GithubReleaseResponse release);
     Task<InstallStatus> Install(string downloadPath, string installDcsBiosPath);
+    Task Uninstall(string dcsBiosPath);
 }
 
 public record BiosVersion(System.Version Version, VersionType Type);

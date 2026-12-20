@@ -128,7 +128,7 @@ public class DcsLocatorServiceTests
 
         if (logFileLastAccessed is { } accessTime)
         {
-            var file = fileSystem.File.Create(
+            using var file = fileSystem.File.Create(
                 fileSystem.Path.Combine(dcsDir.FullName, dcsLogFileName)
             );
             fileSystem.File.SetLastAccessTimeUtc(file.Name, accessTime);

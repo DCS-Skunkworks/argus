@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO.Abstractions;
 using System.Linq;
@@ -126,8 +126,7 @@ public class BiosInstallerService(
 
         fileSystem.Directory.Move(temporaryInstallLocation, installLocation);
 
-        var scriptsPath = fileSystem.DirectoryInfo.New(installDcsBiosPath).Parent;
-        var updateExportLuaResult = await UpdateExportLua(scriptsPath!.FullName);
+        var updateExportLuaResult = await UpdateExportLua(ScriptsPath(installDcsBiosPath));
 
         if (updateExportLuaResult is UpdateExportLuaResult.Success)
         {
@@ -143,7 +142,15 @@ public class BiosInstallerService(
         };
     }
 
-    private async Task<UpdateExportLuaResult> UpdateExportLua(string scriptsPath)
+    private string ScriptsPath(string dcsBiosPath)
+    {
+        return fileSystem.DirectoryInfo.New(dcsBiosPath).Parent!.FullName;
+    }
+
+    private async Task<UpdateExportLuaResult> UpdateExportLua(
+        string scriptsPath,
+        bool install = true
+    )
     {
         scriptsPath = Environment.ExpandEnvironmentVariables(scriptsPath);
 
@@ -158,7 +165,11 @@ public class BiosInstallerService(
 
         if (!fileSystem.File.Exists(exportLuaPath))
         {
-            await fileSystem.File.WriteAllLinesAsync(exportLuaPath, contents);
+            if (install)
+            {
+                await fileSystem.File.WriteAllLinesAsync(exportLuaPath, contents);
+            }
+
             return UpdateExportLuaResult.Success;
         }
 
@@ -181,7 +192,10 @@ public class BiosInstallerService(
 
                 i = end;
 
-                newExportLuaLines.AddRange(contents);
+                if (install)
+                {
+                    newExportLuaLines.AddRange(contents);
+                }
                 needsAppend = false;
                 continue;
             }
@@ -190,7 +204,10 @@ public class BiosInstallerService(
             {
                 // if we're here, it's likely a legacy export (which isn't commented out)
                 // add the new export instead
-                newExportLuaLines.AddRange(contents);
+                if (install)
+                {
+                    newExportLuaLines.AddRange(contents);
+                }
                 needsAppend = false;
                 continue;
             }
@@ -198,7 +215,7 @@ public class BiosInstallerService(
             newExportLuaLines.Add(line);
         }
 
-        if (needsAppend)
+        if (needsAppend && install)
         {
             newExportLuaLines.AddRange(contents);
         }
@@ -206,6 +223,12 @@ public class BiosInstallerService(
         await fileSystem.File.WriteAllLinesAsync(exportLuaPath, newExportLuaLines);
 
         return UpdateExportLuaResult.Success;
+    }
+
+    public async Task Uninstall(string dcsBiosPath)
+    {
+        fileSystem.Directory.Delete(dcsBiosPath, true);
+        await UpdateExportLua(ScriptsPath(dcsBiosPath), false);
     }
 }
 
