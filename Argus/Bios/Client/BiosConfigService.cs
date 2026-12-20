@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Argus.Options.Bios;
 using DcsBios.Communicator.Configuration;
 using Microsoft.Extensions.Logging;
 using ReloadConfigurationResult = Argus.Core.Result<

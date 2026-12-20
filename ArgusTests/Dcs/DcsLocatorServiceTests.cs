@@ -1,5 +1,5 @@
-﻿using System.IO.Abstractions.TestingHelpers;
-using Argus.Dcs;
+﻿using Argus.Dcs;
+using Testably.Abstractions.Testing;
 
 namespace ArgusTests.Dcs;
 
@@ -128,10 +128,9 @@ public class DcsLocatorServiceTests
 
         if (logFileLastAccessed is { } accessTime)
         {
-            using var file = fileSystem.File.Create(
-                fileSystem.Path.Combine(dcsDir.FullName, dcsLogFileName)
-            );
-            fileSystem.File.SetLastAccessTimeUtc(file.Name, accessTime);
+            var fileName = fileSystem.Path.Combine(dcsDir.FullName, dcsLogFileName);
+            fileSystem.File.WriteAllTextAsync(fileName, string.Empty);
+            fileSystem.File.SetLastAccessTimeUtc(fileName, accessTime);
         }
     }
 

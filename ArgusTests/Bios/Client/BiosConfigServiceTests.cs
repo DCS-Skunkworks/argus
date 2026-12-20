@@ -1,7 +1,4 @@
-﻿using System.IO.Abstractions;
-using System.IO.Abstractions.TestingHelpers;
-using Argus.Bios.Client;
-using Argus.Options;
+﻿using Argus.Bios.Client;
 using DcsBios.Communicator.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -135,12 +132,4 @@ public class BiosConfigServiceTests
     }
 
     #endregion
-
-    private static async Task<OptionsService> NewOptionsService(IFileSystem? fs = null)
-    {
-        fs ??= new MockFileSystem();
-        var os = new OptionsService(fs, "dir");
-        await os.Load();
-        return os;
-    }
 }

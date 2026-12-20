@@ -14,6 +14,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Testably.Abstractions;
 
 namespace Argus;
 
@@ -56,7 +57,7 @@ public partial class App : Application
         collection.AddSingleton<IDcsLocatorService, DcsLocatorService>();
 
         // options
-        var fs = new FileSystem();
+        var fs = new RealFileSystem();
         var os = new OptionsService(fs, SaveDirectory(fs));
         var loadTask = Task.Run(async () => await os.Load());
         loadTask.GetAwaiter().GetResult();

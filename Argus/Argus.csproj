@@ -42,6 +42,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
     <PackageReference Include="NetSparkleUpdater.UI.Avalonia" />
     <PackageReference Include="Svg.Controls.Skia.Avalonia" />
-    <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers" />
+    <PackageReference Include="Testably.Abstractions" />
   </ItemGroup>
 </Project>
