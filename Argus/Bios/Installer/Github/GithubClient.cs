@@ -21,7 +21,7 @@ public class GithubClient(HttpClient client, IFileSystem fileSystem, ILogger<Git
         {
             var result = await client.GetAsync(LatestReleasesUrl);
             var releases = await result.Content.ReadFromJsonAsync<List<GithubReleaseResponse>>();
-            return releases?.First(r => r.Prerelease);
+            return releases?.First(r => r.Prerelease == prerelease);
         }
         catch (Exception ex)
         {
