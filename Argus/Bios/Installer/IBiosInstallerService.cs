@@ -29,7 +29,7 @@ public enum InstallStatus
     /// <summary>
     /// The download directory did not contain a DCS-BIOS download
     /// </summary>
-    DownloadDirectoryEmpty,
+    DownloadFileNotFound,
 
     /// <summary>
     /// The Export.lua file contained a sentinel start string, but no sentinel end string.
