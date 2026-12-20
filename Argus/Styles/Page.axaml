@@ -4,8 +4,6 @@
 >
   <Style Selector="StackPanel.page">
     <Setter Property="Margin" Value="40,32,40,40" />
-    <Setter Property="MaxWidth" Value="896" />
-    <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="Spacing" Value="24" />
   </Style>
 </Styles>

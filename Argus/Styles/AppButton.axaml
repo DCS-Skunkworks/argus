@@ -4,6 +4,7 @@
   xmlns:ui="using:Argus.Styles"
 >
   <ControlTheme x:Key="{x:Type ui:AppButton}" TargetType="ui:AppButton">
+    <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="14,0" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />

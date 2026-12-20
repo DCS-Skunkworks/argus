@@ -25,10 +25,10 @@
         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
           <svg:Svg Width="48" Path="/Assets/logo.svg" Stretch="Uniform" />
           <StackPanel VerticalAlignment="Center">
-            <TextBlock Classes="h3" Text="Argus" />
+            <TextBlock Classes="h3" Text="DCS-BIOS" />
             <TextBlock
               Classes="small"
-              Text="DCS-BIOS"
+              Text="DCS Skunkworks"
               Foreground="{DynamicResource ColorTextMuted}"
             />
           </StackPanel>
