@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Argus.Bios.Installer.Github;
-using Argus.Options.Bios;
 using Microsoft.Extensions.Logging;
 using CurrentVersionResult = Argus.Core.Result<
     Argus.Bios.Installer.CurrentVersionStatus,
@@ -17,7 +16,6 @@ namespace Argus.Bios.Installer;
 
 public class BiosInstallerService(
     IGithubClient githubClient,
-    IBiosOptionsService options,
     IFileSystem fileSystem,
     ILogger<BiosInstallerService> log
 ) : IBiosInstallerService
@@ -104,16 +102,8 @@ public class BiosInstallerService(
         return DownloadResult.Success(location.FullName);
     }
 
-    public async Task<InstallStatus> Install(string downloadPath)
+    public async Task<InstallStatus> Install(string downloadPath, string installDcsBiosPath)
     {
-        var biosPath = options.BiosOptions.DcsBiosPath;
-
-        if (biosPath is null)
-        {
-            log.LogWarning("unable to download dcs-bios without valid path");
-            return InstallStatus.DcsBiosPathNotConfigured;
-        }
-
         var temporaryInstallLocation = fileSystem.Path.Combine(downloadPath, "DCS-BIOS");
 
         if (!fileSystem.Directory.Exists(temporaryInstallLocation))
@@ -122,7 +112,7 @@ public class BiosInstallerService(
             return InstallStatus.DownloadDirectoryEmpty;
         }
 
-        var installLocation = Environment.ExpandEnvironmentVariables(biosPath);
+        var installLocation = Environment.ExpandEnvironmentVariables(installDcsBiosPath);
 
         if (!fileSystem.Directory.Exists(installLocation))
         {
@@ -136,7 +126,8 @@ public class BiosInstallerService(
 
         fileSystem.Directory.Move(temporaryInstallLocation, installLocation);
 
-        var updateExportLuaResult = await UpdateExportLua();
+        var scriptsPath = fileSystem.DirectoryInfo.New(installDcsBiosPath).Parent;
+        var updateExportLuaResult = await UpdateExportLua(scriptsPath!.FullName);
 
         if (updateExportLuaResult is UpdateExportLuaResult.Success)
         {
@@ -147,22 +138,13 @@ public class BiosInstallerService(
         return updateExportLuaResult switch
         {
             UpdateExportLuaResult.Success => InstallStatus.Success,
-            UpdateExportLuaResult.NoDcsBiosScriptsPath => InstallStatus.DcsBiosPathNotConfigured,
             UpdateExportLuaResult.InvalidFormat => InstallStatus.InvalidExportLuaFormat,
             _ => throw new ArgumentOutOfRangeException(nameof(updateExportLuaResult)),
         };
     }
 
-    private async Task<UpdateExportLuaResult> UpdateExportLua()
+    private async Task<UpdateExportLuaResult> UpdateExportLua(string scriptsPath)
     {
-        var scriptsPath = options.BiosOptions.DcsScriptsPath;
-        if (scriptsPath is null)
-        {
-            // this shouldn't be reachable if called from Install where DcsPath is already checked
-            log.LogWarning("no scripts path present, unable to update export.lua");
-            return UpdateExportLuaResult.NoDcsBiosScriptsPath;
-        }
-
         scriptsPath = Environment.ExpandEnvironmentVariables(scriptsPath);
 
         var exportLuaPath = fileSystem.Path.Combine(scriptsPath, "Export.lua");
@@ -240,11 +222,6 @@ internal static partial class Regexer
 internal enum UpdateExportLuaResult
 {
     Success,
-
-    /// <summary>
-    /// The DCS-BIOS path has not been configured.
-    /// </summary>
-    NoDcsBiosScriptsPath,
 
     /// <summary>
     /// The Export.lua file contained a sentinel start string, but no sentinel end string.

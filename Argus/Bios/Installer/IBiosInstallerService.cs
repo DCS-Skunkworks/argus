@@ -9,7 +9,7 @@ public interface IBiosInstallerService
     Task<GithubReleaseResponse?> GetLatestRelease();
     Task<Result<CurrentVersionStatus, BiosVersion>> GetCurrentVersion(string dcsBiosPath);
     Task<Result<DownloadStatus, string>> Download(GithubReleaseResponse release);
-    Task<InstallStatus> Install(string downloadPath);
+    Task<InstallStatus> Install(string downloadPath, string installDcsBiosPath);
 }
 
 public record BiosVersion(System.Version Version, VersionType Type);
@@ -24,11 +24,6 @@ public enum VersionType
 public enum InstallStatus
 {
     Success,
-
-    /// <summary>
-    /// The DCS-BIOS path has not been configured.
-    /// </summary>
-    DcsBiosPathNotConfigured,
 
     /// <summary>
     /// The download directory did not contain a DCS-BIOS download
