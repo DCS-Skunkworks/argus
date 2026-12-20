@@ -1,6 +1,5 @@
 using System.Threading.Tasks;
 using Argus.Bios.Installer;
-using Argus.Core;
 using Argus.Options;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -97,10 +96,16 @@ public partial class SetupViewModel(
     [RelayCommand]
     private async Task InstallDcsBios()
     {
+        if (Install.Selected is { Installs: false })
+        {
+            ShowReady(Install.Name);
+            return;
+        }
+
         IsInstalling = true;
         if (await Install.Run(DcsBiosPath))
         {
-            ShowReady(await installer.GetCurrentVersion(DcsBiosPath));
+            ShowReady(VersionName.Of(await installer.GetCurrentVersion(DcsBiosPath)));
         }
         else
         {
@@ -132,25 +137,43 @@ public partial class SetupViewModel(
             return;
         }
 
-        if (current.Status != CurrentVersionStatus.ConfigFileNotFound)
-        {
-            ShowReady(current);
-            return;
-        }
-
         var release = await installer.GetLatestRelease();
         if (!IsChecking(dcsPath))
         {
             return;
         }
 
-        if (release is null)
+        var isInstalled = current.Status != CurrentVersionStatus.ConfigFileNotFound;
+        var update = new UpdateResponse(current.Data?.Version, release);
+        if (
+            release is null
+            || update.Status == UpdateResponse.UpdateStatus.UnableToFetchLatestVersion
+        )
         {
-            Step = SetupStep.FindDcs;
-            return;
+            if (isInstalled)
+            {
+                ShowReady(VersionName.Of(current));
+            }
+            else
+            {
+                Step = SetupStep.FindDcs;
+            }
         }
-
-        Install.Confirm(release);
+        else if (!isInstalled)
+        {
+            Install.Confirm(release);
+        }
+        else if (
+            current.Data is { Type: VersionType.Stable }
+            && update.Status == UpdateResponse.UpdateStatus.InstalledLatestVersion
+        )
+        {
+            ShowReady(VersionName.Of(current));
+        }
+        else
+        {
+            Install.ShowAlreadyInstalled(release, current);
+        }
     }
 
     private bool IsChecking(string dcsPath)
@@ -158,9 +181,9 @@ public partial class SetupViewModel(
         return IsInstall && Install.IsChecking && Install.DcsPath == dcsPath;
     }
 
-    private void ShowReady(Result<CurrentVersionStatus, BiosVersion> current)
+    private void ShowReady(string name)
     {
-        Ready.Show(VersionName.Of(current), DcsBiosPath);
+        Ready.Show(name, DcsBiosPath);
         Step = SetupStep.Ready;
     }
 }

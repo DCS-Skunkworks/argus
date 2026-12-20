@@ -78,7 +78,7 @@
               Classes="primary"
               Content="Continue"
               IsEnabled="False"
-              IsVisible="{Binding !Install.IsConfirm}"
+              IsVisible="{Binding Install.IsProgress}"
             />
             <ui:AppButton
               Classes="primary"
@@ -86,6 +86,13 @@
               IconPath="/Assets/Icons/download.svg"
               Command="{Binding InstallDcsBiosCommand}"
               IsVisible="{Binding Install.IsConfirm}"
+            />
+            <ui:AppButton
+              Classes="primary"
+              Content="{Binding Install.Selected?.ButtonText}"
+              IconPath="{Binding Install.Selected?.ButtonIcon}"
+              Command="{Binding InstallDcsBiosCommand}"
+              IsVisible="{Binding Install.IsAlreadyInstalled}"
             />
           </StackPanel>
           <ui:AppButton

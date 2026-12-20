@@ -6,6 +6,29 @@
   x:Class="Argus.Views.InstallView"
   x:DataType="vm:InstallViewModel"
 >
+  <UserControl.Resources>
+    <DataTemplate x:Key="Choice" x:DataType="vm:InstallChoice">
+      <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock
+            Classes="label"
+            Text="{Binding Title}"
+            VerticalAlignment="Center"
+            Foreground="{DynamicResource ColorTextPrimary}"
+          />
+          <Border Grid.Column="1" Classes="pill success" IsVisible="{Binding IsRecommended}">
+            <TextBlock Text="Recommended" />
+          </Border>
+        </Grid>
+        <TextBlock
+          Classes="small"
+          Text="{Binding Description}"
+          TextWrapping="Wrap"
+          Foreground="{DynamicResource ColorTextMuted}"
+        />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
   <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
     <StackPanel Spacing="8">
       <TextBlock Classes="page-title" Text="{Binding Title}" />
@@ -83,5 +106,37 @@
         </Border>
       </StackPanel>
     </Border>
+    <Border Classes="card" IsVisible="{Binding IsAlreadyInstalled}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock
+            Classes="label"
+            Text="{Binding Name}"
+            Foreground="{DynamicResource ColorTextPrimary}"
+          />
+          <TextBlock
+            Classes="code"
+            FontSize="13"
+            Text="{Binding DcsBiosPath}"
+            TextWrapping="Wrap"
+            Foreground="{DynamicResource ColorTextMuted}"
+          />
+        </StackPanel>
+        <Border
+          Grid.Column="1"
+          Classes="pill warning"
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsOlder}"
+        >
+          <TextBlock Text="Update available" />
+        </Border>
+      </Grid>
+    </Border>
+    <ui:AppChoices
+      ItemsSource="{Binding Choices}"
+      SelectedItem="{Binding Selected}"
+      ItemTemplate="{StaticResource Choice}"
+      IsVisible="{Binding IsAlreadyInstalled}"
+    />
   </StackPanel>
 </UserControl>
