@@ -43,13 +43,27 @@ public partial class OverviewViewModel(
 
     public bool IsCheckFailed => UpdatesState == UpdatesState.Failed;
 
+    public bool IsUpdating => UpdatesState == UpdatesState.Updating;
+
+    public bool IsUpdateFailed => UpdatesState == UpdatesState.UpdateFailed;
+
+    public bool CanCheck =>
+        !IsUpdatesNotInstalled && !IsUpdating && !IsUpdateAvailable && !CanRetryUpdate;
+
+    public bool CanRetryUpdate => IsUpdateFailed && _updateError is { CanRetry: true };
+
+    public string UpdateLabel =>
+        _installed is { Type: VersionType.Stable } ? "Update DCS-BIOS" : "Replace DCS-BIOS";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(IsUpdatesChecking),
         nameof(IsUpToDate),
         nameof(IsUpdateAvailable),
         nameof(IsUpdatesNotInstalled),
-        nameof(IsCheckFailed)
+        nameof(IsCheckFailed),
+        nameof(IsUpdating),
+        nameof(IsUpdateFailed)
     )]
     public partial UpdatesState UpdatesState { get; set; } = UpdatesState.Checking;
 
@@ -60,11 +74,16 @@ public partial class OverviewViewModel(
     public partial string UpdatesText { get; set; } =
         "Argus is asking GitHub for the latest DCS-BIOS release.";
 
+    [ObservableProperty]
+    public partial string ProgressLabel { get; set; } = "";
+
     private GithubReleaseResponse? _release;
     private BiosVersion? _installed;
     private bool _isInstalled;
     private bool _hasChecked;
     private bool _isCheckingUpdates;
+    private bool _isUpdating;
+    private UpdateError? _updateError;
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task Load()
@@ -103,12 +122,69 @@ public partial class OverviewViewModel(
     [RelayCommand]
     private async Task CheckForUpdates()
     {
+        _updateError = null;
         _isCheckingUpdates = true;
         RefreshUpdates();
         _release = await installer.GetLatestRelease();
         _hasChecked = true;
         _isCheckingUpdates = false;
         RefreshUpdates();
+    }
+
+    [RelayCommand]
+    private async Task Update()
+    {
+        var version = _release!.TagName;
+        _updateError = null;
+        _isUpdating = true;
+        ProgressLabel = $"Downloading DCS-BIOS {version}";
+        RefreshUpdates();
+
+        var download = await installer.Download(_release);
+        if (download is not { Status: DownloadStatus.Success, Data: { } downloadPath })
+        {
+            FailUpdate(
+                download.Status switch
+                {
+                    DownloadStatus.AssetNotFound => new UpdateError(
+                        "This release can't be installed",
+                        $"DCS-BIOS {version} on GitHub has no file Argus can install. Try again later, or install it manually from the releases page.",
+                        false
+                    ),
+                    _ => new UpdateError(
+                        "The download failed",
+                        $"Argus couldn't download DCS-BIOS {version} from GitHub. Check your internet connection and try again.",
+                        true
+                    ),
+                }
+            );
+            return;
+        }
+
+        ProgressLabel = $"Installing DCS-BIOS {version}";
+        var status = await installer.Install(downloadPath, Location!);
+        if (status == InstallStatus.Success)
+        {
+            _isUpdating = false;
+            await LoadCommand.ExecuteAsync(null);
+            return;
+        }
+
+        FailUpdate(
+            status switch
+            {
+                InstallStatus.InvalidExportLuaFormat => new UpdateError(
+                    "Export.lua needs a fix",
+                    "Argus can't find where the DCS-BIOS lines end in Scripts\\Export.lua. Add the line \"-- @DCS-BIOS end@\" after them and try again.",
+                    true
+                ),
+                _ => new UpdateError(
+                    "The install didn't finish",
+                    "Argus couldn't install DCS-BIOS in your DCS folder. Close DCS and try again.",
+                    true
+                ),
+            }
+        );
     }
 
     [RelayCommand]
@@ -123,6 +199,13 @@ public partial class OverviewViewModel(
         State = state;
     }
 
+    private void FailUpdate(UpdateError error)
+    {
+        _updateError = error;
+        _isUpdating = false;
+        RefreshUpdates();
+    }
+
     private void RefreshUpdates()
     {
         var update = new UpdateResponse(_installed?.Version, _release);
@@ -133,6 +216,18 @@ public partial class OverviewViewModel(
                 "DCS-BIOS is not installed",
                 "Install it with setup to get updates."
             );
+        }
+        else if (_isUpdating)
+        {
+            ShowUpdates(
+                UpdatesState.Updating,
+                "Updating DCS-BIOS",
+                "This takes a few seconds. Keep DCS closed until it is done."
+            );
+        }
+        else if (_updateError is { } error)
+        {
+            ShowUpdates(UpdatesState.UpdateFailed, error.Title, error.Text);
         }
         else if (_isCheckingUpdates)
         {
@@ -191,6 +286,9 @@ public partial class OverviewViewModel(
         UpdatesTitle = title;
         UpdatesText = text;
         UpdatesState = state;
+        OnPropertyChanged(nameof(CanRetryUpdate));
+        OnPropertyChanged(nameof(CanCheck));
+        OnPropertyChanged(nameof(UpdateLabel));
     }
 
     private static string VersionText(BiosVersion? version)
@@ -220,4 +318,8 @@ public enum UpdatesState
     Available,
     NotInstalled,
     Failed,
+    Updating,
+    UpdateFailed,
 }
+
+public record UpdateError(string Title, string Text, bool CanRetry);

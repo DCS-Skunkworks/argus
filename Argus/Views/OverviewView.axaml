@@ -135,6 +135,14 @@
                 >
                   <TextBlock Text="Not installed" />
                 </Border>
+                <Border
+                  Grid.Column="1"
+                  Classes="pill danger"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding IsUpdateFailed}"
+                >
+                  <TextBlock Text="Update failed" />
+                </Border>
                 <StackPanel
                   Grid.Column="1"
                   Classes="status checking"
@@ -143,6 +151,15 @@
                 >
                   <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
                   <TextBlock Text="Checking" />
+                </StackPanel>
+                <StackPanel
+                  Grid.Column="1"
+                  Classes="status checking"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding IsUpdating}"
+                >
+                  <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
+                  <TextBlock Text="Updating" />
                 </StackPanel>
               </Grid>
               <StackPanel Spacing="4">
@@ -154,12 +171,33 @@
                   TextWrapping="Wrap"
                 />
               </StackPanel>
-              <ui:AppButton
-                Content="Check for updates"
-                IconPath="/Assets/Icons/refresh-cw.svg"
-                Command="{Binding CheckForUpdatesCommand}"
-                IsVisible="{Binding !IsUpdatesNotInstalled}"
+              <ui:AppProgressBar
+                IsIndeterminate="True"
+                Label="{Binding ProgressLabel}"
+                IsVisible="{Binding IsUpdating}"
               />
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <ui:AppButton
+                  Classes="primary"
+                  Content="{Binding UpdateLabel}"
+                  IconPath="/Assets/Icons/refresh-cw.svg"
+                  Command="{Binding UpdateCommand}"
+                  IsVisible="{Binding IsUpdateAvailable}"
+                />
+                <ui:AppButton
+                  Classes="primary"
+                  Content="Try again"
+                  IconPath="/Assets/Icons/refresh-cw.svg"
+                  Command="{Binding UpdateCommand}"
+                  IsVisible="{Binding CanRetryUpdate}"
+                />
+                <ui:AppButton
+                  Content="Check for updates"
+                  IconPath="/Assets/Icons/refresh-cw.svg"
+                  Command="{Binding CheckForUpdatesCommand}"
+                  IsVisible="{Binding CanCheck}"
+                />
+              </StackPanel>
             </StackPanel>
           </Border>
         </Grid>
