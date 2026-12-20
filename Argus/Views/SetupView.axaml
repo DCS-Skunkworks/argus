@@ -9,18 +9,31 @@
 >
   <Grid RowDefinitions="*,Auto">
     <ScrollViewer>
-      <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
-        <svg:Svg Width="64" HorizontalAlignment="Left" Path="/Assets/logo.svg" Stretch="Uniform" />
-        <StackPanel Spacing="8">
-          <TextBlock Classes="page-title" Text="Welcome to Argus" />
-          <TextBlock
-            Classes="text"
-            Text="Argus installs DCS-BIOS and keeps it up to date. Setup takes about a minute: first Argus finds your DCS folder, then it installs DCS-BIOS there."
-            TextWrapping="Wrap"
-            Foreground="{DynamicResource ColorTextBody}"
+      <Panel>
+        <StackPanel
+          Margin="40,72,40,40"
+          MaxWidth="560"
+          Spacing="24"
+          IsVisible="{Binding !IsFindDcs}"
+        >
+          <svg:Svg
+            Width="64"
+            HorizontalAlignment="Left"
+            Path="/Assets/logo.svg"
+            Stretch="Uniform"
           />
+          <StackPanel Spacing="8">
+            <TextBlock Classes="page-title" Text="Welcome to Argus" />
+            <TextBlock
+              Classes="text"
+              Text="Argus installs DCS-BIOS and keeps it up to date. Setup takes about a minute: first Argus finds your DCS folder, then it installs DCS-BIOS there."
+              TextWrapping="Wrap"
+              Foreground="{DynamicResource ColorTextBody}"
+            />
+          </StackPanel>
         </StackPanel>
-      </StackPanel>
+        <ContentControl Content="{Binding FindDcs}" IsVisible="{Binding IsFindDcs}" />
+      </Panel>
     </ScrollViewer>
     <Border
       Grid.Row="1"
@@ -28,12 +41,38 @@
       BorderThickness="0,1,0,0"
       Padding="40,16"
     >
-      <ui:AppButton
-        Classes="primary"
-        HorizontalAlignment="Right"
-        Content="Get started"
-        Command="{Binding GetStartedCommand}"
-      />
+      <Grid ColumnDefinitions="Auto,*">
+        <ui:AppButton
+          Content="Back"
+          Command="{Binding BackCommand}"
+          IsVisible="{Binding IsFindDcs}"
+        />
+        <StackPanel
+          Grid.Column="1"
+          Orientation="Horizontal"
+          Spacing="12"
+          HorizontalAlignment="Right"
+        >
+          <ui:AppButton
+            Content="Cancel"
+            Command="{Binding CancelCommand}"
+            IsVisible="{Binding CanCancel}"
+          />
+          <ui:AppButton
+            Classes="primary"
+            Content="Get started"
+            Command="{Binding GetStartedCommand}"
+            IsVisible="{Binding !IsFindDcs}"
+          />
+          <ui:AppButton
+            Classes="primary"
+            Content="Continue"
+            Command="{Binding ContinueCommand}"
+            IsEnabled="{Binding FindDcs.Selected, Converter={x:Static ObjectConverters.IsNotNull}}"
+            IsVisible="{Binding IsFindDcs}"
+          />
+        </StackPanel>
+      </Grid>
     </Border>
   </Grid>
 </UserControl>

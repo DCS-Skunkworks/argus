@@ -44,7 +44,7 @@
                 <ui:AppTextBox
                   Classes="path"
                   IsReadOnly="True"
-                  Text="{Binding DcsPath, Mode=OneWay}"
+                  Text="{Binding Bios.DcsPath, Mode=OneWay}"
                   IconPath="/Assets/Icons/folder-open.svg"
                   AutomationProperties.Name="DCS Saved Games folder"
                 />

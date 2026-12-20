@@ -1,0 +1,101 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:Argus.ViewModels"
+  xmlns:ui="using:Argus.Styles"
+  x:Class="Argus.Views.FindDcsView"
+  x:DataType="vm:FindDcsViewModel"
+>
+  <UserControl.Resources>
+    <DataTemplate x:Key="Folder" x:DataType="vm:DcsFolder">
+      <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock
+            Classes="code"
+            FontSize="13"
+            Text="{Binding Path}"
+            TextWrapping="Wrap"
+            VerticalAlignment="Center"
+          />
+          <Border
+            Grid.Column="1"
+            Classes="pill success"
+            VerticalAlignment="Top"
+            IsVisible="{Binding IsSuggested}"
+          >
+            <TextBlock Text="Suggested" />
+          </Border>
+        </Grid>
+        <TextBlock
+          Classes="small"
+          Text="{Binding Status}"
+          Foreground="{DynamicResource ColorTextMuted}"
+          IsVisible="{Binding !IsInstalled}"
+        />
+        <StackPanel Classes="status success" IsVisible="{Binding IsInstalled}">
+          <Ellipse />
+          <TextBlock Text="{Binding Status}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="page-title" Text="{Binding Title}" />
+      <TextBlock
+        Classes="text"
+        Text="{Binding Text}"
+        TextWrapping="Wrap"
+        Foreground="{DynamicResource ColorTextBody}"
+      />
+    </StackPanel>
+    <Border Classes="card" IsVisible="{Binding IsCard}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+        <Border
+          Width="40"
+          Height="40"
+          VerticalAlignment="Top"
+          Background="{DynamicResource ColorBgSelected}"
+          CornerRadius="{DynamicResource RadiusControl}"
+        >
+          <ui:AppIcon
+            Width="20"
+            Height="20"
+            Path="/Assets/Icons/folder-open.svg"
+            TextElement.Foreground="{DynamicResource ColorTextLink}"
+          />
+        </Border>
+        <ContentControl
+          Grid.Column="1"
+          Content="{Binding Selected}"
+          ContentTemplate="{StaticResource Folder}"
+          VerticalAlignment="Center"
+        />
+      </Grid>
+    </Border>
+    <ui:AppChoices
+      ItemsSource="{Binding Folders}"
+      SelectedItem="{Binding Selected}"
+      ItemTemplate="{StaticResource Folder}"
+      IsVisible="{Binding IsSeveral}"
+    />
+    <StackPanel Spacing="8" IsVisible="{Binding IsNone}">
+      <ui:AppButton
+        Content="Browse"
+        IconPath="/Assets/Icons/folder-open.svg"
+        Command="{Binding ChooseFolderCommand}"
+      />
+      <TextBlock
+        Classes="small"
+        Text="It is usually C:\Users\YOUR NAME\Saved Games\DCS."
+        Foreground="{DynamicResource ColorTextMuted}"
+      />
+    </StackPanel>
+    <ui:AppButton
+      Content="Choose another folder"
+      IconPath="/Assets/Icons/folder-open.svg"
+      Command="{Binding ChooseFolderCommand}"
+      IsVisible="{Binding !IsNone}"
+    />
+  </StackPanel>
+</UserControl>

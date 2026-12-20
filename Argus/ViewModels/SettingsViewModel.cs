@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Argus.Options;
+using Argus.Options.Bios;
 using Argus.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,7 +16,7 @@ public partial class SettingsViewModel(
 {
     public SetupViewModel Setup { get; } = setup;
 
-    public string? DcsPath => options.ApplicationOptions.Bios.DcsPath;
+    public BiosOptions Bios { get; } = options.ApplicationOptions.Bios;
 
     [ObservableProperty]
     public partial Theme Theme { get; set; } = options.ApplicationOptions.Theme;
@@ -36,7 +37,6 @@ public partial class SettingsViewModel(
         }
 
         await options.Save(o => o.Bios.DcsPath = path);
-        OnPropertyChanged(nameof(DcsPath));
     }
 
     [RelayCommand]

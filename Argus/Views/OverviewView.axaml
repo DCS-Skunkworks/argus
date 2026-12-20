@@ -99,6 +99,10 @@
         <ui:AppRadioButton Content="Nightly" GroupName="ChannelDisabled" IsEnabled="False" />
       </StackPanel>
     </StackPanel>
+    <ui:AppChoices Width="400" HorizontalAlignment="Left" SelectedIndex="0">
+      <ListBoxItem>Update to DCS-BIOS v0.10.2</ListBoxItem>
+      <ListBoxItem>Keep my current version</ListBoxItem>
+    </ui:AppChoices>
     <StackPanel Spacing="16">
       <ui:AppTabs SelectedIndex="0">
         <ListBoxItem>System</ListBoxItem>

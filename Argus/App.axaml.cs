@@ -35,6 +35,7 @@ public partial class App : Application
         collection.AddSingleton<OverviewViewModel>();
         collection.AddSingleton<SettingsViewModel>();
         collection.AddSingleton<SetupViewModel>();
+        collection.AddSingleton<FindDcsViewModel>();
 
         // ui services
         collection.AddSingleton<IThemeService, ThemeService>();

@@ -34,7 +34,7 @@
           </StackPanel>
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding Setup.IsOpen}">
-          <ui:AppStep Number="1" Content="Find DCS" />
+          <ui:AppStep Number="1" Classes.current="{Binding Setup.IsFindDcs}" Content="Find DCS" />
           <ui:AppStep Number="2" Content="Install DCS-BIOS" />
           <ui:AppStep Number="3" Content="Ready" />
         </StackPanel>

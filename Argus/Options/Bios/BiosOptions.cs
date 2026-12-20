@@ -1,10 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Argus.Options.Bios;
 
-public class BiosOptions
+public partial class BiosOptions : ObservableObject
 {
     private const string ScriptsFolderName = "Scripts";
     private const string DcsBiosFolderName = "DCS-BIOS";
@@ -31,7 +32,8 @@ public class BiosOptions
             )
             : null;
 
-    public string? DcsPath { get; set; }
+    [ObservableProperty]
+    public partial string? DcsPath { get; set; }
 
     public List<Server> ListenerServers { get; set; } =
     [

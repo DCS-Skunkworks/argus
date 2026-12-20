@@ -17,6 +17,7 @@
         <ResourceInclude Source="/Styles/AppAlert.axaml" />
         <ResourceInclude Source="/Styles/AppButton.axaml" />
         <ResourceInclude Source="/Styles/AppCheckBox.axaml" />
+        <ResourceInclude Source="/Styles/AppChoices.axaml" />
         <ResourceInclude Source="/Styles/AppLink.axaml" />
         <ResourceInclude Source="/Styles/AppNav.axaml" />
         <ResourceInclude Source="/Styles/AppProgressBar.axaml" />
