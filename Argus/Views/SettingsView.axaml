@@ -13,39 +13,85 @@
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="896" />
       </Grid.ColumnDefinitions>
-      <Border Classes="card">
-        <StackPanel Spacing="4">
-          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-            <ui:AppIcon
-              Width="20"
-              Height="20"
-              Path="/Assets/Icons/settings.svg"
-              TextElement.Foreground="{DynamicResource ColorTextLink}"
-            />
-            <TextBlock Classes="h3" Text="Appearance" />
-          </StackPanel>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
-            <StackPanel Spacing="4" VerticalAlignment="Center">
-              <TextBlock Classes="label" Text="Theme" />
-              <TextBlock
-                Classes="small"
-                Text="Follow the system or pick one."
-                Foreground="{DynamicResource ColorTextMuted}"
+      <StackPanel Spacing="20">
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <ui:AppIcon
+                Width="20"
+                Height="20"
+                Path="/Assets/Icons/file-code.svg"
+                TextElement.Foreground="{DynamicResource ColorTextLink}"
               />
+              <TextBlock Classes="h3" Text="DCS-BIOS" />
             </StackPanel>
-            <ui:AppTabs
-              Grid.Column="1"
-              VerticalAlignment="Center"
-              SelectedValue="{Binding Theme}"
-              SelectedValueBinding="{Binding Tag, x:DataType=ListBoxItem}"
-            >
-              <ListBoxItem Content="System" Tag="{x:Static options:Theme.System}" />
-              <ListBoxItem Content="Light" Tag="{x:Static options:Theme.Light}" />
-              <ListBoxItem Content="Dark" Tag="{x:Static options:Theme.Dark}" />
-            </ui:AppTabs>
-          </Grid>
-        </StackPanel>
-      </Border>
+            <Grid ColumnDefinitions="2*,3*" ColumnSpacing="32" Margin="0,16">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="label" Text="DCS Saved Games folder" />
+                <TextBlock
+                  Classes="small"
+                  Text="Argus installs and checks DCS-BIOS in this folder's Scripts folder."
+                  TextWrapping="Wrap"
+                  Foreground="{DynamicResource ColorTextMuted}"
+                />
+              </StackPanel>
+              <Grid
+                Grid.Column="1"
+                ColumnDefinitions="*,Auto"
+                ColumnSpacing="12"
+                VerticalAlignment="Center"
+              >
+                <ui:AppTextBox
+                  Classes="path"
+                  IsReadOnly="True"
+                  Text="{Binding DcsPath, Mode=OneWay}"
+                  IconPath="/Assets/Icons/folder-open.svg"
+                  AutomationProperties.Name="DCS Saved Games folder"
+                />
+                <ui:AppButton
+                  Grid.Column="1"
+                  Content="Browse"
+                  IconPath="/Assets/Icons/folder-open.svg"
+                  Command="{Binding BrowseCommand}"
+                />
+              </Grid>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <ui:AppIcon
+                Width="20"
+                Height="20"
+                Path="/Assets/Icons/settings.svg"
+                TextElement.Foreground="{DynamicResource ColorTextLink}"
+              />
+              <TextBlock Classes="h3" Text="Appearance" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="label" Text="Theme" />
+                <TextBlock
+                  Classes="small"
+                  Text="Follow the system or pick one."
+                  Foreground="{DynamicResource ColorTextMuted}"
+                />
+              </StackPanel>
+              <ui:AppTabs
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                SelectedValue="{Binding Theme}"
+                SelectedValueBinding="{Binding Tag, x:DataType=ListBoxItem}"
+              >
+                <ListBoxItem Content="System" Tag="{x:Static options:Theme.System}" />
+                <ListBoxItem Content="Light" Tag="{x:Static options:Theme.Light}" />
+                <ListBoxItem Content="Dark" Tag="{x:Static options:Theme.Dark}" />
+              </ui:AppTabs>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
     </Grid>
   </StackPanel>
 </UserControl>

@@ -38,6 +38,7 @@ public partial class App : Application
 
         // ui services
         collection.AddSingleton<IThemeService, ThemeService>();
+        collection.AddSingleton<IFolderPickerService, FolderPickerService>();
 
         // services
         collection.AddHttpClient<IGithubClient, GithubClient>(c =>
