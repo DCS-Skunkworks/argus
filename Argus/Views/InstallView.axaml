@@ -1,0 +1,87 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:Argus.ViewModels"
+  xmlns:ui="using:Argus.Styles"
+  x:Class="Argus.Views.InstallView"
+  x:DataType="vm:InstallViewModel"
+>
+  <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="page-title" Text="{Binding Title}" />
+      <TextBlock
+        Classes="text"
+        Text="{Binding Text}"
+        TextWrapping="Wrap"
+        Foreground="{DynamicResource ColorTextBody}"
+      />
+    </StackPanel>
+    <Border Classes="card" IsVisible="{Binding IsProgress}">
+      <ui:AppProgressBar IsIndeterminate="True" Label="{Binding ProgressLabel}" />
+    </Border>
+    <Border Classes="card" IsVisible="{Binding IsConfirm}">
+      <StackPanel>
+        <TextBlock
+          Classes="code"
+          FontSize="13"
+          Text="{Binding DcsPath}"
+          TextWrapping="Wrap"
+          Foreground="{DynamicResource ColorTextMuted}"
+        />
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,12">
+          <ui:AppIcon
+            Width="16"
+            Height="16"
+            VerticalAlignment="Top"
+            Path="/Assets/Icons/download.svg"
+            TextElement.Foreground="{DynamicResource ColorTextLink}"
+          />
+          <TextBlock
+            Grid.Column="1"
+            TextWrapping="Wrap"
+            Foreground="{DynamicResource ColorTextBody}"
+          >
+            <Run Text="Copies DCS-BIOS" />
+            <Run Text="{Binding Version}" />
+            <Run Text="into" />
+            <Run
+              Text="Scripts\DCS-BIOS"
+              FontFamily="{DynamicResource FontFamilyMono}"
+              FontSize="13"
+              Foreground="{DynamicResource ColorTextPrimary}"
+            />
+          </TextBlock>
+        </Grid>
+        <Border
+          BorderBrush="{DynamicResource ColorBorderSubtle}"
+          BorderThickness="0,1,0,0"
+          Padding="0,12,0,0"
+        >
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <ui:AppIcon
+              Width="16"
+              Height="16"
+              VerticalAlignment="Top"
+              Path="/Assets/Icons/file-plus.svg"
+              TextElement.Foreground="{DynamicResource ColorTextLink}"
+            />
+            <TextBlock
+              Grid.Column="1"
+              TextWrapping="Wrap"
+              Foreground="{DynamicResource ColorTextBody}"
+            >
+              <Run Text="Sets up" />
+              <Run
+                Text="Scripts\Export.lua"
+                FontFamily="{DynamicResource FontFamilyMono}"
+                FontSize="13"
+                Foreground="{DynamicResource ColorTextPrimary}"
+              />
+              <Run Text="so DCS loads DCS-BIOS" />
+            </TextBlock>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

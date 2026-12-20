@@ -1,0 +1,56 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:Argus.ViewModels"
+  xmlns:ui="using:Argus.Styles"
+  x:Class="Argus.Views.ReadyView"
+  x:DataType="vm:ReadyViewModel"
+>
+  <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
+    <Border
+      Width="48"
+      Height="48"
+      HorizontalAlignment="Left"
+      Background="{DynamicResource ColorBgSelected}"
+      CornerRadius="{DynamicResource RadiusControl}"
+    >
+      <ui:AppIcon
+        Width="24"
+        Height="24"
+        Path="/Assets/Icons/circle-check.svg"
+        TextElement.Foreground="{DynamicResource ColorTextLink}"
+      />
+    </Border>
+    <StackPanel Spacing="8">
+      <TextBlock Classes="page-title" Text="You're all set" />
+      <TextBlock
+        Classes="text"
+        Text="{Binding Text}"
+        TextWrapping="Wrap"
+        Foreground="{DynamicResource ColorTextBody}"
+      />
+    </StackPanel>
+    <Border Classes="card">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock
+            Classes="label"
+            Text="{Binding Name}"
+            Foreground="{DynamicResource ColorTextPrimary}"
+          />
+          <TextBlock
+            Classes="code"
+            FontSize="13"
+            Text="{Binding DcsBiosPath}"
+            TextWrapping="Wrap"
+            Foreground="{DynamicResource ColorTextMuted}"
+          />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="status success" VerticalAlignment="Center">
+          <Ellipse />
+          <TextBlock Text="Installed" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </StackPanel>
+</UserControl>

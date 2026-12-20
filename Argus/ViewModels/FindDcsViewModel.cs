@@ -125,16 +125,11 @@ public partial class FindDcsViewModel(
 
     private static string Status(Result<CurrentVersionStatus, BiosVersion> result)
     {
-        return (result.Status, result.Data) switch
+        return result.Status switch
         {
-            (CurrentVersionStatus.Success, { Type: VersionType.Stable } version) =>
-                $"DCS-BIOS v{version.Version} installed",
-            (CurrentVersionStatus.Success, { Type: VersionType.Nightly } version) =>
-                $"DCS-BIOS nightly v{version.Version} installed",
-            (CurrentVersionStatus.Success, { Type: VersionType.Local }) =>
-                "DCS-BIOS local build installed",
-            (CurrentVersionStatus.ConfigFileNotFound, _) => "DCS-BIOS is not installed",
-            (CurrentVersionStatus.VersionLineNotFound or CurrentVersionStatus.InvalidVersion, _) =>
+            CurrentVersionStatus.Success => $"{VersionName.Of(result)} installed",
+            CurrentVersionStatus.ConfigFileNotFound => "DCS-BIOS is not installed",
+            CurrentVersionStatus.VersionLineNotFound or CurrentVersionStatus.InvalidVersion =>
                 "DCS-BIOS installed, unknown version",
             _ => throw new ArgumentOutOfRangeException(nameof(result)),
         };

@@ -14,7 +14,7 @@
           Margin="40,72,40,40"
           MaxWidth="560"
           Spacing="24"
-          IsVisible="{Binding !IsFindDcs}"
+          IsVisible="{Binding IsWelcome}"
         >
           <svg:Svg
             Width="64"
@@ -33,6 +33,8 @@
           </StackPanel>
         </StackPanel>
         <ContentControl Content="{Binding FindDcs}" IsVisible="{Binding IsFindDcs}" />
+        <ContentControl Content="{Binding Install}" IsVisible="{Binding IsInstall}" />
+        <ContentControl Content="{Binding Ready}" IsVisible="{Binding IsReady}" />
       </Panel>
     </ScrollViewer>
     <Border
@@ -45,7 +47,7 @@
         <ui:AppButton
           Content="Back"
           Command="{Binding BackCommand}"
-          IsVisible="{Binding IsFindDcs}"
+          IsVisible="{Binding CanGoBack}"
         />
         <StackPanel
           Grid.Column="1"
@@ -62,7 +64,7 @@
             Classes="primary"
             Content="Get started"
             Command="{Binding GetStartedCommand}"
-            IsVisible="{Binding !IsFindDcs}"
+            IsVisible="{Binding IsWelcome}"
           />
           <ui:AppButton
             Classes="primary"
@@ -70,6 +72,27 @@
             Command="{Binding ContinueCommand}"
             IsEnabled="{Binding FindDcs.Selected, Converter={x:Static ObjectConverters.IsNotNull}}"
             IsVisible="{Binding IsFindDcs}"
+          />
+          <StackPanel Orientation="Horizontal" IsVisible="{Binding IsInstall}">
+            <ui:AppButton
+              Classes="primary"
+              Content="Continue"
+              IsEnabled="False"
+              IsVisible="{Binding !Install.IsConfirm}"
+            />
+            <ui:AppButton
+              Classes="primary"
+              Content="Install DCS-BIOS"
+              IconPath="/Assets/Icons/download.svg"
+              Command="{Binding InstallDcsBiosCommand}"
+              IsVisible="{Binding Install.IsConfirm}"
+            />
+          </StackPanel>
+          <ui:AppButton
+            Classes="primary"
+            Content="Open Argus"
+            Command="{Binding OpenArgusCommand}"
+            IsVisible="{Binding IsReady}"
           />
         </StackPanel>
       </Grid>
