@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Threading.Tasks;
 using Argus.Options;
 using Argus.ViewModels.Setup;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -24,6 +26,21 @@ public partial class MainViewModel(
     [ObservableProperty]
     public partial bool IsResetAlertVisible { get; set; } = options.WasReset;
 
+    partial void OnCurrentPageChanged(ViewModelBase value)
+    {
+        if (value == Overview)
+        {
+            Overview.LoadCommand.Execute(null);
+        }
+    }
+
+    [RelayCommand]
+    private Task Start()
+    {
+        Setup.PropertyChanged += ReloadOverviewWhenSetupCloses;
+        return Overview.LoadCommand.ExecuteAsync(null);
+    }
+
     [RelayCommand]
     private void DismissResetAlert()
     {
@@ -35,5 +52,13 @@ public partial class MainViewModel(
     {
         CurrentPage = Settings;
         IsResetAlertVisible = false;
+    }
+
+    private void ReloadOverviewWhenSetupCloses(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SetupViewModel.IsOpen) && !Setup.IsOpen)
+        {
+            Overview.LoadCommand.Execute(null);
+        }
     }
 }
