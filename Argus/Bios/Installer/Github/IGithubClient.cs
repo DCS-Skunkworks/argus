@@ -4,7 +4,7 @@ namespace Argus.Bios.Installer.Github;
 
 public interface IGithubClient
 {
-    Task<GithubReleaseResponse?> GetLatestRelease();
+    Task<GithubReleaseResponse?> GetLatestRelease(bool prerelease = false);
 
     /// <summary>
     /// Downloads a GitHub release.
