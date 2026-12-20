@@ -1,0 +1,86 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+>
+  <ControlTheme x:Key="{x:Type ui:AppStep}" TargetType="ui:AppStep">
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextMuted}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel
+          Orientation="Horizontal"
+          Spacing="12"
+          Margin="{TemplateBinding Padding}"
+          VerticalAlignment="Center"
+        >
+          <Border
+            x:Name="PART_Tile"
+            Width="24"
+            Height="24"
+            BorderBrush="{DynamicResource ColorBorderDefault}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusSmall}"
+          >
+            <Panel>
+              <TextBlock
+                x:Name="PART_Number"
+                Text="{TemplateBinding Number}"
+                FontFamily="{DynamicResource FontFamilyMono}"
+                FontSize="12"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource ColorTextMuted}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+              />
+              <ui:AppIcon
+                x:Name="PART_Check"
+                Width="14"
+                Height="14"
+                Path="/Assets/Icons/check.svg"
+                TextElement.Foreground="{DynamicResource ColorTextLink}"
+                IsVisible="False"
+              />
+            </Panel>
+          </Border>
+          <ContentPresenter
+            Content="{TemplateBinding Content}"
+            ContentTemplate="{TemplateBinding ContentTemplate}"
+            Foreground="{TemplateBinding Foreground}"
+            VerticalAlignment="Center"
+          />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^.current">
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^.current /template/ Border#PART_Tile">
+      <Setter Property="Background" Value="{DynamicResource ColorActionPrimary}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="^.current /template/ TextBlock#PART_Number">
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextOnAction}" />
+    </Style>
+
+    <Style Selector="^.done">
+      <Setter Property="Foreground" Value="{DynamicResource ColorTextBody}" />
+    </Style>
+    <Style Selector="^.done /template/ Border#PART_Tile">
+      <Setter Property="Background" Value="{DynamicResource ColorBgSelected}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="^.done /template/ TextBlock#PART_Number">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^.done /template/ ui|AppIcon#PART_Check">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

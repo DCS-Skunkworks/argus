@@ -34,6 +34,7 @@ public partial class App : Application
         collection.AddTransient<MainViewModel>();
         collection.AddSingleton<OverviewViewModel>();
         collection.AddSingleton<SettingsViewModel>();
+        collection.AddSingleton<SetupViewModel>();
 
         // ui services
         collection.AddSingleton<IThemeService, ThemeService>();

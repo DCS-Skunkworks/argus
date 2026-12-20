@@ -9,11 +9,13 @@ namespace Argus.ViewModels;
 public partial class SettingsViewModel(
     IWritableOptions options,
     IThemeService themes,
-    IFolderPickerService folderPicker
+    IFolderPickerService folderPicker,
+    SetupViewModel setup
 ) : ViewModelBase
 {
-    [ObservableProperty]
-    public partial string? DcsPath { get; set; } = options.ApplicationOptions.Bios.DcsPath;
+    public SetupViewModel Setup { get; } = setup;
+
+    public string? DcsPath => options.ApplicationOptions.Bios.DcsPath;
 
     [ObservableProperty]
     public partial Theme Theme { get; set; } = options.ApplicationOptions.Theme;
@@ -33,8 +35,8 @@ public partial class SettingsViewModel(
             return;
         }
 
-        DcsPath = path;
         await options.Save(o => o.Bios.DcsPath = path);
+        OnPropertyChanged(nameof(DcsPath));
     }
 
     [RelayCommand]

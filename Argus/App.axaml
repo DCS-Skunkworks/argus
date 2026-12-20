@@ -22,6 +22,7 @@
         <ResourceInclude Source="/Styles/AppProgressBar.axaml" />
         <ResourceInclude Source="/Styles/AppRadioButton.axaml" />
         <ResourceInclude Source="/Styles/AppSelect.axaml" />
+        <ResourceInclude Source="/Styles/AppStep.axaml" />
         <ResourceInclude Source="/Styles/AppTabs.axaml" />
         <ResourceInclude Source="/Styles/AppTextBox.axaml" />
         <ResourceInclude Source="/Styles/AppToggleSwitch.axaml" />

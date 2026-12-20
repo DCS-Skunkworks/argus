@@ -56,6 +56,25 @@
                 />
               </Grid>
             </Grid>
+            <Border BorderBrush="{DynamicResource ColorBorderSubtle}" BorderThickness="0,1,0,0">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Classes="label" Text="Setup" />
+                  <TextBlock
+                    Classes="small"
+                    Text="Choose your DCS folder and install DCS-BIOS again, step by step."
+                    TextWrapping="Wrap"
+                    Foreground="{DynamicResource ColorTextMuted}"
+                  />
+                </StackPanel>
+                <ui:AppButton
+                  Grid.Column="1"
+                  VerticalAlignment="Center"
+                  Content="Run setup"
+                  Command="{Binding Setup.OpenCommand}"
+                />
+              </Grid>
+            </Border>
           </StackPanel>
         </Border>
         <Border Classes="card">

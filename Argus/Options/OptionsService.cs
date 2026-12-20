@@ -35,7 +35,8 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
         {
             fileSystem.File.Move(_saveLocation, _damagedLocation, overwrite: true);
             WasReset = true;
-            await LoadDefaultOptions();
+            _options = new ApplicationOptions();
+            await Save(o => o.CompletedSetupVersion = ApplicationOptions.CurrentSetupVersion);
         }
         else
         {

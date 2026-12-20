@@ -33,7 +33,13 @@
             />
           </StackPanel>
         </StackPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding Setup.IsOpen}">
+          <ui:AppStep Number="1" Content="Find DCS" />
+          <ui:AppStep Number="2" Content="Install DCS-BIOS" />
+          <ui:AppStep Number="3" Content="Ready" />
+        </StackPanel>
         <ui:AppNav
+          IsVisible="{Binding !Setup.IsOpen}"
           SelectedValue="{Binding CurrentPage}"
           SelectedValueBinding="{Binding Page, x:DataType=ui:AppNavItem}"
         >
@@ -55,7 +61,8 @@
         </ui:AppNav>
       </StackPanel>
     </Border>
-    <ScrollViewer Grid.Column="1">
+    <ContentControl Grid.Column="1" Content="{Binding Setup}" IsVisible="{Binding Setup.IsOpen}" />
+    <ScrollViewer Grid.Column="1" IsVisible="{Binding !Setup.IsOpen}">
       <StackPanel>
         <Grid Margin="40,32,40,0" IsVisible="{Binding IsResetAlertVisible}">
           <Grid.ColumnDefinitions>

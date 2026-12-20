@@ -7,12 +7,15 @@ namespace Argus.ViewModels;
 public partial class MainViewModel(
     OverviewViewModel overview,
     SettingsViewModel settings,
+    SetupViewModel setup,
     IOptions options
 ) : ViewModelBase
 {
     public OverviewViewModel Overview { get; } = overview;
 
     public SettingsViewModel Settings { get; } = settings;
+
+    public SetupViewModel Setup { get; } = setup;
 
     [ObservableProperty]
     public partial ViewModelBase CurrentPage { get; set; } = overview;

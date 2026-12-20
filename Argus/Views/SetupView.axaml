@@ -1,0 +1,39 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:Argus.ViewModels"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:svg="using:Avalonia.Svg.Skia"
+  x:Class="Argus.Views.SetupView"
+  x:DataType="vm:SetupViewModel"
+>
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer>
+      <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
+        <svg:Svg Width="64" HorizontalAlignment="Left" Path="/Assets/logo.svg" Stretch="Uniform" />
+        <StackPanel Spacing="8">
+          <TextBlock Classes="page-title" Text="Welcome to Argus" />
+          <TextBlock
+            Classes="text"
+            Text="Argus installs DCS-BIOS and keeps it up to date. Setup takes about a minute: first Argus finds your DCS folder, then it installs DCS-BIOS there."
+            TextWrapping="Wrap"
+            Foreground="{DynamicResource ColorTextBody}"
+          />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border
+      Grid.Row="1"
+      BorderBrush="{DynamicResource ColorBorderSubtle}"
+      BorderThickness="0,1,0,0"
+      Padding="40,16"
+    >
+      <ui:AppButton
+        Classes="primary"
+        HorizontalAlignment="Right"
+        Content="Get started"
+        Command="{Binding GetStartedCommand}"
+      />
+    </Border>
+  </Grid>
+</UserControl>

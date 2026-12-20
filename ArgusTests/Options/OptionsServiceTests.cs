@@ -79,7 +79,13 @@ public class OptionsServiceTests
 
         var os = await NewOptionsService(fs);
 
-        Assert.Equivalent(new ApplicationOptions(), os.ApplicationOptions);
+        Assert.Equivalent(
+            new ApplicationOptions
+            {
+                CompletedSetupVersion = ApplicationOptions.CurrentSetupVersion,
+            },
+            os.ApplicationOptions
+        );
         Assert.True(os.WasReset);
         Assert.Equal(
             contents,

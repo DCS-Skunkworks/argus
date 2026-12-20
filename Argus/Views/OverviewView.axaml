@@ -171,6 +171,11 @@
         <TextBlock Text="Nightly" />
       </Border>
     </StackPanel>
+    <StackPanel Width="224" HorizontalAlignment="Left" Spacing="4">
+      <ui:AppStep Number="1" Classes="done" Content="Find DCS" />
+      <ui:AppStep Number="2" Classes="current" Content="Install DCS-BIOS" />
+      <ui:AppStep Number="3" Content="Ready" />
+    </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="24">
       <StackPanel Classes="status success">
         <Ellipse />
