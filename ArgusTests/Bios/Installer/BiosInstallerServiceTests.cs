@@ -896,7 +896,7 @@ internal class MockGithubClient(
 {
     private readonly ZipHelper _zipHelper = new ZipHelper(fileSystem);
 
-    public Task<GithubReleaseResponse?> GetLatestRelease()
+    public Task<GithubReleaseResponse?> GetLatestRelease(bool prerelease = false)
     {
         return Task.FromResult(latestRelease);
     }

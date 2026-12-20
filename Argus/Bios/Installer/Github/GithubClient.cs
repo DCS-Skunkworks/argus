@@ -1,6 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO.Abstractions;
-using System.IO.Compression;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -11,15 +12,16 @@ namespace Argus.Bios.Installer.Github;
 public class GithubClient(HttpClient client, IFileSystem fileSystem, ILogger<GithubClient> log)
     : IGithubClient
 {
-    private const string LatestReleaseUrl =
-        "https://api.github.com/repos/DCS-Skunkworks/dcs-bios/releases/latest";
+    private const string LatestReleasesUrl =
+        "https://api.github.com/repos/DCS-Skunkworks/dcs-bios/releases?per_page=2";
 
-    public async Task<GithubReleaseResponse?> GetLatestRelease()
+    public async Task<GithubReleaseResponse?> GetLatestRelease(bool prerelease = false)
     {
         try
         {
-            var result = await client.GetAsync(LatestReleaseUrl);
-            return await result.Content.ReadFromJsonAsync<GithubReleaseResponse>();
+            var result = await client.GetAsync(LatestReleasesUrl);
+            var releases = await result.Content.ReadFromJsonAsync<List<GithubReleaseResponse>>();
+            return releases?.First(r => r.Prerelease);
         }
         catch (Exception ex)
         {
