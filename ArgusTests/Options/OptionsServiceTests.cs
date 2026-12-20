@@ -43,6 +43,7 @@ public class OptionsServiceTests
         await os.Load();
 
         Assert.Equivalent(expected, os.ApplicationOptions);
+        Assert.False(os.WasReset);
     }
 
     [Fact]
@@ -51,6 +52,7 @@ public class OptionsServiceTests
         var options = await NewOptionsService();
 
         Assert.Equivalent(new ApplicationOptions(), options.ApplicationOptions);
+        Assert.False(options.WasReset);
     }
 
     [Fact]
@@ -78,6 +80,7 @@ public class OptionsServiceTests
         var os = await NewOptionsService(fs);
 
         Assert.Equivalent(new ApplicationOptions(), os.ApplicationOptions);
+        Assert.True(os.WasReset);
         Assert.Equal(
             contents,
             await fs.File.ReadAllTextAsync(

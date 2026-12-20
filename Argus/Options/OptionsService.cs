@@ -2,13 +2,10 @@
 using System.IO.Abstractions;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Argus.Options.Bios;
 
 namespace Argus.Options;
 
-public class OptionsService(IFileSystem fileSystem, string saveDirectory)
-    : IWritableOptions,
-        IBiosOptionsService
+public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWritableOptions
 {
     private readonly string _saveLocation = fileSystem.Path.Combine(saveDirectory, "settings.json");
     private readonly string _damagedLocation = fileSystem.Path.Combine(
@@ -22,7 +19,7 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory)
     public ApplicationOptions ApplicationOptions =>
         _options ?? throw new Exception("Options not yet loaded");
 
-    public IBiosOptions BiosOptions => ApplicationOptions.Bios;
+    public bool WasReset { get; private set; }
 
     public async Task Load()
     {
@@ -37,6 +34,7 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory)
         if (data is null)
         {
             fileSystem.File.Move(_saveLocation, _damagedLocation, overwrite: true);
+            WasReset = true;
             await LoadDefaultOptions();
         }
         else

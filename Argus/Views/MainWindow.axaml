@@ -56,7 +56,25 @@
       </StackPanel>
     </Border>
     <ScrollViewer Grid.Column="1">
-      <ContentControl Content="{Binding CurrentPage}" />
+      <StackPanel>
+        <Grid Margin="40,32,40,0" IsVisible="{Binding IsResetAlertVisible}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="896" />
+          </Grid.ColumnDefinitions>
+          <ui:AppAlert
+            Title="Your settings were reset"
+            Message="Argus couldn't read your settings file. Choose your DCS folder again."
+            DismissCommand="{Binding DismissResetAlertCommand}"
+          >
+            <ui:AppButton
+              Classes="warning"
+              Content="Open settings"
+              Command="{Binding OpenSettingsCommand}"
+            />
+          </ui:AppAlert>
+        </Grid>
+        <ContentControl Content="{Binding CurrentPage}" />
+      </StackPanel>
     </ScrollViewer>
   </Grid>
 </Window>

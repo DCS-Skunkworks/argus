@@ -4,6 +4,7 @@
     <option name="projectPerEditor">
       <map>
         <entry key="Argus/App.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Styles/AppAlert.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/AppButton.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/AppCheckBox.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/AppLink.axaml" value="Argus/Argus.csproj" />

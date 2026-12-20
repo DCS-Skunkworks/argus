@@ -6,7 +6,6 @@ using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Argus.Dcs;
 using Argus.Options;
-using Argus.Options.Bios;
 using Argus.Services;
 using Argus.ViewModels;
 using Argus.Views;
@@ -60,7 +59,6 @@ public partial class App : Application
 
         collection.AddSingleton<IOptions>(os);
         collection.AddSingleton<IWritableOptions>(os);
-        collection.AddSingleton<IBiosOptionsService>(os);
         collection.AddSingleton<IFileSystem>(fs);
 
         var services = collection.BuildServiceProvider();
