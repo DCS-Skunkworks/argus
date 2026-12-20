@@ -60,6 +60,7 @@ public partial class App : Application
         collection.AddSingleton<IOptions>(os);
         collection.AddSingleton<IWritableOptions>(os);
         collection.AddSingleton<IBiosOptionsService>(os);
+        collection.AddSingleton<IFileSystem>(fs);
 
         var services = collection.BuildServiceProvider();
 
