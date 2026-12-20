@@ -35,10 +35,14 @@ public partial class MainViewModel(
     }
 
     [RelayCommand]
-    private Task Start()
+    private async Task Start()
     {
         Setup.PropertyChanged += ReloadOverviewWhenSetupCloses;
-        return Overview.LoadCommand.ExecuteAsync(null);
+        await Overview.LoadCommand.ExecuteAsync(null);
+        if (options.ApplicationOptions.CheckForUpdates)
+        {
+            await Overview.CheckForUpdatesCommand.ExecuteAsync(null);
+        }
     }
 
     [RelayCommand]

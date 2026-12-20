@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Argus.Bios.Installer;
+using Argus.Bios.Installer.Github;
 using Argus.Options;
 using Argus.Services;
 using Argus.ViewModels.Setup;
@@ -32,6 +33,39 @@ public partial class OverviewViewModel(
     [ObservableProperty]
     public partial string Version { get; set; } = "";
 
+    public bool IsUpdatesChecking => UpdatesState == UpdatesState.Checking;
+
+    public bool IsUpToDate => UpdatesState == UpdatesState.UpToDate;
+
+    public bool IsUpdateAvailable => UpdatesState == UpdatesState.Available;
+
+    public bool IsUpdatesNotInstalled => UpdatesState == UpdatesState.NotInstalled;
+
+    public bool IsCheckFailed => UpdatesState == UpdatesState.Failed;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(
+        nameof(IsUpdatesChecking),
+        nameof(IsUpToDate),
+        nameof(IsUpdateAvailable),
+        nameof(IsUpdatesNotInstalled),
+        nameof(IsCheckFailed)
+    )]
+    public partial UpdatesState UpdatesState { get; set; } = UpdatesState.Checking;
+
+    [ObservableProperty]
+    public partial string UpdatesTitle { get; set; } = "Checking for updates";
+
+    [ObservableProperty]
+    public partial string UpdatesText { get; set; } =
+        "Argus is asking GitHub for the latest DCS-BIOS release.";
+
+    private GithubReleaseResponse? _release;
+    private BiosVersion? _installed;
+    private bool _isInstalled;
+    private bool _hasChecked;
+    private bool _isCheckingUpdates;
+
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task Load()
     {
@@ -39,6 +73,9 @@ public partial class OverviewViewModel(
         if (options.ApplicationOptions.Bios.DcsBiosPath is not { } path)
         {
             Show(DcsBiosState.NotFound, "Not installed");
+            _isInstalled = false;
+            _installed = null;
+            RefreshUpdates();
             return;
         }
 
@@ -57,6 +94,21 @@ public partial class OverviewViewModel(
                 Show(DcsBiosState.Installed, "Unknown version");
                 break;
         }
+
+        _isInstalled = current.Status != CurrentVersionStatus.ConfigFileNotFound;
+        _installed = current.Data;
+        RefreshUpdates();
+    }
+
+    [RelayCommand]
+    private async Task CheckForUpdates()
+    {
+        _isCheckingUpdates = true;
+        RefreshUpdates();
+        _release = await installer.GetLatestRelease();
+        _hasChecked = true;
+        _isCheckingUpdates = false;
+        RefreshUpdates();
     }
 
     [RelayCommand]
@@ -69,6 +121,76 @@ public partial class OverviewViewModel(
     {
         Version = version;
         State = state;
+    }
+
+    private void RefreshUpdates()
+    {
+        var update = new UpdateResponse(_installed?.Version, _release);
+        if (!_isInstalled)
+        {
+            ShowUpdates(
+                UpdatesState.NotInstalled,
+                "DCS-BIOS is not installed",
+                "Install it with setup to get updates."
+            );
+        }
+        else if (_isCheckingUpdates)
+        {
+            ShowUpdates(
+                UpdatesState.Checking,
+                "Checking for updates",
+                "Argus is asking GitHub for the latest DCS-BIOS release."
+            );
+        }
+        else if (!_hasChecked)
+        {
+            ShowUpdates(
+                UpdatesState.NotChecked,
+                "Updates aren't checked automatically",
+                "Check now, or turn on automatic checks in Settings."
+            );
+        }
+        else if (update.Status == UpdateResponse.UpdateStatus.UnableToFetchLatestVersion)
+        {
+            ShowUpdates(
+                UpdatesState.Failed,
+                "Couldn't reach GitHub",
+                "Argus couldn't get the latest DCS-BIOS release. Check your internet connection and try again."
+            );
+        }
+        else if (
+            _installed is { Type: VersionType.Stable }
+            && update.Status == UpdateResponse.UpdateStatus.InstalledLatestVersion
+        )
+        {
+            ShowUpdates(
+                UpdatesState.UpToDate,
+                $"DCS-BIOS v{update.LatestVersion} is the latest version",
+                "You have the latest release installed."
+            );
+        }
+        else
+        {
+            ShowUpdates(
+                UpdatesState.Available,
+                $"DCS-BIOS v{update.LatestVersion} is available",
+                _installed switch
+                {
+                    { Type: VersionType.Stable } => $"You have v{_installed.Version} installed.",
+                    { Type: VersionType.Nightly } =>
+                        $"You have nightly v{_installed.Version} installed.",
+                    { Type: VersionType.Local } => "You have a local build installed.",
+                    _ => "Argus can't read which version you have.",
+                }
+            );
+        }
+    }
+
+    private void ShowUpdates(UpdatesState state, string title, string text)
+    {
+        UpdatesTitle = title;
+        UpdatesText = text;
+        UpdatesState = state;
     }
 
     private static string VersionText(BiosVersion? version)
@@ -88,4 +210,14 @@ public enum DcsBiosState
     Checking,
     Installed,
     NotFound,
+}
+
+public enum UpdatesState
+{
+    NotChecked,
+    Checking,
+    UpToDate,
+    Available,
+    NotInstalled,
+    Failed,
 }

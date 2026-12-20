@@ -28,6 +28,14 @@ public partial class SettingsViewModel(
         SaveThemeCommand.Execute(value);
     }
 
+    [ObservableProperty]
+    public partial bool CheckForUpdates { get; set; } = options.ApplicationOptions.CheckForUpdates;
+
+    partial void OnCheckForUpdatesChanged(bool value)
+    {
+        SaveCheckForUpdatesCommand.Execute(value);
+    }
+
     [RelayCommand]
     private async Task Browse()
     {
@@ -38,6 +46,12 @@ public partial class SettingsViewModel(
         }
 
         await options.Save(o => o.Bios.DcsPath = path);
+    }
+
+    [RelayCommand]
+    private Task SaveCheckForUpdates(bool value)
+    {
+        return options.Save(o => o.CheckForUpdates = value);
     }
 
     [RelayCommand]

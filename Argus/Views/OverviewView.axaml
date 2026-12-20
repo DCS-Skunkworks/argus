@@ -12,83 +12,158 @@
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="896" />
       </Grid.ColumnDefinitions>
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <Grid ColumnDefinitions="*,Auto">
-            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-              <ui:AppIcon
-                Width="20"
-                Height="20"
-                Path="/Assets/Icons/file-code.svg"
-                TextElement.Foreground="{DynamicResource ColorTextLink}"
-              />
-              <TextBlock Classes="h3" Text="DCS-BIOS" />
-            </StackPanel>
-            <StackPanel
-              Grid.Column="1"
-              Classes="status success"
-              VerticalAlignment="Center"
-              IsVisible="{Binding IsInstalled}"
-            >
-              <Ellipse />
-              <TextBlock Text="Installed" />
-            </StackPanel>
-            <StackPanel
-              Grid.Column="1"
-              Classes="status danger"
-              VerticalAlignment="Center"
-              IsVisible="{Binding IsNotFound}"
-            >
-              <Ellipse />
-              <TextBlock Text="Not found" />
-            </StackPanel>
-            <StackPanel
-              Grid.Column="1"
-              Classes="status checking"
-              VerticalAlignment="Center"
-              IsVisible="{Binding IsChecking}"
-            >
-              <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
-              <TextBlock Text="Checking" />
-            </StackPanel>
-          </Grid>
-          <StackPanel Spacing="8">
-            <Grid ColumnDefinitions="120,*" ColumnSpacing="16">
-              <TextBlock
-                Classes="text-app"
-                Text="Version"
-                Foreground="{DynamicResource ColorTextMuted}"
-              />
-              <TextBlock Grid.Column="1" Classes="code" FontSize="13" Text="{Binding Version}" />
-            </Grid>
-            <Grid ColumnDefinitions="120,*" ColumnSpacing="16">
-              <TextBlock
-                Classes="text-app"
-                Text="Location"
-                Foreground="{DynamicResource ColorTextMuted}"
-              />
-              <TextBlock
+      <StackPanel Spacing="24">
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <ui:AppIcon
+                  Width="20"
+                  Height="20"
+                  Path="/Assets/Icons/file-code.svg"
+                  TextElement.Foreground="{DynamicResource ColorTextLink}"
+                />
+                <TextBlock Classes="h3" Text="DCS-BIOS" />
+              </StackPanel>
+              <StackPanel
                 Grid.Column="1"
-                Classes.code="{Binding Location, Converter={x:Static ObjectConverters.IsNotNull}}"
-                FontSize="13"
-                Text="{Binding Location, TargetNullValue='Not set'}"
-                TextWrapping="Wrap"
-              />
+                Classes="status success"
+                VerticalAlignment="Center"
+                IsVisible="{Binding IsInstalled}"
+              >
+                <Ellipse />
+                <TextBlock Text="Installed" />
+              </StackPanel>
+              <StackPanel
+                Grid.Column="1"
+                Classes="status danger"
+                VerticalAlignment="Center"
+                IsVisible="{Binding IsNotFound}"
+              >
+                <Ellipse />
+                <TextBlock Text="Not found" />
+              </StackPanel>
+              <StackPanel
+                Grid.Column="1"
+                Classes="status checking"
+                VerticalAlignment="Center"
+                IsVisible="{Binding IsChecking}"
+              >
+                <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
+                <TextBlock Text="Checking" />
+              </StackPanel>
             </Grid>
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="120,*" ColumnSpacing="16">
+                <TextBlock
+                  Classes="text-app"
+                  Text="Version"
+                  Foreground="{DynamicResource ColorTextMuted}"
+                />
+                <TextBlock Grid.Column="1" Classes="code" FontSize="13" Text="{Binding Version}" />
+              </Grid>
+              <Grid ColumnDefinitions="120,*" ColumnSpacing="16">
+                <TextBlock
+                  Classes="text-app"
+                  Text="Location"
+                  Foreground="{DynamicResource ColorTextMuted}"
+                />
+                <TextBlock
+                  Grid.Column="1"
+                  Classes.code="{Binding Location, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  FontSize="13"
+                  Text="{Binding Location, TargetNullValue='Not set'}"
+                  TextWrapping="Wrap"
+                />
+              </Grid>
+            </StackPanel>
+            <ui:AppButton
+              Content="Open folder"
+              IconPath="/Assets/Icons/folder-open.svg"
+              Command="{Binding OpenFolderCommand}"
+              IsVisible="{Binding IsInstalled}"
+            />
+            <ui:AppButton
+              Content="Run setup"
+              Command="{Binding Setup.OpenCommand}"
+              IsVisible="{Binding IsNotFound}"
+            />
           </StackPanel>
-          <ui:AppButton
-            Content="Open folder"
-            IconPath="/Assets/Icons/folder-open.svg"
-            Command="{Binding OpenFolderCommand}"
-            IsVisible="{Binding IsInstalled}"
-          />
-          <ui:AppButton
-            Content="Run setup"
-            Command="{Binding Setup.OpenCommand}"
-            IsVisible="{Binding IsNotFound}"
-          />
-        </StackPanel>
-      </Border>
+        </Border>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="24">
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                  <ui:AppIcon
+                    Width="20"
+                    Height="20"
+                    Path="/Assets/Icons/refresh-cw.svg"
+                    TextElement.Foreground="{DynamicResource ColorTextLink}"
+                  />
+                  <TextBlock Classes="h3" Text="Updates" />
+                </StackPanel>
+                <Border
+                  Grid.Column="1"
+                  Classes="pill success"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding IsUpToDate}"
+                >
+                  <TextBlock Text="Up to date" />
+                </Border>
+                <Border
+                  Grid.Column="1"
+                  Classes="pill warning"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding IsUpdateAvailable}"
+                >
+                  <TextBlock Text="Update available" />
+                </Border>
+                <Border
+                  Grid.Column="1"
+                  Classes="pill danger"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding IsCheckFailed}"
+                >
+                  <TextBlock Text="Check failed" />
+                </Border>
+                <Border
+                  Grid.Column="1"
+                  Classes="pill"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding IsUpdatesNotInstalled}"
+                >
+                  <TextBlock Text="Not installed" />
+                </Border>
+                <StackPanel
+                  Grid.Column="1"
+                  Classes="status checking"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding IsUpdatesChecking}"
+                >
+                  <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
+                  <TextBlock Text="Checking" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding UpdatesTitle}" TextWrapping="Wrap" />
+                <TextBlock
+                  Classes="text-app"
+                  Foreground="{DynamicResource ColorTextBody}"
+                  Text="{Binding UpdatesText}"
+                  TextWrapping="Wrap"
+                />
+              </StackPanel>
+              <ui:AppButton
+                Content="Check for updates"
+                IconPath="/Assets/Icons/refresh-cw.svg"
+                Command="{Binding CheckForUpdatesCommand}"
+                IsVisible="{Binding !IsUpdatesNotInstalled}"
+              />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
     </Grid>
   </StackPanel>
 </UserControl>

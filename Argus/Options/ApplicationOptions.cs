@@ -8,5 +8,6 @@ public class ApplicationOptions
 
     public BiosOptions Bios { get; set; } = new();
     public Theme Theme { get; set; } = Theme.System;
+    public bool CheckForUpdates { get; set; } = true;
     public int CompletedSetupVersion { get; set; }
 }

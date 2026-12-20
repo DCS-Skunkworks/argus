@@ -83,6 +83,35 @@
               <ui:AppIcon
                 Width="20"
                 Height="20"
+                Path="/Assets/Icons/refresh-cw.svg"
+                TextElement.Foreground="{DynamicResource ColorTextLink}"
+              />
+              <TextBlock Classes="h3" Text="Updates" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="label" Text="Check for updates automatically" />
+                <TextBlock
+                  Classes="small"
+                  Text="Argus checks when it starts."
+                  Foreground="{DynamicResource ColorTextMuted}"
+                />
+              </StackPanel>
+              <ui:AppToggleSwitch
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                IsChecked="{Binding CheckForUpdates}"
+                AutomationProperties.Name="Check for updates automatically"
+              />
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <ui:AppIcon
+                Width="20"
+                Height="20"
                 Path="/Assets/Icons/settings.svg"
                 TextElement.Foreground="{DynamicResource ColorTextLink}"
               />
