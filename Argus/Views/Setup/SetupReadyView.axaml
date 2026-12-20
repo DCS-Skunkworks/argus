@@ -1,10 +1,10 @@
 <UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:vm="using:Argus.ViewModels"
+  xmlns:vm="using:Argus.ViewModels.Setup"
   xmlns:ui="using:Argus.Styles"
-  x:Class="Argus.Views.ReadyView"
-  x:DataType="vm:ReadyViewModel"
+  x:Class="Argus.Views.Setup.SetupReadyView"
+  x:DataType="vm:SetupReadyViewModel"
 >
   <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
     <Border

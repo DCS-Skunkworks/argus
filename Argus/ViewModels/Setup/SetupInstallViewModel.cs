@@ -8,9 +8,9 @@ using Argus.Core;
 using Argus.Options.Bios;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace Argus.ViewModels;
+namespace Argus.ViewModels.Setup;
 
-public partial class InstallViewModel(IBiosInstallerService installer) : ViewModelBase
+public partial class SetupInstallViewModel(IBiosInstallerService installer) : ViewModelBase
 {
     private GithubReleaseResponse? _release;
     private BiosVersion? _current;

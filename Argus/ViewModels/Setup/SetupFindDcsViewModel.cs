@@ -11,9 +11,9 @@ using Argus.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace Argus.ViewModels;
+namespace Argus.ViewModels.Setup;
 
-public partial class FindDcsViewModel(
+public partial class SetupFindDcsViewModel(
     IOptions options,
     IDcsLocatorService locator,
     IBiosInstallerService installer,

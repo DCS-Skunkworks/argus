@@ -1,7 +1,7 @@
 using Argus.Bios.Installer;
 using Argus.Core;
 
-namespace Argus.ViewModels;
+namespace Argus.ViewModels.Setup;
 
 public static class VersionName
 {

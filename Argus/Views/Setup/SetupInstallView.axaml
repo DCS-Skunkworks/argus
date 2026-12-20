@@ -1,10 +1,10 @@
 <UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:vm="using:Argus.ViewModels"
+  xmlns:vm="using:Argus.ViewModels.Setup"
   xmlns:ui="using:Argus.Styles"
-  x:Class="Argus.Views.InstallView"
-  x:DataType="vm:InstallViewModel"
+  x:Class="Argus.Views.Setup.SetupInstallView"
+  x:DataType="vm:SetupInstallViewModel"
 >
   <UserControl.Resources>
     <DataTemplate x:Key="Choice" x:DataType="vm:InstallChoice">

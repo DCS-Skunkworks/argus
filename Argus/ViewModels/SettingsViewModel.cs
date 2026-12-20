@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Argus.Options;
 using Argus.Options.Bios;
 using Argus.Services;
+using Argus.ViewModels.Setup;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 

@@ -4,21 +4,21 @@ using Argus.Options;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace Argus.ViewModels;
+namespace Argus.ViewModels.Setup;
 
 public partial class SetupViewModel(
     IWritableOptions options,
     IBiosInstallerService installer,
-    FindDcsViewModel findDcs,
-    InstallViewModel install,
-    ReadyViewModel ready
+    SetupFindDcsViewModel findDcs,
+    SetupInstallViewModel install,
+    SetupReadyViewModel ready
 ) : ViewModelBase
 {
-    public FindDcsViewModel FindDcs { get; } = findDcs;
+    public SetupFindDcsViewModel FindDcs { get; } = findDcs;
 
-    public InstallViewModel Install { get; } = install;
+    public SetupInstallViewModel Install { get; } = install;
 
-    public ReadyViewModel Ready { get; } = ready;
+    public SetupReadyViewModel Ready { get; } = ready;
 
     public bool CanCancel =>
         options.ApplicationOptions.CompletedSetupVersion >= ApplicationOptions.CurrentSetupVersion

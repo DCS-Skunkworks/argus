@@ -1,8 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace Argus.ViewModels;
+namespace Argus.ViewModels.Setup;
 
-public partial class ReadyViewModel : ViewModelBase
+public partial class SetupReadyViewModel : ViewModelBase
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Text))]

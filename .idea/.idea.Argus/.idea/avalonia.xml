@@ -24,6 +24,7 @@
         <entry key="Argus/Styles/ToggleSwitch.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/Tokens.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Styles/ToolTip.axaml" value="Argus/Argus.csproj" />
+        <entry key="Argus/Views/FindDcsView.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Views/MainWindow.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Views/OverviewView.axaml" value="Argus/Argus.csproj" />
         <entry key="Argus/Views/SettingsView.axaml" value="Argus/Argus.csproj" />

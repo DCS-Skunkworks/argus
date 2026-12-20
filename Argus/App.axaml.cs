@@ -8,6 +8,7 @@ using Argus.Dcs;
 using Argus.Options;
 using Argus.Services;
 using Argus.ViewModels;
+using Argus.ViewModels.Setup;
 using Argus.Views;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -36,9 +37,9 @@ public partial class App : Application
         collection.AddSingleton<OverviewViewModel>();
         collection.AddSingleton<SettingsViewModel>();
         collection.AddSingleton<SetupViewModel>();
-        collection.AddSingleton<FindDcsViewModel>();
-        collection.AddSingleton<InstallViewModel>();
-        collection.AddSingleton<ReadyViewModel>();
+        collection.AddSingleton<SetupFindDcsViewModel>();
+        collection.AddSingleton<SetupInstallViewModel>();
+        collection.AddSingleton<SetupReadyViewModel>();
 
         // ui services
         collection.AddSingleton<IThemeService, ThemeService>();
