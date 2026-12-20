@@ -11,9 +11,13 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory)
         IBiosOptionsService
 {
     private readonly string _saveLocation = fileSystem.Path.Combine(saveDirectory, "settings.json");
+    private readonly string _damagedLocation = fileSystem.Path.Combine(
+        saveDirectory,
+        "settings.damaged.json"
+    );
 
     // set in Load()
-    private ApplicationOptions _options = ApplicationOptions.Default();
+    private ApplicationOptions _options = new();
 
     public ApplicationOptions ApplicationOptions =>
         _options ?? throw new Exception("Options not yet loaded");
@@ -22,23 +26,41 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory)
 
     public async Task Load()
     {
-        if (fileSystem.File.Exists(_saveLocation))
+        if (!fileSystem.File.Exists(_saveLocation))
         {
-            var contents = await fileSystem.File.ReadAllTextAsync(_saveLocation);
-            var data = JsonSerializer.Deserialize<ApplicationOptions>(contents);
-            _options = data ?? await LoadDefaultOptions();
+            await LoadDefaultOptions();
+            return;
+        }
+
+        var contents = await fileSystem.File.ReadAllTextAsync(_saveLocation);
+        var data = Deserialize(contents);
+        if (data is null)
+        {
+            fileSystem.File.Move(_saveLocation, _damagedLocation, overwrite: true);
+            await LoadDefaultOptions();
         }
         else
         {
-            await LoadDefaultOptions();
+            _options = data;
         }
     }
 
-    private async Task<ApplicationOptions> LoadDefaultOptions()
+    private static ApplicationOptions? Deserialize(string contents)
     {
-        _options = ApplicationOptions.Default();
+        try
+        {
+            return JsonSerializer.Deserialize<ApplicationOptions>(contents);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private async Task LoadDefaultOptions()
+    {
+        _options = new ApplicationOptions();
         await Save(_ => { });
-        return _options;
     }
 
     public async Task Save(Action<ApplicationOptions> changeOptions)

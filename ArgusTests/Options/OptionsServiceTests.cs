@@ -50,7 +50,41 @@ public class OptionsServiceTests
     {
         var options = await NewOptionsService();
 
-        Assert.Equivalent(ApplicationOptions.Default(), options.ApplicationOptions);
+        Assert.Equivalent(new ApplicationOptions(), options.ApplicationOptions);
+    }
+
+    [Fact]
+    public async Task Load_MissingOptions_ReturnsDefaultsForMissing()
+    {
+        var fs = new MockFileSystem();
+        await WriteSettings(fs, """{"Theme":2}""");
+
+        var os = await NewOptionsService(fs);
+
+        var expected = new ApplicationOptions { Theme = Theme.Dark };
+        Assert.Equivalent(expected, os.ApplicationOptions);
+    }
+
+    [Theory]
+    [InlineData("{ not json", TestDisplayName = "Invalid JSON")]
+    [InlineData("", TestDisplayName = "Empty file")]
+    [InlineData("""{"Theme":"wrong"}""", TestDisplayName = "Wrong type")]
+    [InlineData("null", TestDisplayName = "Null")]
+    public async Task Load_DamagedOptions_ReturnsDefaultAndKeepsDamagedFile(string contents)
+    {
+        var fs = new MockFileSystem();
+        await WriteSettings(fs, contents);
+
+        var os = await NewOptionsService(fs);
+
+        Assert.Equivalent(new ApplicationOptions(), os.ApplicationOptions);
+        Assert.Equal(
+            contents,
+            await fs.File.ReadAllTextAsync(
+                Path.Combine("dir", "settings.damaged.json"),
+                TestContext.Current.CancellationToken
+            )
+        );
     }
 
     [Fact]
@@ -65,7 +99,7 @@ public class OptionsServiceTests
         await os.Reset();
 
         os = await NewOptionsService(fs);
-        Assert.Equivalent(ApplicationOptions.Default(), os.ApplicationOptions);
+        Assert.Equivalent(new ApplicationOptions(), os.ApplicationOptions);
     }
 
     [Fact]
@@ -81,6 +115,16 @@ public class OptionsServiceTests
 
         var options = await NewOptionsService(fs);
         Assert.Equal(newTheme, options.ApplicationOptions.Theme);
+    }
+
+    private static async Task WriteSettings(MockFileSystem fs, string contents)
+    {
+        fs.Directory.CreateDirectory("dir");
+        await fs.File.WriteAllTextAsync(
+            Path.Combine("dir", SettingsFileName),
+            contents,
+            TestContext.Current.CancellationToken
+        );
     }
 
     private static async Task<OptionsService> NewOptionsService(IFileSystem? fs = null)

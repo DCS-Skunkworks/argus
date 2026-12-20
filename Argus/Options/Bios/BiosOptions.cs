@@ -31,6 +31,16 @@ public class BiosOptions : IBiosOptions
             )
             : null;
 
-    public required string? DcsPath { get; set; }
-    public required List<Server> ListenerServers { get; set; }
+    public string? DcsPath { get; set; }
+
+    public List<Server> ListenerServers { get; set; } =
+    [
+        new Server
+        {
+            Type = Server.ServerType.Udp,
+            IpAddress = "239.255.50.10",
+            SendPort = 7778,
+            ReceivePort = 5010,
+        },
+    ];
 }
