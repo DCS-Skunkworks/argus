@@ -7,27 +7,12 @@
   x:Class="Argus.Views.SettingsView"
   x:DataType="vm:SettingsViewModel"
 >
-  <UserControl.Styles>
-    <Style Selector="UniformGrid.cards">
-      <Setter Property="Columns" Value="1" />
-    </Style>
-    <ContainerQuery Name="page" Query="min-width:896">
-      <Style Selector="UniformGrid.cards">
-        <Setter Property="Width" Value="896" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-      </Style>
-    </ContainerQuery>
-    <ContainerQuery Name="page" Query="min-width:1812">
-      <Style Selector="UniformGrid.cards">
-        <Setter Property="Columns" Value="2" />
-        <Setter Property="Width" Value="1812" />
-      </Style>
-    </ContainerQuery>
-  </UserControl.Styles>
-
-  <StackPanel Classes="page" Container.Name="page" Container.Sizing="Width">
+  <StackPanel Classes="page">
     <TextBlock Classes="page-title" Text="Settings" />
-    <UniformGrid Classes="cards" ColumnSpacing="20" RowSpacing="20">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="896" />
+      </Grid.ColumnDefinitions>
       <Border Classes="card">
         <StackPanel Spacing="4">
           <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
@@ -61,40 +46,6 @@
           </Grid>
         </StackPanel>
       </Border>
-
-      <Border Classes="card">
-        <StackPanel Spacing="4">
-          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-            <ui:AppIcon
-              Width="20"
-              Height="20"
-              Path="/Assets/Icons/settings.svg"
-              TextElement.Foreground="{DynamicResource ColorTextLink}"
-            />
-            <TextBlock Classes="h3" Text="Appearance" />
-          </StackPanel>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
-            <StackPanel Spacing="4" VerticalAlignment="Center">
-              <TextBlock Classes="label" Text="Theme" />
-              <TextBlock
-                Classes="small"
-                Text="Follow the system or pick one."
-                Foreground="{DynamicResource ColorTextMuted}"
-              />
-            </StackPanel>
-            <ui:AppTabs
-              Grid.Column="1"
-              VerticalAlignment="Center"
-              SelectedValue="{Binding Theme}"
-              SelectedValueBinding="{Binding Tag, x:DataType=ListBoxItem}"
-            >
-              <ListBoxItem Content="System" Tag="{x:Static options:Theme.System}" />
-              <ListBoxItem Content="Light" Tag="{x:Static options:Theme.Light}" />
-              <ListBoxItem Content="Dark" Tag="{x:Static options:Theme.Dark}" />
-            </ui:AppTabs>
-          </Grid>
-        </StackPanel>
-      </Border>
-    </UniformGrid>
+    </Grid>
   </StackPanel>
 </UserControl>
