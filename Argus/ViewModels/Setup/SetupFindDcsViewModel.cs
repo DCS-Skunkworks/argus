@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Argus.Bios.Installer;
 using Argus.Core;
 using Argus.Dcs;
-using Argus.Options;
 using Argus.Options.Bios;
 using Argus.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,7 +13,6 @@ using CommunityToolkit.Mvvm.Input;
 namespace Argus.ViewModels.Setup;
 
 public partial class SetupFindDcsViewModel(
-    IOptions options,
     IDcsLocatorService locator,
     IBiosInstallerService installer,
     IFolderPickerService folderPicker
@@ -73,15 +71,8 @@ public partial class SetupFindDcsViewModel(
             found.Add(await Describe(path, found.Count == 0 && paths.Count > 1));
         }
 
-        var saved = options.ApplicationOptions.Bios.DcsPath;
-        if (saved is not null && !paths.Contains(saved))
-        {
-            await Choose(saved);
-            return;
-        }
-
         Folders = found;
-        Selected = found.Find(f => f.Path == saved) ?? found.FirstOrDefault();
+        Selected = found.FirstOrDefault();
         State = found.Count switch
         {
             0 => FindDcsState.None,
