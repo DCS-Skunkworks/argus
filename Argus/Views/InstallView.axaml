@@ -138,5 +138,25 @@
       ItemTemplate="{StaticResource Choice}"
       IsVisible="{Binding IsAlreadyInstalled}"
     />
+    <ui:AppAlert
+      Classes="danger"
+      Title="{Binding Error?.Title}"
+      Message="{Binding Error?.Message}"
+      IsVisible="{Binding IsFailed}"
+    >
+      <Panel>
+        <ui:AppButton
+          Content="Try again"
+          IconPath="/Assets/Icons/refresh-cw.svg"
+          Command="{Binding Error?.Retry}"
+          IsVisible="{Binding Error?.Retry, Converter={x:Static ObjectConverters.IsNotNull}}"
+        />
+        <ui:AppLink
+          Content="Open the releases page"
+          NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/releases"
+          IsVisible="{Binding Error?.Retry, Converter={x:Static ObjectConverters.IsNull}}"
+        />
+      </Panel>
+    </ui:AppAlert>
   </StackPanel>
 </UserControl>

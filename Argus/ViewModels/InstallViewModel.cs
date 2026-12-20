@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Argus.Core;
@@ -22,8 +23,10 @@ public partial class InstallViewModel(IBiosInstallerService installer) : ViewMod
         nameof(IsChecking),
         nameof(IsConfirm),
         nameof(IsAlreadyInstalled),
+        nameof(IsFailed),
         nameof(IsOlder),
-        nameof(IsProgress)
+        nameof(IsProgress),
+        nameof(IsContinueDisabled)
     )]
     public partial InstallState State { get; set; }
 
@@ -44,6 +47,9 @@ public partial class InstallViewModel(IBiosInstallerService installer) : ViewMod
     [ObservableProperty]
     public partial InstallChoice? Selected { get; set; }
 
+    [ObservableProperty]
+    public partial InstallError? Error { get; set; }
+
     public string DcsBiosPath => new BiosOptions { DcsPath = DcsPath }.DcsBiosPath!;
 
     public bool IsChecking => State == InstallState.Checking;
@@ -52,14 +58,21 @@ public partial class InstallViewModel(IBiosInstallerService installer) : ViewMod
 
     public bool IsAlreadyInstalled => State == InstallState.AlreadyInstalled;
 
+    public bool IsFailed => State == InstallState.Failed;
+
     public bool IsOlder => _current is { Type: VersionType.Stable };
 
-    public bool IsProgress => State is not (InstallState.Confirm or InstallState.AlreadyInstalled);
+    public bool IsProgress =>
+        State is InstallState.Checking or InstallState.Downloading or InstallState.Installing;
+
+    public bool IsContinueDisabled =>
+        State is not (InstallState.Confirm or InstallState.AlreadyInstalled);
 
     public string Title =>
         State switch
         {
-            InstallState.Checking or InstallState.Confirm => "Install DCS-BIOS",
+            InstallState.Checking or InstallState.Confirm or InstallState.Failed =>
+                "Install DCS-BIOS",
             InstallState.AlreadyInstalled => "DCS-BIOS is already installed",
             InstallState.Downloading or InstallState.Installing => "Installing DCS-BIOS",
             _ => throw new ArgumentOutOfRangeException(nameof(State)),
@@ -84,6 +97,7 @@ public partial class InstallViewModel(IBiosInstallerService installer) : ViewMod
             },
             InstallState.Downloading or InstallState.Installing =>
                 "This takes a few seconds. Keep DCS closed until it is done.",
+            InstallState.Failed => Error?.Text ?? "",
             _ => throw new ArgumentOutOfRangeException(nameof(State)),
         };
 
@@ -91,7 +105,7 @@ public partial class InstallViewModel(IBiosInstallerService installer) : ViewMod
         State switch
         {
             InstallState.Checking => "Getting the latest version",
-            InstallState.Confirm or InstallState.AlreadyInstalled => "",
+            InstallState.Confirm or InstallState.AlreadyInstalled or InstallState.Failed => "",
             InstallState.Downloading => $"Downloading DCS-BIOS {Version}",
             InstallState.Installing => $"Installing DCS-BIOS {Version}",
             _ => throw new ArgumentOutOfRangeException(nameof(State)),
@@ -126,24 +140,77 @@ public partial class InstallViewModel(IBiosInstallerService installer) : ViewMod
         State = InstallState.AlreadyInstalled;
     }
 
-    public async Task<bool> Run(string dcsBiosPath)
+    public void ShowGithubError(ICommand retry)
     {
-        if (_release is null)
-        {
-            return false;
-        }
+        Fail(
+            new InstallError(
+                "Argus needs to get the latest DCS-BIOS release from GitHub before it can install it.",
+                "Couldn't reach GitHub",
+                "Argus couldn't get the latest DCS-BIOS release. Check your internet connection and try again.",
+                retry
+            )
+        );
+    }
+
+    public async Task<bool> Run(string dcsBiosPath, ICommand retry)
+    {
+        var text = $"Argus will install DCS-BIOS {Version} in {DcsPath}.";
 
         State = InstallState.Downloading;
-        if (
-            await installer.Download(_release)
-            is not { Status: DownloadStatus.Success, Data: { } downloadPath }
-        )
+        var download = await installer.Download(_release!);
+        if (download is not { Status: DownloadStatus.Success, Data: { } downloadPath })
         {
+            Fail(
+                download.Status switch
+                {
+                    DownloadStatus.AssetNotFound => new InstallError(
+                        text,
+                        "This release can't be installed",
+                        $"DCS-BIOS {Version} on GitHub has no file Argus can install. Try again later, or install it manually from the releases page.",
+                        null
+                    ),
+                    _ => new InstallError(
+                        text,
+                        "The download failed",
+                        $"Argus couldn't download DCS-BIOS {Version} from GitHub. Check your internet connection and try again.",
+                        retry
+                    ),
+                }
+            );
             return false;
         }
 
         State = InstallState.Installing;
-        return await installer.Install(downloadPath, dcsBiosPath) == InstallStatus.Success;
+        var status = await installer.Install(downloadPath, dcsBiosPath);
+        if (status == InstallStatus.Success)
+        {
+            return true;
+        }
+
+        Fail(
+            status switch
+            {
+                InstallStatus.InvalidExportLuaFormat => new InstallError(
+                    $"Argus copied DCS-BIOS {Version} to your DCS folder, but couldn't finish setting it up.",
+                    "Export.lua needs a fix",
+                    "Argus can't find where the DCS-BIOS lines end in Scripts\\Export.lua. Add the line \"-- @DCS-BIOS end@\" after them and try again.",
+                    retry
+                ),
+                _ => new InstallError(
+                    text,
+                    "The install didn't finish",
+                    "Argus couldn't install DCS-BIOS in your DCS folder. Close DCS and try again.",
+                    retry
+                ),
+            }
+        );
+        return false;
+    }
+
+    private void Fail(InstallError error)
+    {
+        Error = error;
+        State = InstallState.Failed;
     }
 
     private List<InstallChoice> NewChoices()
@@ -183,6 +250,7 @@ public enum InstallState
     AlreadyInstalled,
     Downloading,
     Installing,
+    Failed,
 }
 
 public record InstallChoice(
@@ -193,3 +261,5 @@ public record InstallChoice(
     string? ButtonIcon,
     bool Installs
 );
+
+public record InstallError(string Text, string Title, string Message, ICommand? Retry);

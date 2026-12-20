@@ -103,13 +103,9 @@ public partial class SetupViewModel(
         }
 
         IsInstalling = true;
-        if (await Install.Run(DcsBiosPath))
+        if (await Install.Run(DcsBiosPath, InstallDcsBiosCommand))
         {
             ShowReady(VersionName.Of(await installer.GetCurrentVersion(DcsBiosPath)));
-        }
-        else
-        {
-            Step = SetupStep.FindDcs;
         }
 
         IsInstalling = false;
@@ -156,7 +152,7 @@ public partial class SetupViewModel(
             }
             else
             {
-                Step = SetupStep.FindDcs;
+                Install.ShowGithubError(ContinueCommand);
             }
         }
         else if (!isInstalled)

@@ -48,15 +48,9 @@
           CornerRadius="{TemplateBinding CornerRadius}"
           Padding="{TemplateBinding Padding}"
         >
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-            <ui:AppIcon
-              Width="20"
-              Height="20"
-              VerticalAlignment="Top"
-              Path="/Assets/Icons/triangle-alert.svg"
-              TextElement.Foreground="{DynamicResource ColorStatusWarning}"
-            />
-            <StackPanel Grid.Column="1" Spacing="4">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <ui:AppIcon x:Name="PART_Icon" Width="20" Height="20" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="4">
               <TextBlock
                 Classes="label"
                 Text="{TemplateBinding Title}"
@@ -77,9 +71,10 @@
             <Button
               Grid.Column="2"
               Theme="{StaticResource AppAlertDismiss}"
-              Margin="0,-8,-8,0"
+              Margin="12,-8,-8,0"
               VerticalAlignment="Top"
               Command="{TemplateBinding DismissCommand}"
+              IsVisible="{TemplateBinding DismissCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
               ToolTip.Tip="Dismiss"
               AutomationProperties.Name="Dismiss"
             />
@@ -87,5 +82,19 @@
         </Border>
       </ControlTemplate>
     </Setter>
+
+    <Style Selector="^ /template/ ui|AppIcon#PART_Icon">
+      <Setter Property="Path" Value="/Assets/Icons/triangle-alert.svg" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource ColorStatusWarning}" />
+    </Style>
+
+    <Style Selector="^.danger">
+      <Setter Property="Background" Value="{DynamicResource ColorStatusDangerBg}" />
+
+      <Style Selector="^ /template/ ui|AppIcon#PART_Icon">
+        <Setter Property="Path" Value="/Assets/Icons/circle-alert.svg" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource ColorStatusDanger}" />
+      </Style>
+    </Style>
   </ControlTheme>
 </ResourceDictionary>

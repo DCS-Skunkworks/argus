@@ -78,7 +78,7 @@
               Classes="primary"
               Content="Continue"
               IsEnabled="False"
-              IsVisible="{Binding Install.IsProgress}"
+              IsVisible="{Binding Install.IsContinueDisabled}"
             />
             <ui:AppButton
               Classes="primary"
