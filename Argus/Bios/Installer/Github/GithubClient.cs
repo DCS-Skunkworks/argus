@@ -7,8 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Argus.Bios.Installer.Github;
 
-public class GithubClient(IHttpClientFactory httpClientFactory, ILogger<GithubClient> log)
-    : IGithubClient
+public class GithubClient(HttpClient client, ILogger<GithubClient> log) : IGithubClient
 {
     private const string LatestReleaseUrl =
         "https://api.github.com/repos/DCS-Skunkworks/dcs-bios/releases/latest";
@@ -17,7 +16,6 @@ public class GithubClient(IHttpClientFactory httpClientFactory, ILogger<GithubCl
     {
         try
         {
-            var client = httpClientFactory.CreateClient();
             var result = await client.GetAsync(LatestReleaseUrl);
             return await result.Content.ReadFromJsonAsync<GithubReleaseResponse>();
         }
@@ -34,7 +32,6 @@ public class GithubClient(IHttpClientFactory httpClientFactory, ILogger<GithubCl
     {
         try
         {
-            var client = httpClientFactory.CreateClient();
             var result = await client.GetAsync(assetUrl);
             await using var contentStream = await result.Content.ReadAsStreamAsync();
             await using var zip = new ZipArchive(contentStream);
