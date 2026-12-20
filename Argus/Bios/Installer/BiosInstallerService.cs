@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO.Abstractions;
+using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Argus.Bios.Installer.Github;
 using Microsoft.Extensions.Logging;
+using Testably.Abstractions;
 using CurrentVersionResult = Argus.Core.Result<
     Argus.Bios.Installer.CurrentVersionStatus,
     Argus.Bios.Installer.BiosVersion
@@ -53,7 +55,6 @@ public class BiosInstallerService(
 
         var currentVersion = versionLine.Groups[1].Value;
 
-        Version version;
         var versionType = VersionType.Stable;
 
         if (currentVersion.EndsWith("-nightly"))
@@ -85,12 +86,13 @@ public class BiosInstallerService(
             return DownloadResult.Fail(DownloadStatus.AssetNotFound);
         }
 
-        var downloadSuccess = await githubClient.DownloadRelease(
+        var assetPath = await githubClient.DownloadRelease(
             asset.BrowserDownloadUrl,
-            location.FullName
+            location.FullName,
+            asset.Name
         );
 
-        if (!downloadSuccess)
+        if (assetPath is null)
         {
             fileSystem.Directory.Delete(location.FullName, true);
 
@@ -99,39 +101,63 @@ public class BiosInstallerService(
 
         log.LogInformation("downloaded dcs-bios to {Path}", location.FullName);
 
-        return DownloadResult.Success(location.FullName);
+        return DownloadResult.Success(assetPath);
     }
 
-    public async Task<InstallStatus> Install(string downloadPath, string installDcsBiosPath)
+    public async Task<InstallStatus> Install(string dcsBiosFile, string installDcsBiosPath)
     {
-        var temporaryInstallLocation = fileSystem.Path.Combine(downloadPath, "DCS-BIOS");
-
-        if (!fileSystem.Directory.Exists(temporaryInstallLocation))
+        if (!fileSystem.File.Exists(dcsBiosFile))
         {
-            log.LogError("temporary download directory empty {Directory}", downloadPath);
-            return InstallStatus.DownloadDirectoryEmpty;
+            log.LogError("dcs-bios asset not found at {File}", dcsBiosFile);
+            return InstallStatus.DownloadFileNotFound;
         }
 
         var installLocation = Environment.ExpandEnvironmentVariables(installDcsBiosPath);
 
-        if (!fileSystem.Directory.Exists(installLocation))
-        {
-            // create all subdirectories up to installLocation
-            fileSystem.Directory.CreateDirectory(installLocation);
-        }
+        // we want to clear the dcs-bios directory
+        // we want to extract to scripts
+        // don't overwrite export.lua
+
+        var scriptsPath = ScriptsPath(installDcsBiosPath);
+
+        // create all subdirectories up to installLocation
+        fileSystem.Directory.CreateDirectory(scriptsPath);
 
         // but we don't actually want installLocation, since we're going to move a folder there
         // delete recursively in case there is something in there
-        fileSystem.Directory.Delete(installLocation, true);
+        if (fileSystem.Directory.Exists(installLocation))
+        {
+            fileSystem.Directory.Delete(installLocation, true);
+        }
 
-        fileSystem.Directory.Move(temporaryInstallLocation, installLocation);
+        await using (var zipFile = await fileSystem.ZipFile.OpenReadAsync(dcsBiosFile))
+        {
+            foreach (var e in zipFile.Entries)
+            {
+                if (
+                    e.FullName == "Export.lua" // don't overwrite Export.lua
+                    || (e.Name == string.Empty && e.FullName.EndsWith('/')) // skip directories
+                )
+                {
+                    continue;
+                }
 
-        var updateExportLuaResult = await UpdateExportLua(ScriptsPath(installDcsBiosPath));
+                var destinationPath = fileSystem.Path.Combine(scriptsPath, e.FullName);
+                var directory = fileSystem.FileInfo.New(destinationPath).DirectoryName;
+                if (directory is not null)
+                {
+                    fileSystem.Directory.CreateDirectory(directory);
+                }
+                await e.ExtractToFileAsync(destinationPath);
+            }
+        }
+
+        var updateExportLuaResult = await UpdateExportLua(scriptsPath);
 
         if (updateExportLuaResult is UpdateExportLuaResult.Success)
         {
-            log.LogInformation("removing temporary directory {Path}", downloadPath);
-            fileSystem.Directory.Delete(downloadPath, true);
+            log.LogInformation("removing temporary download {Path}", dcsBiosFile);
+            fileSystem.File.Delete(dcsBiosFile);
         }
 
         return updateExportLuaResult switch
