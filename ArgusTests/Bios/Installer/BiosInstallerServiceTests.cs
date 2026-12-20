@@ -2,6 +2,7 @@ using System.IO.Abstractions;
 using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Microsoft.Extensions.Logging.Abstractions;
+using Testably.Abstractions;
 using Testably.Abstractions.Testing;
 
 namespace ArgusTests.Bios.Installer;
@@ -201,11 +202,7 @@ public class BiosInstallerServiceTests
             [new GithubAsset($"DCS-BIOS_v1.2.3.zip", "https://example.com")]
         );
         var fs = new MockFileSystem();
-        List<MockGithubClient.FileData> files =
-        [
-            new(aPath, expectedAContents),
-            new(bPath, expectedBContents),
-        ];
+        List<FileData> files = [new(aPath, expectedAContents), new(bPath, expectedBContents)];
         var githubClient = new MockGithubClient(null, fs, files);
 
         var service = new BiosInstallerService(
@@ -217,19 +214,7 @@ public class BiosInstallerServiceTests
 
         Assert.Equal(DownloadStatus.Success, status);
 
-        var aContents = await fs.File.ReadAllTextAsync(
-            fs.Path.Combine(path!, aPath),
-            TestContext.Current.CancellationToken
-        );
-        var bContents = await fs.File.ReadAllTextAsync(
-            fs.Path.Combine(path!, bPath),
-            TestContext.Current.CancellationToken
-        );
-
-        Assert.Multiple(
-            () => Assert.Equal(expectedAContents, aContents),
-            () => Assert.Equal(expectedBContents, bContents)
-        );
+        Assert.True(fs.File.Exists(path));
     }
 
     [Fact]
@@ -292,9 +277,6 @@ public class BiosInstallerServiceTests
     private const string SentinelStart = $"{Sentinel} start@";
     private const string SentinelEnd = $"{Sentinel} end@";
 
-    // no export.lua
-    // export.lua does not contain bios
-    // export.lua contains bios
     [Fact]
     public async Task Install_Success_NoExportLua()
     {
@@ -309,6 +291,52 @@ public class BiosInstallerServiceTests
 
         await AssertSuccessfulInstall(service, fs);
     }
+
+    //
+    // [Fact]
+    // public async Task Install_Success_CrossVolume()
+    // {
+    //     var fs = new MockFileSystem();
+    //     var githubClient = new MockGithubClient(null, fs, []);
+    //
+    //     var service = new BiosInstallerService(
+    //         githubClient,
+    //         fs,
+    //         new NullLogger<BiosInstallerService>()
+    //     );
+    //
+    //     const string installFile = "a.txt";
+    //     const string installFileContents = "a";
+    //
+    //     var downloadDirectory = fs.WithDrive("c:")
+    //         .InitializeIn("c:")
+    //         .WithASubdirectory()
+    //         .Directory.FullName;
+    //     var installDir = fs.WithDrive("d:")
+    //         .InitializeIn("d:")
+    //         .WithASubdirectory()
+    //         .Directory.FullName;
+    //
+    //     // var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
+    //     var biosDownloadDir = fs
+    //         .Directory.CreateDirectory(fs.Path.Combine(downloadDirectory, "DCS-BIOS"))
+    //         .FullName;
+    //     await fs.File.WriteAllTextAsync(
+    //         fs.Path.Combine(biosDownloadDir, installFile),
+    //         installFileContents,
+    //         TestContext.Current.CancellationToken
+    //     );
+    //
+    //     var status = await service.Install(downloadDirectory, installDir);
+    //
+    //     Assert.Equal(InstallStatus.Success, status);
+    //     var installedFile = fs.Path.Combine(installDir, installFile);
+    //     Assert.True(fs.File.Exists(installedFile));
+    //     Assert.Equal(
+    //         installFileContents,
+    //         await fs.File.ReadAllTextAsync(installedFile, TestContext.Current.CancellationToken)
+    //     );
+    // }
 
     [Fact]
     public async Task Install_Success_NoExistingBios()
@@ -348,6 +376,37 @@ public class BiosInstallerServiceTests
             """;
 
         Assert.Equal(expectedExportLuaContents, exportLuaContents);
+    }
+
+    [Fact]
+    public async Task Install_Success_SkipsExportLua()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
+        var biosZipFile = fs.Path.Combine(downloadDirectory, "bios.zip");
+
+        const string zippedExportLuaContents = "a";
+
+        var zh = new ZipHelper(fs);
+        await zh.ZipToFile([new FileData("Export.lua", zippedExportLuaContents)], biosZipFile);
+
+        var status = await service.Install(biosZipFile, InstallDir(fs));
+
+        Assert.Equal(InstallStatus.Success, status);
+        var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
+        Assert.True(fs.File.Exists(exportLuaPath)); // the installer should add this
+        Assert.NotEqual(
+            zippedExportLuaContents,
+            await fs.File.ReadAllTextAsync(exportLuaPath, TestContext.Current.CancellationToken)
+        ); // but it should not be our extracted file
     }
 
     [Fact]
@@ -489,26 +548,33 @@ public class BiosInstallerServiceTests
     {
         const string installFile = "a.txt";
         const string installFileContents = "a";
+        const string installFile2 = "dcs/b.txt";
+        const string installFile2Contents = "b";
 
         var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
-        var biosDownloadDir = fs
-            .Directory.CreateDirectory(fs.Path.Combine(downloadDirectory, "DCS-BIOS"))
-            .FullName;
-        await fs.File.WriteAllTextAsync(
-            fs.Path.Combine(biosDownloadDir, installFile),
-            installFileContents
+        var biosZipFile = fs.Path.Combine(downloadDirectory, "bios.zip");
+
+        var zh = new ZipHelper(fs);
+        await zh.ZipToFile(
+            [
+                new FileData(installFile, installFileContents),
+                new FileData(installFile2, installFile2Contents),
+            ],
+            biosZipFile
         );
 
-        var status = await service.Install(downloadDirectory, InstallDir(fs));
+        var status = await service.Install(biosZipFile, InstallDir(fs));
 
         Assert.Equal(InstallStatus.Success, status);
-        var installedFile = fs.Path.Combine(InstallDir(fs), installFile);
+        var installedFile = fs.Path.Combine(ScriptsDir(fs), installFile);
         Assert.True(fs.File.Exists(installedFile));
-        Assert.Equal(installFileContents, await fs.File.ReadAllTextAsync(installedFile));
+        var installedFile2 = fs.Path.Combine(ScriptsDir(fs), installFile2);
+        Assert.True(fs.File.Exists(installedFile2));
+        Assert.Equal(installFile2Contents, await fs.File.ReadAllTextAsync(installedFile2));
     }
 
     [Fact]
-    public async Task Install_Fail_DownloadDirectoryEmpty()
+    public async Task Install_Fail_DownloadFileNotFound()
     {
         var fs = new MockFileSystem();
         var githubClient = new MockGithubClient(null, fs, []);
@@ -519,11 +585,9 @@ public class BiosInstallerServiceTests
             new NullLogger<BiosInstallerService>()
         );
 
-        var dir = fs.Directory.CreateTempSubdirectory();
-        // if dir does not contain a DCS-BIOS folder, it is considered empty
-        var status = await service.Install(dir.FullName, InstallDir(fs));
+        var status = await service.Install("fake.zip", InstallDir(fs));
 
-        Assert.Equal(InstallStatus.DownloadDirectoryEmpty, status);
+        Assert.Equal(InstallStatus.DownloadFileNotFound, status);
     }
 
     [Fact]
@@ -539,7 +603,10 @@ public class BiosInstallerServiceTests
         );
 
         var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
-        fs.Directory.CreateDirectory(fs.Path.Combine(downloadDirectory, "DCS-BIOS"));
+        var biosZipFile = fs.Path.Combine(downloadDirectory, "bios.zip");
+
+        var zh = new ZipHelper(fs);
+        await zh.ZipToFile([new FileData("a.txt", "a")], biosZipFile);
 
         // export.lua format is invalid when it contains a sentinel start but no sentinel end
         await fs.File.WriteAllTextAsync(
@@ -548,7 +615,7 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        var status = await service.Install(downloadDirectory, InstallDir(fs));
+        var status = await service.Install(biosZipFile, InstallDir(fs));
 
         Assert.Equal(InstallStatus.InvalidExportLuaFormat, status);
     }
@@ -823,32 +890,52 @@ public class BiosInstallerServiceTests
 
 internal class MockGithubClient(
     GithubReleaseResponse? latestRelease,
-    IFileSystem fileSystem,
-    List<MockGithubClient.FileData> files
+    MockFileSystem fileSystem,
+    List<FileData> files
 ) : IGithubClient
 {
+    private readonly ZipHelper _zipHelper = new ZipHelper(fileSystem);
+
     public Task<GithubReleaseResponse?> GetLatestRelease()
     {
         return Task.FromResult(latestRelease);
     }
 
-    public async Task<bool> DownloadRelease(string? assetUrl, string path)
+    public async Task<string?> DownloadRelease(string? assetUrl, string path, string name)
     {
         if (assetUrl is null)
         {
-            return false;
+            return null;
         }
+
+        var destination = fileSystem.Path.Combine(path, name);
+
+        await _zipHelper.ZipToFile(files, destination);
+
+        return destination;
+    }
+}
+
+internal record FileData(string Path, string Contents);
+
+internal class ZipHelper(MockFileSystem fileSystem)
+{
+    public async Task ZipToFile(IEnumerable<FileData> files, string destination)
+    {
+        var zipLocation = fileSystem.Directory.CreateTempSubdirectory().FullName;
 
         foreach (var file in files)
         {
-            var fullPath = fileSystem.Path.Combine(path, file.Path);
+            var fullPath = fileSystem.Path.Combine(zipLocation, file.Path);
             var d = fileSystem.Directory.GetParent(fullPath);
             fileSystem.Directory.CreateDirectory(d!.FullName);
             await fileSystem.File.WriteAllTextAsync(fullPath, file.Contents);
         }
 
-        return true;
-    }
+        var parentDir = fileSystem.FileInfo.New(destination).Directory!.FullName;
+        fileSystem.Directory.CreateDirectory(parentDir);
 
-    internal record FileData(string Path, string Contents);
+        await using var zipStream = fileSystem.File.OpenWrite(destination);
+        await fileSystem.ZipFile.CreateFromDirectoryAsync(zipLocation, zipStream);
+    }
 }

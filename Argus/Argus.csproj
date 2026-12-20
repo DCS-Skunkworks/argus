@@ -43,5 +43,6 @@
     <PackageReference Include="NetSparkleUpdater.UI.Avalonia" />
     <PackageReference Include="Svg.Controls.Skia.Avalonia" />
     <PackageReference Include="Testably.Abstractions" />
+    <PackageReference Include="Testably.Abstractions.Compression" />
   </ItemGroup>
 </Project>
