@@ -10,10 +10,7 @@ using ReloadConfigurationResult = Argus.Core.Result<
 
 namespace Argus.Bios.Client;
 
-public class BiosConfigService(
-    IBiosOptionsService optionsService,
-    ILogger<AircraftBiosConfiguration> logger
-) : IBiosConfigService
+public class BiosConfigService(ILogger<AircraftBiosConfiguration> logger) : IBiosConfigService
 {
     public bool ConfigLoaded => _biosConfiguration is not null;
 
@@ -24,17 +21,10 @@ public class BiosConfigService(
         return _biosConfiguration;
     }
 
-    public async Task<ReloadConfigurationResult> ReloadConfiguration()
+    public async Task<ReloadConfigurationResult> ReloadConfiguration(
+        string dcsBiosConfigurationPath
+    )
     {
-        var configPath = optionsService.BiosOptions.DcsBiosConfigurationPath;
-
-        if (configPath is null)
-        {
-            return ReloadConfigurationResult.Fail(
-                ReloadConfigurationStatus.DcsBiosConfigurationPathNotConfigured
-            );
-        }
-
         IAircraftBiosConfiguration[] configurations;
 
         try
@@ -42,7 +32,7 @@ public class BiosConfigService(
             configurations = await AircraftBiosConfiguration.AllConfigurations(
                 "AircraftAliases.json",
                 logger,
-                configPath
+                dcsBiosConfigurationPath
             );
         }
         catch (Exception e)

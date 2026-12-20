@@ -14,18 +14,14 @@ public class BiosConfigServiceTests
     [Fact]
     public async Task ReloadConfiguration_Success()
     {
-        var fs = new MockFileSystem();
-        var os = await NewOptionsService(fs);
-        await os.Save(o =>
-            o.Bios.DcsPath = Path.Combine(
-                Environment.CurrentDirectory,
-                "Bios/Client/Resources/ReloadConfiguration_Success"
-            )
+        var configPath = Path.Combine(
+            Environment.CurrentDirectory,
+            "Bios/Client/Resources/ReloadConfiguration_Success"
         );
 
-        var reader = new BiosConfigService(os, NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration();
+        var (status, data) = await reader.ReloadConfiguration(configPath);
 
         Assert.Equal(ReloadConfigurationStatus.Success, status);
         Assert.NotNull(data);
@@ -48,18 +44,14 @@ public class BiosConfigServiceTests
     [Fact]
     public async Task ReloadConfiguration_Success_InvalidConfigsSkipped()
     {
-        var fs = new MockFileSystem();
-        var os = await NewOptionsService(fs);
-        await os.Save(o =>
-            o.Bios.DcsPath = Path.Combine(
-                Environment.CurrentDirectory,
-                "Bios/Client/Resources/ReloadConfiguration_Success_InvalidConfigsSkipped"
-            )
+        var configPath = Path.Combine(
+            Environment.CurrentDirectory,
+            "Bios/Client/Resources/ReloadConfiguration_Success_InvalidConfigsSkipped"
         );
 
-        var reader = new BiosConfigService(os, NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration();
+        var (status, data) = await reader.ReloadConfiguration(configPath);
 
         // commondata is invalid
 
@@ -75,34 +67,16 @@ public class BiosConfigServiceTests
     }
 
     [Fact]
-    public async Task ReloadConfiguration_Fail_DcsBiosConfigurationPathNotConfigured()
-    {
-        var fs = new MockFileSystem();
-        var os = await NewOptionsService(fs);
-        await os.Save(o => o.Bios.DcsPath = null);
-
-        var reader = new BiosConfigService(os, NullLogger<AircraftBiosConfiguration>.Instance);
-
-        var (status, data) = await reader.ReloadConfiguration();
-
-        Assert.Equal(ReloadConfigurationStatus.DcsBiosConfigurationPathNotConfigured, status);
-    }
-
-    [Fact]
     public async Task ReloadConfiguration_Fail_AircraftAliasesNotFound()
     {
-        var fs = new MockFileSystem();
-        var os = await NewOptionsService(fs);
-        await os.Save(o =>
-            o.Bios.DcsPath = Path.Combine(
-                Environment.CurrentDirectory,
-                "Bios/Client/Resources/ReloadConfiguration_Fail_AircraftAliasesNotFound" // there is no aircraftaliases.json file here
-            )
+        var configPath = Path.Combine(
+            Environment.CurrentDirectory,
+            "Bios/Client/Resources/ReloadConfiguration_Fail_AircraftAliasesNotFound" // there is no aircraftaliases.json file here
         );
 
-        var reader = new BiosConfigService(os, NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration();
+        var (status, data) = await reader.ReloadConfiguration(configPath);
 
         Assert.Equal(ReloadConfigurationStatus.AircraftAliasesNotFound, status);
     }
@@ -110,18 +84,14 @@ public class BiosConfigServiceTests
     [Fact]
     public async Task ReloadConfiguration_Fail_AircraftAliasesFormatInvalid()
     {
-        var fs = new MockFileSystem();
-        var os = await NewOptionsService(fs);
-        await os.Save(o =>
-            o.Bios.DcsPath = Path.Combine(
-                Environment.CurrentDirectory,
-                "Bios/Client/Resources/ReloadConfiguration_Fail_AircraftAliasesFormatInvalid"
-            )
+        var configPath = Path.Combine(
+            Environment.CurrentDirectory,
+            "Bios/Client/Resources/ReloadConfiguration_Fail_AircraftAliasesFormatInvalid"
         );
 
-        var reader = new BiosConfigService(os, NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration();
+        var (status, data) = await reader.ReloadConfiguration(configPath);
 
         Assert.Equal(ReloadConfigurationStatus.Exception, status);
     }
@@ -129,15 +99,14 @@ public class BiosConfigServiceTests
     [Fact]
     public async Task ReloadConfiguration_Fail_ModulesNotFound()
     {
-        var fs = new MockFileSystem();
-        var os = await NewOptionsService(fs);
-        await os.Save(o =>
-            o.Bios.DcsPath = Path.Combine(Environment.CurrentDirectory, "Bios/Client/Resources/") // no modules here
-        );
+        var configPath = Path.Combine(
+            Environment.CurrentDirectory,
+            "Bios/Client/Resources/ReloadConfiguration_Fail_ModulesNotFound"
+        ); // no modules here
 
-        var reader = new BiosConfigService(os, NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration();
+        var (status, data) = await reader.ReloadConfiguration(configPath);
 
         Assert.Equal(ReloadConfigurationStatus.ModulesNotFound, status);
     }
@@ -149,21 +118,17 @@ public class BiosConfigServiceTests
     [Fact]
     public async Task GetCachedConfig_Success()
     {
-        var fs = new MockFileSystem();
-        var os = await NewOptionsService(fs);
-        await os.Save(o =>
-            o.Bios.DcsPath = Path.Combine(
-                Environment.CurrentDirectory,
-                "Bios/Client/Resources/ReloadConfiguration_Success" // reuse success config directory
-            )
+        var configPath = Path.Combine(
+            Environment.CurrentDirectory,
+            "Bios/Client/Resources/ReloadConfiguration_Success" // reuse success config directory
         );
 
-        var reader = new BiosConfigService(os, NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
 
         Assert.False(reader.ConfigLoaded);
         Assert.Null(reader.GetCachedConfig());
 
-        await reader.ReloadConfiguration();
+        await reader.ReloadConfiguration(configPath);
 
         Assert.True(reader.ConfigLoaded);
         Assert.NotNull(reader.GetCachedConfig());

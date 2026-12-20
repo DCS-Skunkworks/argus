@@ -15,7 +15,9 @@ public interface IBiosConfigService
     /// <summary>
     /// Reloads the bios configuration from disk.
     /// </summary>
-    Task<Result<ReloadConfigurationStatus, BiosConfiguration>> ReloadConfiguration();
+    Task<Result<ReloadConfigurationStatus, BiosConfiguration>> ReloadConfiguration(
+        string dcsBiosConfigurationPath
+    );
 }
 
 public enum ReloadConfigurationStatus
@@ -24,11 +26,6 @@ public enum ReloadConfigurationStatus
     /// The configuration was read successfully.
     /// </summary>
     Success,
-
-    /// <summary>
-    /// The dcs-bios path was not configured.
-    /// </summary>
-    DcsBiosConfigurationPathNotConfigured,
 
     /// <summary>
     /// No modules were found in the configured directory.
