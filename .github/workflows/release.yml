@@ -32,7 +32,7 @@ jobs:
           dotnet-version: 10
 
       - name: Publish
-        run: cd ${{ env.PUBLISH_PROJECT }} && dotnet publish --configuration Release --runtime ${{ env.RUNTIME }} -p:PublishSingleFile=true -p:DebugType=None --no-self-contained -o ${{ env.PUBLISH_DIR }}
+        run: cd ${{ env.PUBLISH_PROJECT }} && dotnet publish --configuration Release --runtime ${{ env.RUNTIME }} -o ${{ env.PUBLISH_DIR }}
 
       # extracts the version from the csproj file
       # APP_VERSION is used by the iss file

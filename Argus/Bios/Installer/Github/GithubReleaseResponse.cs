@@ -6,8 +6,8 @@ namespace Argus.Bios.Installer.Github;
 public record GithubReleaseResponse(
     [property: JsonPropertyName("tag_name")] string TagName,
     string Name,
-    bool Draft,
-    bool Prerelease,
+    [property: JsonPropertyName("draft")] bool Draft,
+    [property: JsonPropertyName("prerelease")] bool Prerelease,
     [property: JsonPropertyName("html_url")] string HtmlUrl,
-    List<GithubAsset> Assets
+    [property: JsonPropertyName("assets")] List<GithubAsset> Assets
 );

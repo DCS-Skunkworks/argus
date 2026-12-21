@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO.Abstractions;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Argus.Options;
@@ -48,7 +49,10 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
     {
         try
         {
-            return JsonSerializer.Deserialize<ApplicationOptions>(contents);
+            return JsonSerializer.Deserialize<ApplicationOptions>(
+                contents,
+                OptionsJsonContext.Default.ApplicationOptions
+            );
         }
         catch (JsonException)
         {
@@ -65,7 +69,10 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
     public async Task Save(Action<ApplicationOptions> changeOptions)
     {
         changeOptions(_options);
-        var contents = JsonSerializer.Serialize(_options);
+        var contents = JsonSerializer.Serialize(
+            _options,
+            OptionsJsonContext.Default.ApplicationOptions
+        );
         fileSystem.Directory.CreateDirectory(saveDirectory);
 
         await fileSystem.File.WriteAllTextAsync(_saveLocation, contents);
@@ -76,3 +83,6 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
         await LoadDefaultOptions();
     }
 }
+
+[JsonSerializable(typeof(ApplicationOptions))]
+internal partial class OptionsJsonContext : JsonSerializerContext { }

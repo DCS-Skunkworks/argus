@@ -11,7 +11,7 @@
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="DcsBios.Communicator" Version="9.0.0" />
+    <PackageVersion Include="DcsBios.Communicator" Version="10.0.0" />
     <PackageVersion Include="HotAvalonia" Version="3.1.5" />
     <PackageVersion
       Include="Microsoft.Extensions.DependencyInjection.Abstractions"
@@ -23,6 +23,7 @@
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="NetSparkleUpdater.UI.Avalonia" Version="4.0.0-preview20261129002" />
+    <PackageVersion Include="StaticViewLocator" Version="0.8.0" />
     <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.1" />
     <PackageVersion Include="Testably.Abstractions" Version="11.1.0" />
     <PackageVersion Include="Testably.Abstractions.Compression" Version="8.1.3" />

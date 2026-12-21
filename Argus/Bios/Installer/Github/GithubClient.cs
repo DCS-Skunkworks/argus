@@ -4,6 +4,7 @@ using System.IO.Abstractions;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -20,7 +21,9 @@ public class GithubClient(HttpClient client, IFileSystem fileSystem, ILogger<Git
         try
         {
             var result = await client.GetAsync(LatestReleasesUrl);
-            var releases = await result.Content.ReadFromJsonAsync<List<GithubReleaseResponse>>();
+            var releases = await result.Content.ReadFromJsonAsync<List<GithubReleaseResponse>>(
+                GitHubJsonContext.Default.ListGithubReleaseResponse
+            );
             return releases?.First(r => r.Prerelease == prerelease);
         }
         catch (Exception ex)
@@ -54,3 +57,6 @@ public class GithubClient(HttpClient client, IFileSystem fileSystem, ILogger<Git
         return destination;
     }
 }
+
+[JsonSerializable(typeof(List<GithubReleaseResponse>))]
+internal partial class GitHubJsonContext : JsonSerializerContext { }
