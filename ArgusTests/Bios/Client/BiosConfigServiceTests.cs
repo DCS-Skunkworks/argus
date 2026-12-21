@@ -90,7 +90,7 @@ public class BiosConfigServiceTests
 
         var (status, data) = await reader.ReloadConfiguration(configPath);
 
-        Assert.Equal(ReloadConfigurationStatus.Exception, status);
+        Assert.Equal(ReloadConfigurationStatus.ModulesNotFound, status);
     }
 
     [Fact]

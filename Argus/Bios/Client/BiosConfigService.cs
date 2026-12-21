@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json;
 using System.Threading.Tasks;
 using DcsBios.Communicator.Configuration;
 using Microsoft.Extensions.Logging;
@@ -34,7 +35,7 @@ public class BiosConfigService(ILogger<AircraftBiosConfiguration> logger) : IBio
                 dcsBiosConfigurationPath
             );
         }
-        catch (Exception e)
+        catch (JsonException e)
         {
             logger.LogError(e, "Exception occurred while reading dcs-bios configuration");
             return ReloadConfigurationResult.Fail(ReloadConfigurationStatus.Exception);
