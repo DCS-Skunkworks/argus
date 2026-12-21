@@ -15,6 +15,7 @@
 AppId={{8845A0C1-90E2-4057-BEB2-2FCB6E60F69C}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+UninstallDisplayName={#MyAppName}
 ;AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
