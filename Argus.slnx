@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="Argus/Argus.csproj" />
   <Project Path="ArgusTests/ArgusTests.csproj" />
+  <Project Path="Services/Services.csproj" />
+  <Project Path="ServicesTests/ServicesTests.csproj" />
 </Solution>

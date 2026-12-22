@@ -13,8 +13,7 @@
     <AssemblyVersion>0.1.0</AssemblyVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <LangVersion>default</LangVersion>
-    <PackageReleaseNotes>- Enabled AOT builds for faster startup
-- Added file logging</PackageReleaseNotes>
+    <PackageReleaseNotes></PackageReleaseNotes>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -46,7 +45,6 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
-    <PackageReference Include="DcsBios.Communicator" />
     <PackageReference Include="HotAvalonia" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Http" />
@@ -62,10 +60,13 @@
     </PackageReference>
     <PackageReference Include="Svg.Controls.Skia.Avalonia" />
     <PackageReference Include="Testably.Abstractions" />
-    <PackageReference Include="Testably.Abstractions.Compression" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Update="Localization\Resources.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Services\Services.csproj" />
   </ItemGroup>
 </Project>

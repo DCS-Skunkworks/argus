@@ -1,5 +1,5 @@
-using Argus.Bios.Installer;
-using Argus.Core;
+using Services.Bios.Installer;
+using Services.Core;
 
 namespace Argus.ViewModels.Setup;
 

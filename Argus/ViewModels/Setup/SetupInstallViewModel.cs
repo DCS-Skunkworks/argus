@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Argus.Bios.Installer;
-using Argus.Bios.Installer.Github;
-using Argus.Core;
 using Argus.Options.Bios;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Services.Bios.Installer;
+using Services.Bios.Installer.Github;
+using Services.Core;
 
 namespace Argus.ViewModels.Setup;
 

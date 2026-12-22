@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Argus.Bios.Installer;
-using Argus.Core;
-using Argus.Dcs;
 using Argus.Options.Bios;
 using Argus.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Services.Bios.Installer;
+using Services.Core;
+using Services.Dcs;
 
 namespace Argus.ViewModels.Setup;
 

@@ -1,8 +1,8 @@
 using System.Threading.Tasks;
-using Argus.Bios.Installer;
 using Argus.Options;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Services.Bios.Installer;
 
 namespace Argus.ViewModels.Setup;
 
