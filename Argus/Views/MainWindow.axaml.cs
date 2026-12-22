@@ -18,7 +18,7 @@ public partial class MainWindow : Window
             new Ed25519Checker(SecurityMode.Strict, "cmBb7PN+Cv/qrtVCefRDJkDJ6I6vyDprVRWqSI+TMyo=")
         )
         {
-            UIFactory = new NetSparkleUpdater.UI.Avalonia.UIFactory(Icon),
+            UIFactory = new NetSparkleUpdater.UI.Avalonia.UIFactory(Icon!),
         };
 
         StartSparkle();
