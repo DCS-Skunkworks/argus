@@ -4,6 +4,8 @@
   xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
   xmlns:svg="using:Avalonia.Svg.Skia"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.MainWindow"
   x:DataType="vm:MainViewModel"
   Icon="/Assets/logo.ico"
@@ -54,7 +56,7 @@
           SelectedValueBinding="{Binding Page, x:DataType=ui:AppNavItem}"
         >
           <ui:AppNavItem
-            Content="Overview"
+            Content="{l:Localize {x:Static res:ResourcesKeys.Nav_Overview}}"
             IconPath="/Assets/Icons/layout-dashboard.svg"
             Page="{Binding Overview}"
           />

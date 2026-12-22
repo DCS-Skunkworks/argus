@@ -1,10 +1,12 @@
 using System;
+using System.Globalization;
 using System.IO.Abstractions;
 using System.Threading.Tasks;
 using Argus.Bios.Client;
 using Argus.Bios.Installer;
 using Argus.Bios.Installer.Github;
 using Argus.Dcs;
+using Argus.Localization;
 using Argus.Options;
 using Argus.Services;
 using Argus.ViewModels;
@@ -15,6 +17,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using RentADeveloper.ResXLocalization;
 using Serilog;
 using Testably.Abstractions;
 
@@ -29,6 +32,10 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // todo: system culture with fallback?
+        Localizer.Current.RegisterResourceManager(ResourcesKeys.ResourceManager);
+        Localizer.Current.CurrentCulture = new CultureInfo("en");
+
         var collection = new ServiceCollection();
 
         var fs = new RealFileSystem();
