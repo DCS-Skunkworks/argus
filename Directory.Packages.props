@@ -23,6 +23,8 @@
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="NetSparkleUpdater.UI.Avalonia" Version="4.0.0-preview20261129002" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageVersion Include="StaticViewLocator" Version="0.8.0" />
     <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.1" />
     <PackageVersion Include="Testably.Abstractions" Version="11.1.0" />

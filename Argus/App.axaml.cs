@@ -15,7 +15,9 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Serilog;
 using Testably.Abstractions;
+using ILogger = Serilog.ILogger;
 
 namespace Argus;
 
@@ -30,7 +32,25 @@ public partial class App : Application
     {
         var collection = new ServiceCollection();
 
-        collection.AddLogging(b => b.AddConsole());
+        var fs = new RealFileSystem();
+
+        const string logPath = "logs/log.txt";
+
+#if RELEASE
+        var filePath = fs.Path.Combine(SaveDirectory(fs), logPath);
+#else
+        // ReSharper disable once InlineTemporaryVariable
+        const string filePath = logPath;
+#endif
+
+        collection.AddLogging(b =>
+            b.AddConsole()
+                .AddSerilog(
+                    new LoggerConfiguration()
+                        .WriteTo.File(filePath, rollingInterval: RollingInterval.Day)
+                        .CreateLogger()
+                )
+        );
 
         // view models
         collection.AddTransient<MainViewModel>();
@@ -58,7 +78,6 @@ public partial class App : Application
         collection.AddSingleton<IDcsLocatorService, DcsLocatorService>();
 
         // options
-        var fs = new RealFileSystem();
         var os = new OptionsService(fs, SaveDirectory(fs));
         var loadTask = Task.Run(async () => await os.Load());
         loadTask.GetAwaiter().GetResult();
@@ -75,6 +94,8 @@ public partial class App : Application
 
         var viewModel = services.GetRequiredService<MainViewModel>();
 
+        services.GetRequiredService<ILogger<App>>().LogInformation("Starting application...");
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow { DataContext = viewModel };
@@ -84,7 +105,7 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static string SaveDirectory(IFileSystem fileSystem)
+    private static string SaveDirectory(RealFileSystem fileSystem)
     {
         return fileSystem.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
