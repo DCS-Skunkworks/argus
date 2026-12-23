@@ -84,7 +84,7 @@
             NavigateUri="{x:Static vm:ExternalLinks.Discord}"
           />
           <ui:AppNavLink
-            Content="Report issues"
+            Content="{l:Localize {x:Static res:ShellKeys.Nav_Report}}"
             IconPath="/Assets/Icons/bug.svg"
             NavigateUri="{x:Static vm:ExternalLinks.GithubReportIssue}"
           />

@@ -9,6 +9,9 @@
     <data name="Nav_Settings" xml:space="preserve">
         <value>Paramètres</value>
     </data>
+    <data name="Nav_Report" xml:space="preserve">
+        <value>Signaler un bug</value>
+    </data>
     <data name="Nav_Soon" xml:space="preserve">
         <value>Bientôt</value>
     </data>
