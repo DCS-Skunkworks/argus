@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <data name="Page_Title" xml:space="preserve">
+        <value>Home</value>
+    </data>
+    <data name="Status_Checking" xml:space="preserve">
+        <value>Checking</value>
+    </data>
+    <data name="Status_NotInstalled" xml:space="preserve">
+        <value>Not installed</value>
+    </data>
+    <data name="Bios_NotFound" xml:space="preserve">
+        <value>Not found</value>
+    </data>
+    <data name="Bios_Version_Label" xml:space="preserve">
+        <value>Version</value>
+    </data>
+    <data name="Bios_Location_Label" xml:space="preserve">
+        <value>Location</value>
+    </data>
+    <data name="Bios_Location_NotSet" xml:space="preserve">
+        <value>Not set</value>
+    </data>
+    <data name="Bios_OpenFolder" xml:space="preserve">
+        <value>Open folder</value>
+    </data>
+    <data name="Bios_RunSetup" xml:space="preserve">
+        <value>Run setup</value>
+    </data>
+    <data name="Updates_Title" xml:space="preserve">
+        <value>Updates</value>
+    </data>
+    <data name="Updates_Check" xml:space="preserve">
+        <value>Check for updates</value>
+    </data>
+    <data name="Updates_NotChecked_Title" xml:space="preserve">
+        <value>Updates aren't checked automatically</value>
+    </data>
+    <data name="Updates_NotChecked_Text" xml:space="preserve">
+        <value>Check now, or turn on automatic checks in Settings.</value>
+    </data>
+    <data name="Updates_Checking_Title" xml:space="preserve">
+        <value>Checking for updates</value>
+    </data>
+    <data name="Updates_UpToDate_Status" xml:space="preserve">
+        <value>Up to date</value>
+    </data>
+    <data name="Updates_UpToDate_Title" xml:space="preserve">
+        <value>DCS-BIOS {latestVersion} is the latest version</value>
+    </data>
+    <data name="Updates_UpToDate_Text" xml:space="preserve">
+        <value>You have the latest release installed.</value>
+    </data>
+    <data name="Updates_Available_Status" xml:space="preserve">
+        <value>Update available</value>
+    </data>
+    <data name="Updates_Available_Title" xml:space="preserve">
+        <value>DCS-BIOS {latestVersion} is available</value>
+    </data>
+    <data name="Updates_Available_Stable" xml:space="preserve">
+        <value>You have {installedVersion} installed.</value>
+    </data>
+    <data name="Updates_Available_Nightly" xml:space="preserve">
+        <value>You have nightly {installedVersion} installed.</value>
+    </data>
+    <data name="Updates_Available_Local" xml:space="preserve">
+        <value>You have a local build installed.</value>
+    </data>
+    <data name="Updates_Available_Unknown" xml:space="preserve">
+        <value>The installed version can't be read.</value>
+    </data>
+    <data name="Updates_NotInstalled_Text" xml:space="preserve">
+        <value>Install it with setup to get updates.</value>
+    </data>
+    <data name="Updates_CheckFailed_Status" xml:space="preserve">
+        <value>Check failed</value>
+    </data>
+    <data name="Updates_Updating_Status" xml:space="preserve">
+        <value>Updating</value>
+    </data>
+    <data name="Updates_Updating_Title" xml:space="preserve">
+        <value>Updating DCS-BIOS</value>
+    </data>
+    <data name="Updates_UpdateFailed_Status" xml:space="preserve">
+        <value>Update failed</value>
+    </data>
+</root>

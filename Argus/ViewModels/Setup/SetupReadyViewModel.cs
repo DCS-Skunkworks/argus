@@ -1,21 +1,25 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using RentADeveloper.ResXLocalization;
+using Services.Bios.Installer;
 
 namespace Argus.ViewModels.Setup;
 
 public partial class SetupReadyViewModel : ViewModelBase
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Text))]
-    public partial string Name { get; set; } = "";
+    [NotifyPropertyChangedFor(nameof(VersionKey), nameof(InstalledVersion))]
+    public partial BiosVersion? Version { get; set; }
 
     [ObservableProperty]
     public partial string DcsBiosPath { get; set; } = "";
 
-    public string Text => $"{Name} is installed. Start DCS and your panels and apps will connect.";
+    public ResourceKey VersionKey => VersionName.Key(Version);
 
-    public void Show(string name, string dcsBiosPath)
+    public string? InstalledVersion => VersionName.Text(Version);
+
+    public void Show(BiosVersion? version, string dcsBiosPath)
     {
-        Name = name;
+        Version = version;
         DcsBiosPath = dcsBiosPath;
     }
 }

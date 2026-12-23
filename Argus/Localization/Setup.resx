@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <data name="Welcome_Title" xml:space="preserve">
+        <value>Welcome to Argus</value>
+    </data>
+    <data name="Welcome_Text" xml:space="preserve">
+        <value>Install DCS-BIOS and keep it up to date.</value>
+    </data>
+    <data name="Footer_Start" xml:space="preserve">
+        <value>Get started</value>
+    </data>
+    <data name="Footer_Open" xml:space="preserve">
+        <value>Finish setup</value>
+    </data>
+    <data name="Choice_Recommended" xml:space="preserve">
+        <value>Recommended</value>
+    </data>
+    <data name="FindDcs_None_Title" xml:space="preserve">
+        <value>DCS wasn't found</value>
+    </data>
+    <data name="FindDcs_None_Text" xml:space="preserve">
+        <value>Choose your DCS folder in Saved Games. It has your scripts, mods and liveries, and isn't the folder where DCS is installed.</value>
+    </data>
+    <data name="FindDcs_Folder_Title" xml:space="preserve">
+        <value>Your DCS folder</value>
+    </data>
+    <data name="FindDcs_Several_Title" xml:space="preserve">
+        <value>Which DCS folder do you use?</value>
+    </data>
+    <data name="FindDcs_Installed" xml:space="preserve">
+        <value>DCS-BIOS is installed</value>
+    </data>
+    <data name="FindDcs_Browse" xml:space="preserve">
+        <value>Browse</value>
+    </data>
+    <data name="Install_Title" xml:space="preserve">
+        <value>Install DCS-BIOS</value>
+    </data>
+    <data name="Install_Confirm_Text" xml:space="preserve">
+        <value>DCS-BIOS {latestVersion} will be installed in this folder.</value>
+    </data>
+    <data name="Install_Installed_Title" xml:space="preserve">
+        <value>DCS-BIOS is already installed</value>
+    </data>
+    <data name="Install_Installed_Text" xml:space="preserve">
+        <value>The latest release is {latestVersion}.</value>
+    </data>
+    <data name="Install_New_Title" xml:space="preserve">
+        <value>Install {latestVersion}</value>
+    </data>
+    <data name="Install_New_Text" xml:space="preserve">
+        <value>This replaces the current DCS-BIOS folder. DCS-BIOS Settings you changed will be lost.</value>
+    </data>
+    <data name="Install_Keep_Title" xml:space="preserve">
+        <value>Keep the current version</value>
+    </data>
+    <data name="Install_Releases" xml:space="preserve">
+        <value>Open the releases page</value>
+    </data>
+    <data name="Ready_Title" xml:space="preserve">
+        <value>You're all set</value>
+    </data>
+    <data name="Ready_Text" xml:space="preserve">
+        <value>Start a mission in DCS and DCS-BIOS will start sending data.</value>
+    </data>
+</root>

@@ -3,11 +3,13 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.HomeView"
   x:DataType="vm:HomeViewModel"
 >
   <StackPanel Classes="page">
-    <TextBlock Classes="page-title" Text="Home" />
+    <TextBlock Classes="page-title" Text="{l:Localize {x:Static res:HomeKeys.Page_Title}}" />
     <Grid>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="896" />
@@ -32,7 +34,7 @@
                 IsVisible="{Binding IsInstalled}"
               >
                 <Ellipse />
-                <TextBlock Text="Installed" />
+                <TextBlock Text="{l:Localize {x:Static res:CommonKeys.Bios_Installed}}" />
               </StackPanel>
               <StackPanel
                 Grid.Column="1"
@@ -41,7 +43,7 @@
                 IsVisible="{Binding IsNotFound}"
               >
                 <Ellipse />
-                <TextBlock Text="Not found" />
+                <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Bios_NotFound}}" />
               </StackPanel>
               <StackPanel
                 Grid.Column="1"
@@ -50,41 +52,55 @@
                 IsVisible="{Binding IsChecking}"
               >
                 <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
-                <TextBlock Text="Checking" />
+                <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Status_Checking}}" />
               </StackPanel>
             </Grid>
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="120,*" ColumnSpacing="16">
                 <TextBlock
                   Classes="text-app"
-                  Text="Version"
+                  Text="{l:Localize {x:Static res:HomeKeys.Bios_Version_Label}}"
                   Foreground="{DynamicResource ColorTextMuted}"
                 />
-                <TextBlock Grid.Column="1" Classes="code" FontSize="13" Text="{Binding Version}" />
+                <TextBlock Grid.Column="1" Classes="code" FontSize="13">
+                  <TextBlock.Text>
+                    <l:Localize Key="{Binding Version}">
+                      <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+                      <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                    </l:Localize>
+                  </TextBlock.Text>
+                </TextBlock>
               </Grid>
               <Grid ColumnDefinitions="120,*" ColumnSpacing="16">
                 <TextBlock
                   Classes="text-app"
-                  Text="Location"
+                  Text="{l:Localize {x:Static res:HomeKeys.Bios_Location_Label}}"
                   Foreground="{DynamicResource ColorTextMuted}"
                 />
                 <TextBlock
                   Grid.Column="1"
-                  Classes.code="{Binding Location, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  Classes="code"
                   FontSize="13"
-                  Text="{Binding Location, TargetNullValue='Not set'}"
+                  Text="{Binding Location}"
                   TextWrapping="Wrap"
+                  IsVisible="{Binding Location, Converter={x:Static ObjectConverters.IsNotNull}}"
+                />
+                <TextBlock
+                  Grid.Column="1"
+                  FontSize="13"
+                  Text="{l:Localize {x:Static res:HomeKeys.Bios_Location_NotSet}}"
+                  IsVisible="{Binding Location, Converter={x:Static ObjectConverters.IsNull}}"
                 />
               </Grid>
             </StackPanel>
             <ui:AppButton
-              Content="Open folder"
+              Content="{l:Localize {x:Static res:HomeKeys.Bios_OpenFolder}}"
               IconPath="/Assets/Icons/folder-open.svg"
               Command="{Binding OpenFolderCommand}"
               IsVisible="{Binding IsInstalled}"
             />
             <ui:AppButton
-              Content="Run setup"
+              Content="{l:Localize {x:Static res:HomeKeys.Bios_RunSetup}}"
               Command="{Binding Setup.OpenCommand}"
               IsVisible="{Binding IsNotFound}"
             />
@@ -101,7 +117,10 @@
                     Path="/Assets/Icons/refresh-cw.svg"
                     TextElement.Foreground="{DynamicResource ColorTextLink}"
                   />
-                  <TextBlock Classes="h3" Text="Updates" />
+                  <TextBlock
+                    Classes="h3"
+                    Text="{l:Localize {x:Static res:HomeKeys.Updates_Title}}"
+                  />
                 </StackPanel>
                 <Border
                   Grid.Column="1"
@@ -109,7 +128,7 @@
                   VerticalAlignment="Center"
                   IsVisible="{Binding IsUpToDate}"
                 >
-                  <TextBlock Text="Up to date" />
+                  <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Updates_UpToDate_Status}}" />
                 </Border>
                 <Border
                   Grid.Column="1"
@@ -117,7 +136,7 @@
                   VerticalAlignment="Center"
                   IsVisible="{Binding IsUpdateAvailable}"
                 >
-                  <TextBlock Text="Update available" />
+                  <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Updates_Available_Status}}" />
                 </Border>
                 <Border
                   Grid.Column="1"
@@ -125,7 +144,7 @@
                   VerticalAlignment="Center"
                   IsVisible="{Binding IsCheckFailed}"
                 >
-                  <TextBlock Text="Check failed" />
+                  <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Updates_CheckFailed_Status}}" />
                 </Border>
                 <Border
                   Grid.Column="1"
@@ -133,7 +152,7 @@
                   VerticalAlignment="Center"
                   IsVisible="{Binding IsUpdatesNotInstalled}"
                 >
-                  <TextBlock Text="Not installed" />
+                  <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Status_NotInstalled}}" />
                 </Border>
                 <Border
                   Grid.Column="1"
@@ -141,7 +160,7 @@
                   VerticalAlignment="Center"
                   IsVisible="{Binding IsUpdateFailed}"
                 >
-                  <TextBlock Text="Update failed" />
+                  <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Updates_UpdateFailed_Status}}" />
                 </Border>
                 <StackPanel
                   Grid.Column="1"
@@ -150,7 +169,7 @@
                   IsVisible="{Binding IsUpdatesChecking}"
                 >
                   <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
-                  <TextBlock Text="Checking" />
+                  <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Status_Checking}}" />
                 </StackPanel>
                 <StackPanel
                   Grid.Column="1"
@@ -159,40 +178,56 @@
                   IsVisible="{Binding IsUpdating}"
                 >
                   <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
-                  <TextBlock Text="Updating" />
+                  <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Updates_Updating_Status}}" />
                 </StackPanel>
               </Grid>
               <StackPanel Spacing="4">
-                <TextBlock Classes="label" Text="{Binding UpdatesTitle}" TextWrapping="Wrap" />
+                <TextBlock Classes="label" TextWrapping="Wrap">
+                  <TextBlock.Text>
+                    <l:Localize Key="{Binding UpdatesTitle}">
+                      <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+                      <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                    </l:Localize>
+                  </TextBlock.Text>
+                </TextBlock>
                 <TextBlock
                   Classes="text-app"
                   Foreground="{DynamicResource ColorTextBody}"
-                  Text="{Binding UpdatesText}"
                   TextWrapping="Wrap"
-                />
+                >
+                  <TextBlock.Text>
+                    <l:Localize Key="{Binding UpdatesText}">
+                      <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+                      <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                    </l:Localize>
+                  </TextBlock.Text>
+                </TextBlock>
               </StackPanel>
-              <ui:AppProgressBar
-                IsIndeterminate="True"
-                Label="{Binding ProgressLabel}"
-                IsVisible="{Binding IsUpdating}"
-              />
+              <ui:AppProgressBar IsIndeterminate="True" IsVisible="{Binding IsUpdating}">
+                <ui:AppProgressBar.Label>
+                  <l:Localize Key="{Binding ProgressLabel}">
+                    <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+                    <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                  </l:Localize>
+                </ui:AppProgressBar.Label>
+              </ui:AppProgressBar>
               <StackPanel Orientation="Horizontal" Spacing="12">
                 <ui:AppButton
                   Classes="primary"
-                  Content="{Binding UpdateLabel}"
+                  Content="{l:Localize {Binding UpdateLabel}}"
                   IconPath="/Assets/Icons/refresh-cw.svg"
                   Command="{Binding UpdateCommand}"
                   IsVisible="{Binding IsUpdateAvailable}"
                 />
                 <ui:AppButton
                   Classes="primary"
-                  Content="Try again"
+                  Content="{l:Localize {x:Static res:CommonKeys.Action_Retry}}"
                   IconPath="/Assets/Icons/refresh-cw.svg"
                   Command="{Binding UpdateCommand}"
                   IsVisible="{Binding CanRetryUpdate}"
                 />
                 <ui:AppButton
-                  Content="Check for updates"
+                  Content="{l:Localize {x:Static res:HomeKeys.Updates_Check}}"
                   IconPath="/Assets/Icons/refresh-cw.svg"
                   Command="{Binding CheckForUpdatesCommand}"
                   IsVisible="{Binding CanCheck}"

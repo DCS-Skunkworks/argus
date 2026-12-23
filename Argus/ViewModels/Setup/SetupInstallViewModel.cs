@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using Argus.Localization;
 using Argus.Options.Bios;
 using CommunityToolkit.Mvvm.ComponentModel;
+using RentADeveloper.ResXLocalization;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
-using Services.Core;
 
 namespace Argus.ViewModels.Setup;
 
 public partial class SetupInstallViewModel(IBiosInstallerService installer) : ViewModelBase
 {
     private GithubReleaseResponse? _release;
-    private BiosVersion? _current;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
@@ -24,7 +24,6 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
         nameof(IsConfirm),
         nameof(IsAlreadyInstalled),
         nameof(IsFailed),
-        nameof(IsOlder),
         nameof(IsProgress),
         nameof(IsContinueDisabled)
     )]
@@ -35,11 +34,7 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
     public partial string DcsPath { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Text), nameof(ProgressLabel))]
-    public partial string Version { get; set; } = "";
-
-    [ObservableProperty]
-    public partial string Name { get; set; } = "";
+    public partial string LatestVersion { get; set; } = "";
 
     [ObservableProperty]
     public partial List<InstallChoice> Choices { get; set; } = [];
@@ -49,6 +44,14 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
 
     [ObservableProperty]
     public partial InstallError? Error { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VersionKey), nameof(InstalledVersion))]
+    public partial BiosVersion? Current { get; set; }
+
+    public ResourceKey VersionKey => VersionName.Key(Current);
+
+    public string? InstalledVersion => VersionName.Text(Current);
 
     public string DcsBiosPath => new BiosOptions { DcsPath = DcsPath }.DcsBiosPath!;
 
@@ -60,56 +63,36 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
 
     public bool IsFailed => State == InstallState.Failed;
 
-    public bool IsOlder => _current is { Type: VersionType.Stable };
-
     public bool IsProgress =>
         State is InstallState.Checking or InstallState.Downloading or InstallState.Installing;
 
     public bool IsContinueDisabled =>
         State is not (InstallState.Confirm or InstallState.AlreadyInstalled);
 
-    public string Title =>
+    public ResourceKey Title =>
+        IsAlreadyInstalled ? SetupKeys.Install_Installed_Title : SetupKeys.Install_Title;
+
+    public ResourceKey? Text =>
         State switch
         {
-            InstallState.Checking or InstallState.Confirm or InstallState.Failed =>
-                "Install DCS-BIOS",
-            InstallState.AlreadyInstalled => "DCS-BIOS is already installed",
-            InstallState.Downloading or InstallState.Installing => "Installing DCS-BIOS",
+            InstallState.Checking or InstallState.Failed => null,
+            InstallState.Confirm => SetupKeys.Install_Confirm_Text,
+            InstallState.AlreadyInstalled => SetupKeys.Install_Installed_Text,
+            InstallState.Downloading or InstallState.Installing => CommonKeys.Bios_KeepDcsClosed,
             _ => throw new ArgumentOutOfRangeException(nameof(State)),
         };
 
-    public string Text =>
+    public ResourceKey? ProgressLabel =>
         State switch
         {
-            InstallState.Checking => "Argus is asking GitHub for the latest DCS-BIOS release.",
-            InstallState.Confirm =>
-                $"DCS-BIOS {Version} is the latest version. Argus will make these changes in your DCS folder.",
-            InstallState.AlreadyInstalled => _current switch
-            {
-                { Type: VersionType.Stable } =>
-                    "This DCS folder already has DCS-BIOS. A newer version is available.",
-                { Type: VersionType.Nightly } =>
-                    $"This DCS folder has a nightly build of DCS-BIOS. The latest release is {Version}.",
-                { Type: VersionType.Local } =>
-                    $"This DCS folder has a local build of DCS-BIOS. The latest release is {Version}.",
-                _ =>
-                    $"Argus can't read which version of DCS-BIOS this folder has. The latest release is {Version}.",
-            },
-            InstallState.Downloading or InstallState.Installing =>
-                "This takes a few seconds. Keep DCS closed until it is done.",
-            InstallState.Failed => Error?.Text ?? "",
+            InstallState.Checking => CommonKeys.Bios_Checking,
+            InstallState.Confirm or InstallState.AlreadyInstalled or InstallState.Failed => null,
+            InstallState.Downloading => CommonKeys.Bios_Downloading,
+            InstallState.Installing => CommonKeys.Bios_Installing,
             _ => throw new ArgumentOutOfRangeException(nameof(State)),
         };
 
-    public string ProgressLabel =>
-        State switch
-        {
-            InstallState.Checking => "Getting the latest version",
-            InstallState.Confirm or InstallState.AlreadyInstalled or InstallState.Failed => "",
-            InstallState.Downloading => $"Downloading DCS-BIOS {Version}",
-            InstallState.Installing => $"Installing DCS-BIOS {Version}",
-            _ => throw new ArgumentOutOfRangeException(nameof(State)),
-        };
+    private bool IsOlder => Current is { Type: VersionType.Stable };
 
     public void Start(string dcsPath)
     {
@@ -122,19 +105,15 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
     public void Confirm(GithubReleaseResponse latest)
     {
         _release = latest;
-        Version = latest.TagName;
+        LatestVersion = latest.TagName;
         State = InstallState.Confirm;
     }
 
-    public void ShowAlreadyInstalled(
-        GithubReleaseResponse latest,
-        Result<CurrentVersionStatus, BiosVersion> current
-    )
+    public void ShowAlreadyInstalled(GithubReleaseResponse latest, BiosVersion? current)
     {
         _release = latest;
-        _current = current.Data;
-        Version = latest.TagName;
-        Name = VersionName.Of(current);
+        Current = current;
+        LatestVersion = latest.TagName;
         Choices = NewChoices();
         Selected = Choices[IsOlder ? 0 : 1];
         State = InstallState.AlreadyInstalled;
@@ -142,20 +121,11 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
 
     public void ShowGithubError(ICommand retry)
     {
-        Fail(
-            new InstallError(
-                "Argus needs to get the latest DCS-BIOS release from GitHub before it can install it.",
-                "Couldn't reach GitHub",
-                "Argus couldn't get the latest DCS-BIOS release. Check your internet connection and try again.",
-                retry
-            )
-        );
+        Fail(new InstallError(CommonKeys.Error_GitHub_Title, CommonKeys.Error_GitHub_Text, retry));
     }
 
     public async Task<bool> Run(string dcsBiosPath, ICommand retry)
     {
-        var text = $"Argus will install DCS-BIOS {Version} in {DcsPath}.";
-
         State = InstallState.Downloading;
         var download = await installer.Download(_release!);
         if (download is not { Status: DownloadStatus.Success, Data: { } downloadPath })
@@ -164,15 +134,13 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
                 download.Status switch
                 {
                     DownloadStatus.AssetNotFound => new InstallError(
-                        text,
-                        "This release can't be installed",
-                        $"DCS-BIOS {Version} on GitHub has no file Argus can install. Try again later, or install it manually from the releases page.",
+                        CommonKeys.Error_NoFile_Title,
+                        CommonKeys.Error_NoFile_Text,
                         null
                     ),
                     _ => new InstallError(
-                        text,
-                        "The download failed",
-                        $"Argus couldn't download DCS-BIOS {Version} from GitHub. Check your internet connection and try again.",
+                        CommonKeys.Error_Download_Title,
+                        CommonKeys.Error_Download_Text,
                         retry
                     ),
                 }
@@ -191,15 +159,13 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
             status switch
             {
                 InstallStatus.InvalidExportLuaFormat => new InstallError(
-                    $"Argus copied DCS-BIOS {Version} to your DCS folder, but couldn't finish setting it up.",
-                    "Export.lua needs a fix",
-                    "Argus can't find where the DCS-BIOS lines end in Scripts\\Export.lua. Add the line \"-- @DCS-BIOS end@\" after them and try again.",
+                    CommonKeys.Error_ExportLua_Title,
+                    CommonKeys.Error_ExportLua_Text,
                     retry
                 ),
                 _ => new InstallError(
-                    text,
-                    "The install didn't finish",
-                    "Argus couldn't install DCS-BIOS in your DCS folder. Close DCS and try again.",
+                    CommonKeys.Error_Install_Title,
+                    CommonKeys.Error_Install_Text,
                     retry
                 ),
             }
@@ -215,31 +181,23 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
 
     private List<InstallChoice> NewChoices()
     {
-        var replace = new InstallChoice(
-            IsOlder ? $"Update to {Version}" : $"Replace with {Version}",
-            $"Argus deletes the current DCS-BIOS folder and installs {Version}. Settings you changed in that folder are lost.",
+        var install = new InstallChoice(
+            SetupKeys.Install_New_Title,
+            LatestVersion,
             IsOlder,
-            IsOlder ? "Update DCS-BIOS" : "Replace DCS-BIOS",
-            "/Assets/Icons/refresh-cw.svg",
+            SetupKeys.Install_Title,
+            "/Assets/Icons/download.svg",
             true
         );
         var keep = new InstallChoice(
-            _current switch
-            {
-                { Type: VersionType.Stable } => $"Keep v{_current.Version} for now",
-                { Type: VersionType.Nightly } => "Keep the nightly build",
-                { Type: VersionType.Local } => "Keep the local build",
-                _ => "Keep the current version",
-            },
-            IsOlder
-                ? "Argus leaves the folder as it is and shows the update on the Home page."
-                : "Argus leaves the folder as it is.",
+            SetupKeys.Install_Keep_Title,
+            LatestVersion,
             false,
-            "Continue",
+            CommonKeys.Action_Continue,
             null,
             false
         );
-        return [replace, keep];
+        return [install, keep];
     }
 }
 
@@ -254,12 +212,12 @@ public enum InstallState
 }
 
 public record InstallChoice(
-    string Title,
-    string Description,
+    ResourceKey Title,
+    string LatestVersion,
     bool IsRecommended,
-    string ButtonText,
+    ResourceKey ButtonText,
     string? ButtonIcon,
     bool Installs
 );
 
-public record InstallError(string Text, string Title, string Message, ICommand? Retry);
+public record InstallError(ResourceKey Title, ResourceKey Message, ICommand? Retry);

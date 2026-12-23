@@ -3,6 +3,8 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels.Setup"
   xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.Setup.SetupFindDcsView"
   x:DataType="vm:SetupFindDcsViewModel"
 >
@@ -21,32 +23,33 @@
             Grid.Column="1"
             Classes="pill success"
             VerticalAlignment="Top"
-            IsVisible="{Binding IsSuggested}"
+            IsVisible="{Binding IsRecommended}"
           >
-            <TextBlock Text="Suggested" />
+            <TextBlock Text="{l:Localize {x:Static res:SetupKeys.Choice_Recommended}}" />
           </Border>
         </Grid>
         <TextBlock
           Classes="small"
-          Text="{Binding Status}"
+          Text="{l:Localize {x:Static res:CommonKeys.Bios_NotInstalled}}"
           Foreground="{DynamicResource ColorTextMuted}"
           IsVisible="{Binding !IsInstalled}"
         />
         <StackPanel Classes="status success" IsVisible="{Binding IsInstalled}">
           <Ellipse />
-          <TextBlock Text="{Binding Status}" />
+          <TextBlock Text="{l:Localize {x:Static res:SetupKeys.FindDcs_Installed}}" />
         </StackPanel>
       </StackPanel>
     </DataTemplate>
   </UserControl.Resources>
   <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
     <StackPanel Spacing="8">
-      <TextBlock Classes="page-title" Text="{Binding Title}" />
+      <TextBlock Classes="page-title" Text="{l:Localize {Binding Title}}" />
       <TextBlock
         Classes="text"
-        Text="{Binding Text}"
+        Text="{l:Localize {x:Static res:SetupKeys.FindDcs_None_Text}}"
         TextWrapping="Wrap"
         Foreground="{DynamicResource ColorTextBody}"
+        IsVisible="{Binding IsNone}"
       />
     </StackPanel>
     <Border Classes="card" IsVisible="{Binding IsCard}">
@@ -79,23 +82,10 @@
       ItemTemplate="{StaticResource Folder}"
       IsVisible="{Binding IsSeveral}"
     />
-    <StackPanel Spacing="8" IsVisible="{Binding IsNone}">
-      <ui:AppButton
-        Content="Browse"
-        IconPath="/Assets/Icons/folder-open.svg"
-        Command="{Binding ChooseFolderCommand}"
-      />
-      <TextBlock
-        Classes="small"
-        Text="It is usually C:\Users\YOUR NAME\Saved Games\DCS."
-        Foreground="{DynamicResource ColorTextMuted}"
-      />
-    </StackPanel>
     <ui:AppButton
-      Content="Choose another folder"
+      Content="{l:Localize {x:Static res:SetupKeys.FindDcs_Browse}}"
       IconPath="/Assets/Icons/folder-open.svg"
       Command="{Binding ChooseFolderCommand}"
-      IsVisible="{Binding !IsNone}"
     />
   </StackPanel>
 </UserControl>

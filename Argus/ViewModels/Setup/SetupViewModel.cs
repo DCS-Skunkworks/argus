@@ -98,14 +98,14 @@ public partial class SetupViewModel(
     {
         if (Install.Selected is { Installs: false })
         {
-            ShowReady(Install.Name);
+            ShowReady(Install.Current);
             return;
         }
 
         IsInstalling = true;
         if (await Install.Run(DcsBiosPath, InstallDcsBiosCommand))
         {
-            ShowReady(VersionName.Of(await installer.GetCurrentVersion(DcsBiosPath)));
+            ShowReady((await installer.GetCurrentVersion(DcsBiosPath)).Data);
         }
 
         IsInstalling = false;
@@ -148,7 +148,7 @@ public partial class SetupViewModel(
         {
             if (isInstalled)
             {
-                ShowReady(VersionName.Of(current));
+                ShowReady(current.Data);
             }
             else
             {
@@ -164,11 +164,11 @@ public partial class SetupViewModel(
             && update.Status == UpdateResponse.UpdateStatus.InstalledLatestVersion
         )
         {
-            ShowReady(VersionName.Of(current));
+            ShowReady(current.Data);
         }
         else
         {
-            Install.ShowAlreadyInstalled(release, current);
+            Install.ShowAlreadyInstalled(release, current.Data);
         }
     }
 
@@ -177,9 +177,9 @@ public partial class SetupViewModel(
         return IsInstall && Install.IsChecking && Install.DcsPath == dcsPath;
     }
 
-    private void ShowReady(string name)
+    private void ShowReady(BiosVersion? version)
     {
-        Ready.Show(name, DcsBiosPath);
+        Ready.Show(version, DcsBiosPath);
         Step = SetupStep.Ready;
     }
 }

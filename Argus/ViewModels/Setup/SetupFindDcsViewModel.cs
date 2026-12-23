@@ -7,8 +7,8 @@ using Argus.Options.Bios;
 using Argus.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RentADeveloper.ResXLocalization;
 using Services.Bios.Installer;
-using Services.Core;
 using Services.Dcs;
 
 namespace Argus.ViewModels.Setup;
@@ -20,13 +20,7 @@ public partial class SetupFindDcsViewModel(
 ) : ViewModelBase
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(
-        nameof(Title),
-        nameof(Text),
-        nameof(IsNone),
-        nameof(IsCard),
-        nameof(IsSeveral)
-    )]
+    [NotifyPropertyChangedFor(nameof(Title), nameof(IsNone), nameof(IsCard), nameof(IsSeveral))]
     public partial FindDcsState State { get; set; }
 
     [ObservableProperty]
@@ -37,29 +31,16 @@ public partial class SetupFindDcsViewModel(
 
     public bool IsNone => State == FindDcsState.None;
 
-    public bool IsCard => State is FindDcsState.One or FindDcsState.Chosen;
+    public bool IsCard => State == FindDcsState.One;
 
     public bool IsSeveral => State == FindDcsState.Several;
 
-    public string Title =>
+    public ResourceKey Title =>
         State switch
         {
-            FindDcsState.None => "We couldn't find DCS",
-            FindDcsState.One => "We found your DCS folder",
-            FindDcsState.Several => "Which DCS folder do you use?",
-            FindDcsState.Chosen => "Your DCS folder",
-            _ => throw new ArgumentOutOfRangeException(nameof(State)),
-        };
-
-    public string Text =>
-        State switch
-        {
-            FindDcsState.None =>
-                "DCS keeps your settings in a folder inside Saved Games. Choose it and Argus will install DCS-BIOS there.",
-            FindDcsState.One or FindDcsState.Chosen =>
-                "Argus will install DCS-BIOS in this folder. If you play from another folder, choose it instead.",
-            FindDcsState.Several =>
-                "Argus found more than one DCS folder. Pick the one you play with. You can change it later in Settings.",
+            FindDcsState.None => SetupKeys.FindDcs_None_Title,
+            FindDcsState.One => SetupKeys.FindDcs_Folder_Title,
+            FindDcsState.Several => SetupKeys.FindDcs_Several_Title,
             _ => throw new ArgumentOutOfRangeException(nameof(State)),
         };
 
@@ -99,32 +80,19 @@ public partial class SetupFindDcsViewModel(
         var folder = await Describe(path, false);
         Folders = [folder];
         Selected = folder;
-        State = FindDcsState.Chosen;
+        State = FindDcsState.One;
     }
 
-    private async Task<DcsFolder> Describe(string path, bool isSuggested)
+    private async Task<DcsFolder> Describe(string path, bool isRecommended)
     {
         var result = await installer.GetCurrentVersion(
             new BiosOptions { DcsPath = path }.DcsBiosPath!
         );
         return new DcsFolder(
             path,
-            Status(result),
             result.Status != CurrentVersionStatus.ConfigFileNotFound,
-            isSuggested
+            isRecommended
         );
-    }
-
-    private static string Status(Result<CurrentVersionStatus, BiosVersion> result)
-    {
-        return result.Status switch
-        {
-            CurrentVersionStatus.Success => $"{VersionName.Of(result)} installed",
-            CurrentVersionStatus.ConfigFileNotFound => "DCS-BIOS is not installed",
-            CurrentVersionStatus.VersionLineNotFound or CurrentVersionStatus.InvalidVersion =>
-                "DCS-BIOS installed, unknown version",
-            _ => throw new ArgumentOutOfRangeException(nameof(result)),
-        };
     }
 }
 
@@ -133,7 +101,6 @@ public enum FindDcsState
     None,
     One,
     Several,
-    Chosen,
 }
 
-public record DcsFolder(string Path, string Status, bool IsInstalled, bool IsSuggested);
+public record DcsFolder(string Path, bool IsInstalled, bool IsRecommended);

@@ -3,6 +3,8 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels.Setup"
   xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.Setup.SetupInstallView"
   x:DataType="vm:SetupInstallViewModel"
 >
@@ -12,125 +14,87 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <TextBlock
             Classes="label"
-            Text="{Binding Title}"
             VerticalAlignment="Center"
             Foreground="{DynamicResource ColorTextPrimary}"
-          />
+          >
+            <TextBlock.Text>
+              <l:Localize Key="{Binding Title}">
+                <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+              </l:Localize>
+            </TextBlock.Text>
+          </TextBlock>
           <Border Grid.Column="1" Classes="pill success" IsVisible="{Binding IsRecommended}">
-            <TextBlock Text="Recommended" />
+            <TextBlock Text="{l:Localize {x:Static res:SetupKeys.Choice_Recommended}}" />
           </Border>
         </Grid>
         <TextBlock
           Classes="small"
-          Text="{Binding Description}"
+          Text="{l:Localize {x:Static res:SetupKeys.Install_New_Text}}"
           TextWrapping="Wrap"
           Foreground="{DynamicResource ColorTextMuted}"
+          IsVisible="{Binding Installs}"
         />
       </StackPanel>
     </DataTemplate>
   </UserControl.Resources>
   <StackPanel Margin="40,72,40,40" MaxWidth="560" Spacing="24">
     <StackPanel Spacing="8">
-      <TextBlock Classes="page-title" Text="{Binding Title}" />
+      <TextBlock Classes="page-title" Text="{l:Localize {Binding Title}}" />
       <TextBlock
         Classes="text"
-        Text="{Binding Text}"
         TextWrapping="Wrap"
         Foreground="{DynamicResource ColorTextBody}"
-      />
+        IsVisible="{Binding Text, Converter={x:Static ObjectConverters.IsNotNull}}"
+      >
+        <TextBlock.Text>
+          <l:Localize Key="{Binding Text}">
+            <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+          </l:Localize>
+        </TextBlock.Text>
+      </TextBlock>
     </StackPanel>
     <Border Classes="card" IsVisible="{Binding IsProgress}">
-      <ui:AppProgressBar IsIndeterminate="True" Label="{Binding ProgressLabel}" />
+      <ui:AppProgressBar IsIndeterminate="True">
+        <ui:AppProgressBar.Label>
+          <l:Localize Key="{Binding ProgressLabel}">
+            <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+          </l:Localize>
+        </ui:AppProgressBar.Label>
+      </ui:AppProgressBar>
     </Border>
     <Border Classes="card" IsVisible="{Binding IsConfirm}">
-      <StackPanel>
+      <TextBlock
+        Classes="code"
+        FontSize="13"
+        Text="{Binding DcsPath}"
+        TextWrapping="Wrap"
+        Foreground="{DynamicResource ColorTextMuted}"
+      />
+    </Border>
+    <Border Classes="card" IsVisible="{Binding IsAlreadyInstalled}">
+      <StackPanel Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock
+            Classes="label"
+            Text="DCS-BIOS"
+            Foreground="{DynamicResource ColorTextPrimary}"
+          />
+          <TextBlock Classes="code" FontSize="13">
+            <TextBlock.Text>
+              <l:Localize Key="{Binding VersionKey}">
+                <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+              </l:Localize>
+            </TextBlock.Text>
+          </TextBlock>
+        </StackPanel>
         <TextBlock
           Classes="code"
           FontSize="13"
-          Text="{Binding DcsPath}"
+          Text="{Binding DcsBiosPath}"
           TextWrapping="Wrap"
           Foreground="{DynamicResource ColorTextMuted}"
         />
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,12">
-          <ui:AppIcon
-            Width="16"
-            Height="16"
-            VerticalAlignment="Top"
-            Path="/Assets/Icons/download.svg"
-            TextElement.Foreground="{DynamicResource ColorTextLink}"
-          />
-          <TextBlock
-            Grid.Column="1"
-            TextWrapping="Wrap"
-            Foreground="{DynamicResource ColorTextBody}"
-          >
-            <Run Text="Copies DCS-BIOS" />
-            <Run Text="{Binding Version}" />
-            <Run Text="into" />
-            <Run
-              Text="Scripts\DCS-BIOS"
-              FontFamily="{DynamicResource FontFamilyMono}"
-              FontSize="13"
-              Foreground="{DynamicResource ColorTextPrimary}"
-            />
-          </TextBlock>
-        </Grid>
-        <Border
-          BorderBrush="{DynamicResource ColorBorderSubtle}"
-          BorderThickness="0,1,0,0"
-          Padding="0,12,0,0"
-        >
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-            <ui:AppIcon
-              Width="16"
-              Height="16"
-              VerticalAlignment="Top"
-              Path="/Assets/Icons/file-plus.svg"
-              TextElement.Foreground="{DynamicResource ColorTextLink}"
-            />
-            <TextBlock
-              Grid.Column="1"
-              TextWrapping="Wrap"
-              Foreground="{DynamicResource ColorTextBody}"
-            >
-              <Run Text="Sets up" />
-              <Run
-                Text="Scripts\Export.lua"
-                FontFamily="{DynamicResource FontFamilyMono}"
-                FontSize="13"
-                Foreground="{DynamicResource ColorTextPrimary}"
-              />
-              <Run Text="so DCS loads DCS-BIOS" />
-            </TextBlock>
-          </Grid>
-        </Border>
       </StackPanel>
-    </Border>
-    <Border Classes="card" IsVisible="{Binding IsAlreadyInstalled}">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-        <StackPanel Spacing="4">
-          <TextBlock
-            Classes="label"
-            Text="{Binding Name}"
-            Foreground="{DynamicResource ColorTextPrimary}"
-          />
-          <TextBlock
-            Classes="code"
-            FontSize="13"
-            Text="{Binding DcsBiosPath}"
-            TextWrapping="Wrap"
-            Foreground="{DynamicResource ColorTextMuted}"
-          />
-        </StackPanel>
-        <Border
-          Grid.Column="1"
-          Classes="pill warning"
-          VerticalAlignment="Center"
-          IsVisible="{Binding IsOlder}"
-        >
-          <TextBlock Text="Update available" />
-        </Border>
-      </Grid>
     </Border>
     <ui:AppChoices
       ItemsSource="{Binding Choices}"
@@ -140,19 +104,23 @@
     />
     <ui:AppAlert
       Classes="danger"
-      Title="{Binding Error?.Title}"
-      Message="{Binding Error?.Message}"
+      Title="{l:Localize {Binding Error?.Title}}"
       IsVisible="{Binding IsFailed}"
     >
+      <ui:AppAlert.Message>
+        <l:Localize Key="{Binding Error?.Message}">
+          <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+        </l:Localize>
+      </ui:AppAlert.Message>
       <Panel>
         <ui:AppButton
-          Content="Try again"
+          Content="{l:Localize {x:Static res:CommonKeys.Action_Retry}}"
           IconPath="/Assets/Icons/refresh-cw.svg"
           Command="{Binding Error?.Retry}"
           IsVisible="{Binding Error?.Retry, Converter={x:Static ObjectConverters.IsNotNull}}"
         />
         <ui:AppLink
-          Content="Open the releases page"
+          Content="{l:Localize {x:Static res:SetupKeys.Install_Releases}}"
           NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/releases"
           IsVisible="{Binding Error?.Retry, Converter={x:Static ObjectConverters.IsNull}}"
         />

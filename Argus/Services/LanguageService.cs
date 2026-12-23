@@ -2,11 +2,17 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using RentADeveloper.ResXLocalization;
+using RentADeveloper.ResXLocalization.MessageFormat;
 
 namespace Argus.Services;
 
 public class LanguageService : ILanguageService
 {
+    public LanguageService()
+    {
+        Localizer.Current.UseMessageFormat();
+    }
+
     public IReadOnlyList<Language> Supported { get; } =
     [new("en-US", "English"), new("fr-FR", "Français")];
 

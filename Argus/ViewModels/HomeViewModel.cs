@@ -1,9 +1,11 @@
 using System.Threading.Tasks;
+using Argus.Localization;
 using Argus.Options;
 using Argus.Services;
 using Argus.ViewModels.Setup;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RentADeveloper.ResXLocalization;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
 
@@ -31,7 +33,7 @@ public partial class HomeViewModel(
     public partial DcsBiosState State { get; set; } = DcsBiosState.Checking;
 
     [ObservableProperty]
-    public partial string Version { get; set; } = "";
+    public partial ResourceKey Version { get; set; }
 
     public bool IsUpdatesChecking => UpdatesState == UpdatesState.Checking;
 
@@ -52,8 +54,10 @@ public partial class HomeViewModel(
 
     public bool CanRetryUpdate => IsUpdateFailed && _updateError is { CanRetry: true };
 
-    public string UpdateLabel =>
-        _installed is { Type: VersionType.Stable } ? "Update DCS-BIOS" : "Replace DCS-BIOS";
+    public ResourceKey UpdateLabel =>
+        _installed is { Type: VersionType.Stable }
+            ? CommonKeys.Bios_Update
+            : CommonKeys.Bios_Replace;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
@@ -68,14 +72,17 @@ public partial class HomeViewModel(
     public partial UpdatesState UpdatesState { get; set; } = UpdatesState.Checking;
 
     [ObservableProperty]
-    public partial string UpdatesTitle { get; set; } = "Checking for updates";
+    public partial ResourceKey UpdatesTitle { get; set; } = HomeKeys.Updates_Checking_Title;
 
     [ObservableProperty]
-    public partial string UpdatesText { get; set; } =
-        "Argus is asking GitHub for the latest DCS-BIOS release.";
+    public partial ResourceKey UpdatesText { get; set; } = CommonKeys.Bios_Checking;
 
     [ObservableProperty]
-    public partial string ProgressLabel { get; set; } = "";
+    public partial ResourceKey ProgressLabel { get; set; }
+
+    public string? LatestVersion => _release?.TagName;
+
+    public string? InstalledVersion => VersionName.Text(_installed);
 
     private GithubReleaseResponse? _release;
     private BiosVersion? _installed;
@@ -91,7 +98,7 @@ public partial class HomeViewModel(
         OnPropertyChanged(nameof(Location));
         if (options.ApplicationOptions.Bios.DcsBiosPath is not { } path)
         {
-            Show(DcsBiosState.NotFound, "Not installed");
+            Show(DcsBiosState.NotFound, HomeKeys.Status_NotInstalled);
             _isInstalled = false;
             _installed = null;
             RefreshUpdates();
@@ -103,14 +110,14 @@ public partial class HomeViewModel(
         switch (current.Status)
         {
             case CurrentVersionStatus.Success:
-                Show(DcsBiosState.Installed, VersionText(current.Data));
+                Show(DcsBiosState.Installed, VersionName.Key(current.Data));
                 break;
             case CurrentVersionStatus.ConfigFileNotFound:
-                Show(DcsBiosState.NotFound, "Not installed");
+                Show(DcsBiosState.NotFound, HomeKeys.Status_NotInstalled);
                 break;
             case CurrentVersionStatus.VersionLineNotFound:
             case CurrentVersionStatus.InvalidVersion:
-                Show(DcsBiosState.Installed, "Unknown version");
+                Show(DcsBiosState.Installed, CommonKeys.Bios_Version_Unknown);
                 break;
         }
 
@@ -134,26 +141,25 @@ public partial class HomeViewModel(
     [RelayCommand]
     private async Task Update()
     {
-        var version = _release!.TagName;
         _updateError = null;
         _isUpdating = true;
-        ProgressLabel = $"Downloading DCS-BIOS {version}";
+        ProgressLabel = CommonKeys.Bios_Downloading;
         RefreshUpdates();
 
-        var download = await installer.Download(_release);
+        var download = await installer.Download(_release!);
         if (download is not { Status: DownloadStatus.Success, Data: { } downloadPath })
         {
             FailUpdate(
                 download.Status switch
                 {
                     DownloadStatus.AssetNotFound => new UpdateError(
-                        "This release can't be installed",
-                        $"DCS-BIOS {version} on GitHub has no file Argus can install. Try again later, or install it manually from the releases page.",
+                        CommonKeys.Error_NoFile_Title,
+                        CommonKeys.Error_NoFile_Text,
                         false
                     ),
                     _ => new UpdateError(
-                        "The download failed",
-                        $"Argus couldn't download DCS-BIOS {version} from GitHub. Check your internet connection and try again.",
+                        CommonKeys.Error_Download_Title,
+                        CommonKeys.Error_Download_Text,
                         true
                     ),
                 }
@@ -161,7 +167,7 @@ public partial class HomeViewModel(
             return;
         }
 
-        ProgressLabel = $"Installing DCS-BIOS {version}";
+        ProgressLabel = CommonKeys.Bios_Installing;
         var status = await installer.Install(downloadPath, Location!);
         if (status == InstallStatus.Success)
         {
@@ -174,13 +180,13 @@ public partial class HomeViewModel(
             status switch
             {
                 InstallStatus.InvalidExportLuaFormat => new UpdateError(
-                    "Export.lua needs a fix",
-                    "Argus can't find where the DCS-BIOS lines end in Scripts\\Export.lua. Add the line \"-- @DCS-BIOS end@\" after them and try again.",
+                    CommonKeys.Error_ExportLua_Title,
+                    CommonKeys.Error_ExportLua_Text,
                     true
                 ),
                 _ => new UpdateError(
-                    "The install didn't finish",
-                    "Argus couldn't install DCS-BIOS in your DCS folder. Close DCS and try again.",
+                    CommonKeys.Error_Install_Title,
+                    CommonKeys.Error_Install_Text,
                     true
                 ),
             }
@@ -193,7 +199,7 @@ public partial class HomeViewModel(
         return folderService.OpenFolder(Location!);
     }
 
-    private void Show(DcsBiosState state, string version)
+    private void Show(DcsBiosState state, ResourceKey version)
     {
         Version = version;
         State = state;
@@ -213,16 +219,16 @@ public partial class HomeViewModel(
         {
             ShowUpdates(
                 UpdatesState.NotInstalled,
-                "DCS-BIOS is not installed",
-                "Install it with setup to get updates."
+                CommonKeys.Bios_NotInstalled,
+                HomeKeys.Updates_NotInstalled_Text
             );
         }
         else if (_isUpdating)
         {
             ShowUpdates(
                 UpdatesState.Updating,
-                "Updating DCS-BIOS",
-                "This takes a few seconds. Keep DCS closed until it is done."
+                HomeKeys.Updates_Updating_Title,
+                CommonKeys.Bios_KeepDcsClosed
             );
         }
         else if (_updateError is { } error)
@@ -233,24 +239,24 @@ public partial class HomeViewModel(
         {
             ShowUpdates(
                 UpdatesState.Checking,
-                "Checking for updates",
-                "Argus is asking GitHub for the latest DCS-BIOS release."
+                HomeKeys.Updates_Checking_Title,
+                CommonKeys.Bios_Checking
             );
         }
         else if (!_hasChecked)
         {
             ShowUpdates(
                 UpdatesState.NotChecked,
-                "Updates aren't checked automatically",
-                "Check now, or turn on automatic checks in Settings."
+                HomeKeys.Updates_NotChecked_Title,
+                HomeKeys.Updates_NotChecked_Text
             );
         }
         else if (update.Status == UpdateResponse.UpdateStatus.UnableToFetchLatestVersion)
         {
             ShowUpdates(
                 UpdatesState.Failed,
-                "Couldn't reach GitHub",
-                "Argus couldn't get the latest DCS-BIOS release. Check your internet connection and try again."
+                CommonKeys.Error_GitHub_Title,
+                CommonKeys.Error_GitHub_Text
             );
         }
         else if (
@@ -260,28 +266,27 @@ public partial class HomeViewModel(
         {
             ShowUpdates(
                 UpdatesState.UpToDate,
-                $"DCS-BIOS v{update.LatestVersion} is the latest version",
-                "You have the latest release installed."
+                HomeKeys.Updates_UpToDate_Title,
+                HomeKeys.Updates_UpToDate_Text
             );
         }
         else
         {
             ShowUpdates(
                 UpdatesState.Available,
-                $"DCS-BIOS v{update.LatestVersion} is available",
+                HomeKeys.Updates_Available_Title,
                 _installed switch
                 {
-                    { Type: VersionType.Stable } => $"You have v{_installed.Version} installed.",
-                    { Type: VersionType.Nightly } =>
-                        $"You have nightly v{_installed.Version} installed.",
-                    { Type: VersionType.Local } => "You have a local build installed.",
-                    _ => "Argus can't read which version you have.",
+                    { Type: VersionType.Stable } => HomeKeys.Updates_Available_Stable,
+                    { Type: VersionType.Nightly } => HomeKeys.Updates_Available_Nightly,
+                    { Type: VersionType.Local } => HomeKeys.Updates_Available_Local,
+                    _ => HomeKeys.Updates_Available_Unknown,
                 }
             );
         }
     }
 
-    private void ShowUpdates(UpdatesState state, string title, string text)
+    private void ShowUpdates(UpdatesState state, ResourceKey title, ResourceKey text)
     {
         UpdatesTitle = title;
         UpdatesText = text;
@@ -289,17 +294,8 @@ public partial class HomeViewModel(
         OnPropertyChanged(nameof(CanRetryUpdate));
         OnPropertyChanged(nameof(CanCheck));
         OnPropertyChanged(nameof(UpdateLabel));
-    }
-
-    private static string VersionText(BiosVersion? version)
-    {
-        return version switch
-        {
-            { Type: VersionType.Stable } => $"v{version.Version}",
-            { Type: VersionType.Nightly } => $"Nightly v{version.Version}",
-            { Type: VersionType.Local } => "Local build",
-            _ => "Unknown version",
-        };
+        OnPropertyChanged(nameof(LatestVersion));
+        OnPropertyChanged(nameof(InstalledVersion));
     }
 }
 
@@ -322,4 +318,4 @@ public enum UpdatesState
     UpdateFailed,
 }
 
-public record UpdateError(string Title, string Text, bool CanRetry);
+public record UpdateError(ResourceKey Title, ResourceKey Text, bool CanRetry);

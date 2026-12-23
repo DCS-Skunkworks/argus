@@ -3,6 +3,8 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels.Setup"
   xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.Setup.SetupReadyView"
   x:DataType="vm:SetupReadyViewModel"
 >
@@ -22,10 +24,10 @@
       />
     </Border>
     <StackPanel Spacing="8">
-      <TextBlock Classes="page-title" Text="You're all set" />
+      <TextBlock Classes="page-title" Text="{l:Localize {x:Static res:SetupKeys.Ready_Title}}" />
       <TextBlock
         Classes="text"
-        Text="{Binding Text}"
+        Text="{l:Localize {x:Static res:SetupKeys.Ready_Text}}"
         TextWrapping="Wrap"
         Foreground="{DynamicResource ColorTextBody}"
       />
@@ -33,11 +35,20 @@
     <Border Classes="card">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
         <StackPanel Spacing="4">
-          <TextBlock
-            Classes="label"
-            Text="{Binding Name}"
-            Foreground="{DynamicResource ColorTextPrimary}"
-          />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock
+              Classes="label"
+              Text="DCS-BIOS"
+              Foreground="{DynamicResource ColorTextPrimary}"
+            />
+            <TextBlock Classes="code" FontSize="13">
+              <TextBlock.Text>
+                <l:Localize Key="{Binding VersionKey}">
+                  <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                </l:Localize>
+              </TextBlock.Text>
+            </TextBlock>
+          </StackPanel>
           <TextBlock
             Classes="code"
             FontSize="13"
@@ -48,7 +59,7 @@
         </StackPanel>
         <StackPanel Grid.Column="1" Classes="status success" VerticalAlignment="Center">
           <Ellipse />
-          <TextBlock Text="Installed" />
+          <TextBlock Text="{l:Localize {x:Static res:CommonKeys.Bios_Installed}}" />
         </StackPanel>
       </Grid>
     </Border>

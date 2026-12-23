@@ -4,6 +4,8 @@
   xmlns:vm="using:Argus.ViewModels.Setup"
   xmlns:ui="using:Argus.Styles"
   xmlns:svg="using:Avalonia.Svg.Skia"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.Setup.SetupView"
   x:DataType="vm:SetupViewModel"
 >
@@ -23,10 +25,13 @@
             Stretch="Uniform"
           />
           <StackPanel Spacing="8">
-            <TextBlock Classes="page-title" Text="Welcome to Argus" />
+            <TextBlock
+              Classes="page-title"
+              Text="{l:Localize {x:Static res:SetupKeys.Welcome_Title}}"
+            />
             <TextBlock
               Classes="text"
-              Text="Argus installs DCS-BIOS and keeps it up to date. Setup takes about a minute: first Argus finds your DCS folder, then it installs DCS-BIOS there."
+              Text="{l:Localize {x:Static res:SetupKeys.Welcome_Text}}"
               TextWrapping="Wrap"
               Foreground="{DynamicResource ColorTextBody}"
             />
@@ -45,7 +50,7 @@
     >
       <Grid ColumnDefinitions="Auto,*">
         <ui:AppButton
-          Content="Back"
+          Content="{l:Localize {x:Static res:CommonKeys.Action_Back}}"
           Command="{Binding BackCommand}"
           IsVisible="{Binding CanGoBack}"
         />
@@ -56,19 +61,19 @@
           HorizontalAlignment="Right"
         >
           <ui:AppButton
-            Content="Cancel"
+            Content="{l:Localize {x:Static res:CommonKeys.Action_Cancel}}"
             Command="{Binding CancelCommand}"
             IsVisible="{Binding CanCancel}"
           />
           <ui:AppButton
             Classes="primary"
-            Content="Get started"
+            Content="{l:Localize {x:Static res:SetupKeys.Footer_Start}}"
             Command="{Binding GetStartedCommand}"
             IsVisible="{Binding IsWelcome}"
           />
           <ui:AppButton
             Classes="primary"
-            Content="Continue"
+            Content="{l:Localize {x:Static res:CommonKeys.Action_Continue}}"
             Command="{Binding ContinueCommand}"
             IsEnabled="{Binding FindDcs.Selected, Converter={x:Static ObjectConverters.IsNotNull}}"
             IsVisible="{Binding IsFindDcs}"
@@ -76,20 +81,20 @@
           <StackPanel Orientation="Horizontal" IsVisible="{Binding IsInstall}">
             <ui:AppButton
               Classes="primary"
-              Content="Continue"
+              Content="{l:Localize {x:Static res:CommonKeys.Action_Continue}}"
               IsEnabled="False"
               IsVisible="{Binding Install.IsContinueDisabled}"
             />
             <ui:AppButton
               Classes="primary"
-              Content="Install DCS-BIOS"
+              Content="{l:Localize {x:Static res:SetupKeys.Install_Title}}"
               IconPath="/Assets/Icons/download.svg"
               Command="{Binding InstallDcsBiosCommand}"
               IsVisible="{Binding Install.IsConfirm}"
             />
             <ui:AppButton
               Classes="primary"
-              Content="{Binding Install.Selected?.ButtonText}"
+              Content="{l:Localize {Binding Install.Selected?.ButtonText}}"
               IconPath="{Binding Install.Selected?.ButtonIcon}"
               Command="{Binding InstallDcsBiosCommand}"
               IsVisible="{Binding Install.IsAlreadyInstalled}"
@@ -97,7 +102,7 @@
           </StackPanel>
           <ui:AppButton
             Classes="primary"
-            Content="Open Argus"
+            Content="{l:Localize {x:Static res:SetupKeys.Footer_Open}}"
             Command="{Binding OpenArgusCommand}"
             IsVisible="{Binding IsReady}"
           />

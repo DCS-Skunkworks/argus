@@ -25,7 +25,7 @@
         <value>Your settings were reset</value>
     </data>
     <data name="ResetAlert_Text" xml:space="preserve">
-        <value>An error occured reading your settings file. Choose your DCS folder again.</value>
+        <value>An error occurred reading your settings file. Choose your DCS folder again.</value>
     </data>
     <data name="ResetAlert_Open" xml:space="preserve">
         <value>Open settings</value>

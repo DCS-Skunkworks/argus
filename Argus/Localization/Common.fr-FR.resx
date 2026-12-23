@@ -6,4 +6,82 @@
     <data name="DcsFolder_Pick" xml:space="preserve">
         <value>Sélectionnez votre dossier DCS dans Parties enregistrées</value>
     </data>
+    <data name="Action_Back" xml:space="preserve">
+        <value>Retour</value>
+    </data>
+    <data name="Action_Cancel" xml:space="preserve">
+        <value>Annuler</value>
+    </data>
+    <data name="Action_Continue" xml:space="preserve">
+        <value>Continuer</value>
+    </data>
+    <data name="Action_Retry" xml:space="preserve">
+        <value>Réessayer</value>
+    </data>
+    <data name="Bios_Installed" xml:space="preserve">
+        <value>Installé</value>
+    </data>
+    <data name="Bios_NotInstalled" xml:space="preserve">
+        <value>DCS-BIOS n'est pas installé</value>
+    </data>
+    <data name="Bios_Update" xml:space="preserve">
+        <value>Mettre à jour DCS-BIOS</value>
+    </data>
+    <data name="Bios_Replace" xml:space="preserve">
+        <value>Remplacer DCS-BIOS</value>
+    </data>
+    <data name="Bios_Checking" xml:space="preserve">
+        <value>Recherche la dernière version de DCS-BIOS sur GitHub.</value>
+    </data>
+    <data name="Bios_Downloading" xml:space="preserve">
+        <value>Téléchargement de DCS-BIOS {latestVersion}</value>
+    </data>
+    <data name="Bios_Installing" xml:space="preserve">
+        <value>Installation de DCS-BIOS {latestVersion}</value>
+    </data>
+    <data name="Bios_KeepDcsClosed" xml:space="preserve">
+        <value>Cela prend quelques secondes. Ne lancez pas DCS avant la fin.</value>
+    </data>
+    <data name="Error_GitHub_Title" xml:space="preserve">
+        <value>Impossible de joindre GitHub</value>
+    </data>
+    <data name="Error_GitHub_Text" xml:space="preserve">
+        <value>Une erreur est survenue lors de la recherche de la dernière version de DCS-BIOS. Vérifiez votre connexion internet et réessayez.</value>
+    </data>
+    <data name="Error_NoFile_Title" xml:space="preserve">
+        <value>Cette version ne peut pas être installée</value>
+    </data>
+    <data name="Error_NoFile_Text" xml:space="preserve">
+        <value>DCS-BIOS {latestVersion} n'a aucun fichier à installer sur GitHub. Réessayez plus tard ou installez-le manuellement depuis la page des versions.</value>
+    </data>
+    <data name="Error_Download_Title" xml:space="preserve">
+        <value>Le téléchargement a échoué</value>
+    </data>
+    <data name="Error_Download_Text" xml:space="preserve">
+        <value>Une erreur est survenue en téléchargeant DCS-BIOS {latestVersion} depuis GitHub. Vérifiez votre connexion internet et réessayez.</value>
+    </data>
+    <data name="Error_ExportLua_Title" xml:space="preserve">
+        <value>Export.lua doit être corrigé</value>
+    </data>
+    <data name="Error_ExportLua_Text" xml:space="preserve">
+        <value>La fin des lignes de DCS-BIOS est introuvable dans Scripts\Export.lua. Ajoutez la ligne "-- @DCS-BIOS end@" après celles-ci et réessayez.</value>
+    </data>
+    <data name="Error_Install_Title" xml:space="preserve">
+        <value>L'installation a échoué</value>
+    </data>
+    <data name="Error_Install_Text" xml:space="preserve">
+        <value>Une erreur est survenue lors de l'installation de DCS-BIOS dans votre dossier DCS. Fermez DCS et réessayez.</value>
+    </data>
+    <data name="Bios_Version_Stable" xml:space="preserve">
+        <value>{installedVersion}</value>
+    </data>
+    <data name="Bios_Version_Nightly" xml:space="preserve">
+        <value>Nightly {installedVersion}</value>
+    </data>
+    <data name="Bios_Version_Local" xml:space="preserve">
+        <value>Version locale</value>
+    </data>
+    <data name="Bios_Version_Unknown" xml:space="preserve">
+        <value>Version inconnue</value>
+    </data>
 </root>
