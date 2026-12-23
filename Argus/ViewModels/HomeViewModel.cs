@@ -9,7 +9,7 @@ using Services.Bios.Installer.Github;
 
 namespace Argus.ViewModels;
 
-public partial class OverviewViewModel(
+public partial class HomeViewModel(
     IOptions options,
     IBiosInstallerService installer,
     IFolderService folderService,

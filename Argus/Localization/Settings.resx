@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <data name="Page_Title" xml:space="preserve">
+        <value>Settings</value>
+    </data>
+    <data name="Folder_Label" xml:space="preserve">
+        <value>DCS folder</value>
+    </data>
+    <data name="Folder_Text" xml:space="preserve">
+        <value>DCS folder where DCS-BIOS will be installed and configured.</value>
+    </data>
+    <data name="Folder_Browse" xml:space="preserve">
+        <value>Browse</value>
+    </data>
+    <data name="Setup_Label" xml:space="preserve">
+        <value>Setup</value>
+    </data>
+    <data name="Setup_Text" xml:space="preserve">
+        <value>Set up the app from scratch and reinstall DCS-BIOS.</value>
+    </data>
+    <data name="Setup_Run" xml:space="preserve">
+        <value>Run setup</value>
+    </data>
+    <data name="Updates_Title" xml:space="preserve">
+        <value>Updates</value>
+    </data>
+    <data name="Updates_Auto_Label" xml:space="preserve">
+        <value>Check for updates automatically</value>
+    </data>
+    <data name="Updates_Auto_Text" xml:space="preserve">
+        <value>Argus checks when it starts.</value>
+    </data>
+    <data name="Appearance_Title" xml:space="preserve">
+        <value>Appearance</value>
+    </data>
+    <data name="Theme_Label" xml:space="preserve">
+        <value>Theme</value>
+    </data>
+    <data name="Theme_Text" xml:space="preserve">
+        <value>Follow the default set by the system or pick one.</value>
+    </data>
+    <data name="Theme_System" xml:space="preserve">
+        <value>System</value>
+    </data>
+    <data name="Theme_Light" xml:space="preserve">
+        <value>Light</value>
+    </data>
+    <data name="Theme_Dark" xml:space="preserve">
+        <value>Dark</value>
+    </data>
+    <data name="Language_Label" xml:space="preserve">
+        <value>Language</value>
+    </data>
+    <data name="Language_Text" xml:space="preserve">
+        <value>App display language.</value>
+    </data>
+</root>

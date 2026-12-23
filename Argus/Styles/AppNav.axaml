@@ -2,6 +2,8 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
 >
   <ControlTheme x:Key="{x:Type ui:AppNav}" TargetType="ui:AppNav">
     <Setter Property="SelectionMode" Value="Single,AlwaysSelected" />
@@ -44,7 +46,7 @@
           >
             <DockPanel>
               <Border x:Name="PART_Pill" Classes="pill" DockPanel.Dock="Right" IsVisible="False">
-                <TextBlock Text="Soon" />
+                <TextBlock Text="{l:Localize {x:Static res:ShellKeys.Nav_Soon}}" />
               </Border>
               <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <ui:AppIcon Width="16" Height="16" Path="{TemplateBinding IconPath}" />

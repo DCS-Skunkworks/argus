@@ -4,11 +4,14 @@
   xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
   xmlns:options="using:Argus.Options"
+  xmlns:services="using:Argus.Services"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.SettingsView"
   x:DataType="vm:SettingsViewModel"
 >
   <StackPanel Classes="page">
-    <TextBlock Classes="page-title" Text="Settings" />
+    <TextBlock Classes="page-title" Text="{l:Localize {x:Static res:SettingsKeys.Page_Title}}" />
     <Grid>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="896" />
@@ -27,10 +30,13 @@
             </StackPanel>
             <Grid ColumnDefinitions="2*,3*" ColumnSpacing="32" Margin="0,16">
               <StackPanel Spacing="4" VerticalAlignment="Center">
-                <TextBlock Classes="label" Text="DCS Saved Games folder" />
+                <TextBlock
+                  Classes="label"
+                  Text="{l:Localize {x:Static res:SettingsKeys.Folder_Label}}"
+                />
                 <TextBlock
                   Classes="small"
-                  Text="Argus installs and checks DCS-BIOS in this folder's Scripts folder."
+                  Text="{l:Localize {x:Static res:SettingsKeys.Folder_Text}}"
                   TextWrapping="Wrap"
                   Foreground="{DynamicResource ColorTextMuted}"
                 />
@@ -46,11 +52,11 @@
                   IsReadOnly="True"
                   Text="{Binding Bios.DcsPath, Mode=OneWay}"
                   IconPath="/Assets/Icons/folder-open.svg"
-                  AutomationProperties.Name="DCS Saved Games folder"
+                  AutomationProperties.Name="{l:Localize {x:Static res:SettingsKeys.Folder_Label}}"
                 />
                 <ui:AppButton
                   Grid.Column="1"
-                  Content="Browse"
+                  Content="{l:Localize {x:Static res:SettingsKeys.Folder_Browse}}"
                   IconPath="/Assets/Icons/folder-open.svg"
                   Command="{Binding BrowseCommand}"
                 />
@@ -59,10 +65,13 @@
             <Border BorderBrush="{DynamicResource ColorBorderSubtle}" BorderThickness="0,1,0,0">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
                 <StackPanel Spacing="4" VerticalAlignment="Center">
-                  <TextBlock Classes="label" Text="Setup" />
+                  <TextBlock
+                    Classes="label"
+                    Text="{l:Localize {x:Static res:SettingsKeys.Setup_Label}}"
+                  />
                   <TextBlock
                     Classes="small"
-                    Text="Choose your DCS folder and install DCS-BIOS again, step by step."
+                    Text="{l:Localize {x:Static res:SettingsKeys.Setup_Text}}"
                     TextWrapping="Wrap"
                     Foreground="{DynamicResource ColorTextMuted}"
                   />
@@ -70,7 +79,7 @@
                 <ui:AppButton
                   Grid.Column="1"
                   VerticalAlignment="Center"
-                  Content="Run setup"
+                  Content="{l:Localize {x:Static res:SettingsKeys.Setup_Run}}"
                   Command="{Binding Setup.OpenCommand}"
                 />
               </Grid>
@@ -86,14 +95,20 @@
                 Path="/Assets/Icons/refresh-cw.svg"
                 TextElement.Foreground="{DynamicResource ColorTextLink}"
               />
-              <TextBlock Classes="h3" Text="Updates" />
+              <TextBlock
+                Classes="h3"
+                Text="{l:Localize {x:Static res:SettingsKeys.Updates_Title}}"
+              />
             </StackPanel>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
               <StackPanel Spacing="4" VerticalAlignment="Center">
-                <TextBlock Classes="label" Text="Check for updates automatically" />
+                <TextBlock
+                  Classes="label"
+                  Text="{l:Localize {x:Static res:SettingsKeys.Updates_Auto_Label}}"
+                />
                 <TextBlock
                   Classes="small"
-                  Text="Argus checks when it starts."
+                  Text="{l:Localize {x:Static res:SettingsKeys.Updates_Auto_Text}}"
                   Foreground="{DynamicResource ColorTextMuted}"
                 />
               </StackPanel>
@@ -101,7 +116,7 @@
                 Grid.Column="1"
                 VerticalAlignment="Center"
                 IsChecked="{Binding CheckForUpdates}"
-                AutomationProperties.Name="Check for updates automatically"
+                AutomationProperties.Name="{l:Localize {x:Static res:SettingsKeys.Updates_Auto_Label}}"
               />
             </Grid>
           </StackPanel>
@@ -115,14 +130,20 @@
                 Path="/Assets/Icons/settings.svg"
                 TextElement.Foreground="{DynamicResource ColorTextLink}"
               />
-              <TextBlock Classes="h3" Text="Appearance" />
+              <TextBlock
+                Classes="h3"
+                Text="{l:Localize {x:Static res:SettingsKeys.Appearance_Title}}"
+              />
             </StackPanel>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
               <StackPanel Spacing="4" VerticalAlignment="Center">
-                <TextBlock Classes="label" Text="Theme" />
+                <TextBlock
+                  Classes="label"
+                  Text="{l:Localize {x:Static res:SettingsKeys.Theme_Label}}"
+                />
                 <TextBlock
                   Classes="small"
-                  Text="Follow the system or pick one."
+                  Text="{l:Localize {x:Static res:SettingsKeys.Theme_Text}}"
                   Foreground="{DynamicResource ColorTextMuted}"
                 />
               </StackPanel>
@@ -132,11 +153,45 @@
                 SelectedValue="{Binding Theme}"
                 SelectedValueBinding="{Binding Tag, x:DataType=ListBoxItem}"
               >
-                <ListBoxItem Content="System" Tag="{x:Static options:Theme.System}" />
-                <ListBoxItem Content="Light" Tag="{x:Static options:Theme.Light}" />
-                <ListBoxItem Content="Dark" Tag="{x:Static options:Theme.Dark}" />
+                <ListBoxItem
+                  Content="{l:Localize {x:Static res:SettingsKeys.Theme_System}}"
+                  Tag="{x:Static options:Theme.System}"
+                />
+                <ListBoxItem
+                  Content="{l:Localize {x:Static res:SettingsKeys.Theme_Light}}"
+                  Tag="{x:Static options:Theme.Light}"
+                />
+                <ListBoxItem
+                  Content="{l:Localize {x:Static res:SettingsKeys.Theme_Dark}}"
+                  Tag="{x:Static options:Theme.Dark}"
+                />
               </ui:AppTabs>
             </Grid>
+            <Border BorderBrush="{DynamicResource ColorBorderSubtle}" BorderThickness="0,1,0,0">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock
+                    Classes="label"
+                    Text="{l:Localize {x:Static res:SettingsKeys.Language_Label}}"
+                  />
+                  <TextBlock
+                    Classes="small"
+                    Text="{l:Localize {x:Static res:SettingsKeys.Language_Text}}"
+                    TextWrapping="Wrap"
+                    Foreground="{DynamicResource ColorTextMuted}"
+                  />
+                </StackPanel>
+                <ui:AppSelect
+                  Grid.Column="1"
+                  Width="200"
+                  VerticalAlignment="Center"
+                  ItemsSource="{Binding Languages}"
+                  SelectedItem="{Binding Language}"
+                  DisplayMemberBinding="{Binding Name, x:DataType=services:Language}"
+                  AutomationProperties.Name="{l:Localize {x:Static res:SettingsKeys.Language_Label}}"
+                />
+              </Grid>
+            </Border>
           </StackPanel>
         </Border>
       </StackPanel>

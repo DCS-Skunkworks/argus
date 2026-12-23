@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
+using RentADeveloper.ResXLocalization;
 
 namespace Argus.Services;
 
@@ -15,7 +16,7 @@ public class FolderService : IFolderService
             Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime
         )?.MainWindow;
 
-    public async Task<string?> PickFolder(string title)
+    public async Task<string?> PickFolder(ResourceKey title)
     {
         if (MainWindow is not { } window)
         {
@@ -23,7 +24,7 @@ public class FolderService : IFolderService
         }
 
         var folders = await window.StorageProvider.OpenFolderPickerAsync(
-            new FolderPickerOpenOptions { Title = title }
+            new FolderPickerOpenOptions { Title = Localizer.Current.Get(title) }
         );
         return folders.FirstOrDefault()?.TryGetLocalPath();
     }

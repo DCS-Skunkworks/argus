@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace Argus.Views;
 
-public partial class OverviewView : UserControl
+public partial class HomeView : UserControl
 {
-    public OverviewView()
+    public HomeView()
     {
         InitializeComponent();
     }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Argus.Localization;
 using Argus.Options.Bios;
 using Argus.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -84,7 +85,7 @@ public partial class SetupFindDcsViewModel(
     [RelayCommand]
     private async Task ChooseFolder()
     {
-        var path = await folderService.PickFolder("Choose your DCS Saved Games folder");
+        var path = await folderService.PickFolder(CommonKeys.DcsFolder_Pick);
         if (path is null)
         {
             return;

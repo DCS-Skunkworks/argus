@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <data name="Nav_Home" xml:space="preserve">
+        <value>Accueil</value>
+    </data>
+    <data name="Nav_Inspector" xml:space="preserve">
+        <value>Inspecteur</value>
+    </data>
+    <data name="Nav_Settings" xml:space="preserve">
+        <value>Paramètres</value>
+    </data>
+    <data name="Nav_Soon" xml:space="preserve">
+        <value>Bientôt</value>
+    </data>
+    <data name="Steps_FindDcs" xml:space="preserve">
+        <value>Trouver DCS</value>
+    </data>
+    <data name="Steps_Install" xml:space="preserve">
+        <value>Installer DCS-BIOS</value>
+    </data>
+    <data name="Steps_Ready" xml:space="preserve">
+        <value>Prêt</value>
+    </data>
+    <data name="ResetAlert_Title" xml:space="preserve">
+        <value>Vos paramètres ont été réinitialisés</value>
+    </data>
+    <data name="ResetAlert_Text" xml:space="preserve">
+        <value>Erreur lors de la lecture de vos paramètres. Veuillez sélectionner à nouveau votre dossier DCS.</value>
+    </data>
+    <data name="ResetAlert_Open" xml:space="preserve">
+        <value>Ouvrir les paramètres</value>
+    </data>
+</root>

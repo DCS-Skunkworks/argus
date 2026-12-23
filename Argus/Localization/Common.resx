@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <data name="Alert_Dismiss" xml:space="preserve">
+        <value>Dismiss</value>
+    </data>
+    <data name="DcsFolder_Pick" xml:space="preserve">
+        <value>Choose your DCS Saved Games folder</value>
+    </data>
+</root>

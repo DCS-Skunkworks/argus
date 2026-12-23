@@ -1,8 +1,6 @@
 using System;
-using System.Globalization;
 using System.IO.Abstractions;
 using System.Threading.Tasks;
-using Argus.Localization;
 using Argus.Options;
 using Argus.Services;
 using Argus.ViewModels;
@@ -13,7 +11,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using RentADeveloper.ResXLocalization;
 using Serilog;
 using Services.Bios.Client;
 using Services.Bios.Installer;
@@ -32,10 +29,6 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        // todo: system culture with fallback?
-        Localizer.Current.RegisterResourceManager(ResourcesKeys.ResourceManager);
-        Localizer.Current.CurrentCulture = new CultureInfo("en");
-
         var collection = new ServiceCollection();
 
         var fs = new RealFileSystem();
@@ -60,7 +53,7 @@ public partial class App : Application
 
         // view models
         collection.AddTransient<MainViewModel>();
-        collection.AddSingleton<OverviewViewModel>();
+        collection.AddSingleton<HomeViewModel>();
         collection.AddSingleton<SettingsViewModel>();
         collection.AddSingleton<SetupViewModel>();
         collection.AddSingleton<SetupFindDcsViewModel>();
@@ -69,6 +62,7 @@ public partial class App : Application
 
         // ui services
         collection.AddSingleton<IThemeService, ThemeService>();
+        collection.AddSingleton<ILanguageService, LanguageService>();
         collection.AddSingleton<IFolderService, FolderService>();
 
         // services
@@ -97,6 +91,9 @@ public partial class App : Application
         services
             .GetRequiredService<IThemeService>()
             .Apply(services.GetRequiredService<IOptions>().ApplicationOptions.Theme);
+        services
+            .GetRequiredService<ILanguageService>()
+            .Apply(services.GetRequiredService<IOptions>().ApplicationOptions.Language);
 
         var viewModel = services.GetRequiredService<MainViewModel>();
 

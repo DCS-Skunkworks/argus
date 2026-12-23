@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <data name="Alert_Dismiss" xml:space="preserve">
+        <value>Fermer</value>
+    </data>
+    <data name="DcsFolder_Pick" xml:space="preserve">
+        <value>Sélectionnez votre dossier DCS dans Parties enregistrées</value>
+    </data>
+</root>

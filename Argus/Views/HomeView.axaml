@@ -3,11 +3,11 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
-  x:Class="Argus.Views.OverviewView"
-  x:DataType="vm:OverviewViewModel"
+  x:Class="Argus.Views.HomeView"
+  x:DataType="vm:HomeViewModel"
 >
   <StackPanel Classes="page">
-    <TextBlock Classes="page-title" Text="Overview" />
+    <TextBlock Classes="page-title" Text="Home" />
     <Grid>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="896" />

@@ -40,15 +40,19 @@
             Number="1"
             Classes.current="{Binding Setup.IsFindDcs}"
             Classes.done="{Binding Setup.IsFindDcsDone}"
-            Content="Find DCS"
+            Content="{l:Localize {x:Static res:ShellKeys.Steps_FindDcs}}"
           />
           <ui:AppStep
             Number="2"
             Classes.current="{Binding Setup.IsInstall}"
             Classes.done="{Binding Setup.IsReady}"
-            Content="Install DCS-BIOS"
+            Content="{l:Localize {x:Static res:ShellKeys.Steps_Install}}"
           />
-          <ui:AppStep Number="3" Classes.current="{Binding Setup.IsReady}" Content="Ready" />
+          <ui:AppStep
+            Number="3"
+            Classes.current="{Binding Setup.IsReady}"
+            Content="{l:Localize {x:Static res:ShellKeys.Steps_Ready}}"
+          />
         </StackPanel>
         <ui:AppNav
           IsVisible="{Binding !Setup.IsOpen}"
@@ -56,17 +60,17 @@
           SelectedValueBinding="{Binding Page, x:DataType=ui:AppNavItem}"
         >
           <ui:AppNavItem
-            Content="{l:Localize {x:Static res:ResourcesKeys.Nav_Overview}}"
+            Content="{l:Localize {x:Static res:ShellKeys.Nav_Home}}"
             IconPath="/Assets/Icons/layout-dashboard.svg"
-            Page="{Binding Overview}"
+            Page="{Binding Home}"
           />
           <ui:AppNavItem
-            Content="Inspector"
+            Content="{l:Localize {x:Static res:ShellKeys.Nav_Inspector}}"
             IconPath="/Assets/Icons/scan-search.svg"
             IsEnabled="False"
           />
           <ui:AppNavItem
-            Content="Settings"
+            Content="{l:Localize {x:Static res:ShellKeys.Nav_Settings}}"
             IconPath="/Assets/Icons/settings.svg"
             Page="{Binding Settings}"
           />
@@ -81,13 +85,13 @@
             <ColumnDefinition Width="*" MaxWidth="896" />
           </Grid.ColumnDefinitions>
           <ui:AppAlert
-            Title="Your settings were reset"
-            Message="Argus couldn't read your settings file. Choose your DCS folder again."
+            Title="{l:Localize {x:Static res:ShellKeys.ResetAlert_Title}}"
+            Message="{l:Localize {x:Static res:ShellKeys.ResetAlert_Text}}"
             DismissCommand="{Binding DismissResetAlertCommand}"
           >
             <ui:AppButton
               Classes="warning"
-              Content="Open settings"
+              Content="{l:Localize {x:Static res:ShellKeys.ResetAlert_Open}}"
               Command="{Binding OpenSettingsCommand}"
             />
           </ui:AppAlert>

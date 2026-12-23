@@ -2,6 +2,8 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
 >
   <ControlTheme x:Key="AppAlertDismiss" TargetType="Button">
     <Setter Property="Width" Value="32" />
@@ -75,8 +77,8 @@
               VerticalAlignment="Top"
               Command="{TemplateBinding DismissCommand}"
               IsVisible="{TemplateBinding DismissCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
-              ToolTip.Tip="Dismiss"
-              AutomationProperties.Name="Dismiss"
+              ToolTip.Tip="{l:Localize {x:Static res:CommonKeys.Alert_Dismiss}}"
+              AutomationProperties.Name="{l:Localize {x:Static res:CommonKeys.Alert_Dismiss}}"
             />
           </Grid>
         </Border>

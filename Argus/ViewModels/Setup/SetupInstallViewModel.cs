@@ -232,7 +232,7 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
                 _ => "Keep the current version",
             },
             IsOlder
-                ? "Argus leaves the folder as it is and shows the update on the Overview page."
+                ? "Argus leaves the folder as it is and shows the update on the Home page."
                 : "Argus leaves the folder as it is.",
             false,
             "Continue",

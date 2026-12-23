@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Argus.Localization;
 using Argus.Options;
 using Argus.Options.Bios;
 using Argus.Services;
@@ -11,6 +13,7 @@ namespace Argus.ViewModels;
 public partial class SettingsViewModel(
     IWritableOptions options,
     IThemeService themes,
+    ILanguageService languages,
     IFolderService folderService,
     SetupViewModel setup
 ) : ViewModelBase
@@ -28,6 +31,17 @@ public partial class SettingsViewModel(
         SaveThemeCommand.Execute(value);
     }
 
+    public IReadOnlyList<Language> Languages { get; } = languages.Supported;
+
+    [ObservableProperty]
+    public partial Language Language { get; set; } = languages.Current;
+
+    partial void OnLanguageChanged(Language value)
+    {
+        languages.Apply(value.Code);
+        SaveLanguageCommand.Execute(value);
+    }
+
     [ObservableProperty]
     public partial bool CheckForUpdates { get; set; } = options.ApplicationOptions.CheckForUpdates;
 
@@ -39,7 +53,7 @@ public partial class SettingsViewModel(
     [RelayCommand]
     private async Task Browse()
     {
-        var path = await folderService.PickFolder("Choose your DCS Saved Games folder");
+        var path = await folderService.PickFolder(CommonKeys.DcsFolder_Pick);
         if (path is null)
         {
             return;
@@ -58,5 +72,11 @@ public partial class SettingsViewModel(
     private Task SaveTheme(Theme theme)
     {
         return options.Save(o => o.Theme = theme);
+    }
+
+    [RelayCommand]
+    private Task SaveLanguage(Language language)
+    {
+        return options.Save(o => o.Language = language.Code);
     }
 }
