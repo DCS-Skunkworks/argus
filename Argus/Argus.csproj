@@ -52,6 +52,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
     <PackageReference Include="NetSparkleUpdater.UI.Avalonia" />
     <PackageReference Include="ResXLocalization.Avalonia" />
+    <PackageReference Include="ResXLocalization.MessageFormat" />
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Sinks.File" />
     <PackageReference Include="StaticViewLocator">
