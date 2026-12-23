@@ -27,8 +27,14 @@
     <data name="Action_Retry" xml:space="preserve">
         <value>Try again</value>
     </data>
-    <data name="Action_Report" xml:space="preserve">
-        <value>Report the issue</value>
+    <data name="Report_GitHub" xml:space="preserve">
+        <value>Report on GitHub</value>
+    </data>
+    <data name="Report_NoAccount" xml:space="preserve">
+        <value>No GitHub account?</value>
+    </data>
+    <data name="Report_Discord" xml:space="preserve">
+        <value>Report on Discord</value>
     </data>
     <data name="Bios_Installed" xml:space="preserve">
         <value>Installed</value>

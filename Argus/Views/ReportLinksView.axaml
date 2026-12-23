@@ -1,0 +1,29 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
+  x:Class="Argus.Views.ReportLinksView"
+  ClipToBounds="False"
+>
+  <StackPanel Spacing="8">
+    <ui:AppLink
+      HorizontalAlignment="Left"
+      Content="{l:Localize {x:Static res:CommonKeys.Report_GitHub}}"
+      NavigateUri="https://github.com/DCS-Skunkworks/argus/issues/new/choose"
+    />
+    <StackPanel Spacing="0">
+      <TextBlock
+        Classes="small"
+        Text="{l:Localize {x:Static res:CommonKeys.Report_NoAccount}}"
+        Foreground="{DynamicResource ColorTextMuted}"
+      />
+      <ui:AppLink
+        HorizontalAlignment="Left"
+        Content="{l:Localize {x:Static res:CommonKeys.Report_Discord}}"
+        NavigateUri="https://discord.gg/5svGwKX"
+      />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

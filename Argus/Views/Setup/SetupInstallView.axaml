@@ -4,6 +4,7 @@
   xmlns:vm="using:Argus.ViewModels.Setup"
   xmlns:viewModels="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
+  xmlns:views="using:Argus.Views"
   xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
   xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.Setup.SetupInstallView"
@@ -126,12 +127,6 @@
             IconPath="/Assets/Icons/refresh-cw.svg"
             Command="{Binding Error?.Retry}"
           />
-          <ui:AppLink
-            VerticalAlignment="Center"
-            Content="{l:Localize {x:Static res:CommonKeys.Action_Report}}"
-            NavigateUri="https://github.com/DCS-Skunkworks/argus/issues/new/choose"
-            IsVisible="{Binding Error?.CanReport, TargetNullValue=False}"
-          />
           <ui:AppButton
             Content="{l:Localize {x:Static res:CommonKeys.Action_OpenFolder}}"
             IconPath="/Assets/Icons/folder-open.svg"
@@ -139,6 +134,10 @@
             IsVisible="{Binding Error?.IsExportLuaInvalid, TargetNullValue=False}"
           />
         </StackPanel>
+        <views:ReportLinksView
+          Margin="0,8,0,0"
+          IsVisible="{Binding Error?.CanReport, TargetNullValue=False}"
+        />
       </StackPanel>
     </ui:AppAlert>
   </StackPanel>

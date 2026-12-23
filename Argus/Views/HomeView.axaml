@@ -3,6 +3,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
+  xmlns:views="using:Argus.Views"
   xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
   xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.HomeView"
@@ -202,12 +203,7 @@
                     </l:Localize>
                   </TextBlock.Text>
                 </TextBlock>
-                <ui:AppLink
-                  HorizontalAlignment="Left"
-                  Content="{l:Localize {x:Static res:CommonKeys.Action_Report}}"
-                  NavigateUri="https://github.com/DCS-Skunkworks/argus/issues/new/choose"
-                  IsVisible="{Binding CanReport}"
-                />
+                <views:ReportLinksView Margin="0,16,0,8" IsVisible="{Binding CanReport}" />
               </StackPanel>
               <ui:AppCodeBlock
                 FileName="Export.lua"
