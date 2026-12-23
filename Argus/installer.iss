@@ -7,7 +7,7 @@
 #define MyAppPublisher "DCS Skunkworks"
 #define MyAppURL "https://dcsbios.com"
 #define MyAppExeName "Argus.exe"
-#define PublishDirectory SourcePath + "bin\publish"
+#define PublishDirectory "bin\publish"
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application. Do not use the same AppId value in installers for other applications.
@@ -38,6 +38,13 @@ PrivilegesRequired=lowest
 OutputBaseFilename=installer
 SolidCompression=yes
 WizardStyle=modern dynamic
+SetupIconFile="Assets\logo.ico"
+WizardSmallImageFile="Assets\Installer\small-logo-light.png"
+WizardSmallImageFileDynamicDark="Assets\Installer\small-logo-dark.png"
+WizardImageFile="Assets\Installer\side-light.png"
+WizardImageFileDynamicDark="Assets\Installer\side-dark.png"
+WizardBackColor="#f6f5f0"
+WizardBackColorDynamicDark="#121411"
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
