@@ -18,6 +18,9 @@
     <data name="Action_Retry" xml:space="preserve">
         <value>Réessayer</value>
     </data>
+    <data name="Action_Report" xml:space="preserve">
+        <value>Signaler le problème</value>
+    </data>
     <data name="Bios_Installed" xml:space="preserve">
         <value>Installé</value>
     </data>
@@ -31,7 +34,7 @@
         <value>Remplacer DCS-BIOS</value>
     </data>
     <data name="Bios_Checking" xml:space="preserve">
-        <value>Recherche la dernière version de DCS-BIOS sur GitHub.</value>
+        <value>Recherche la dernière version de DCS-BIOS.</value>
     </data>
     <data name="Bios_Downloading" xml:space="preserve">
         <value>Téléchargement de DCS-BIOS {latestVersion}</value>
@@ -39,8 +42,8 @@
     <data name="Bios_Installing" xml:space="preserve">
         <value>Installation de DCS-BIOS {latestVersion}</value>
     </data>
-    <data name="Bios_KeepDcsClosed" xml:space="preserve">
-        <value>Cela prend quelques secondes. Ne lancez pas DCS avant la fin.</value>
+    <data name="Bios_TakesSeconds" xml:space="preserve">
+        <value>Cela prend quelques secondes.</value>
     </data>
     <data name="Error_GitHub_Title" xml:space="preserve">
         <value>Impossible de joindre GitHub</value>
@@ -52,7 +55,7 @@
         <value>Cette version ne peut pas être installée</value>
     </data>
     <data name="Error_NoFile_Text" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} n'a aucun fichier à installer sur GitHub. Réessayez plus tard ou installez-le manuellement depuis la page des versions.</value>
+        <value>DCS-BIOS {latestVersion} n'a pas encore de fichier à installer. Réessayez dans quelques minutes. Si le problème persiste, signalez-le.</value>
     </data>
     <data name="Error_Download_Title" xml:space="preserve">
         <value>Le téléchargement a échoué</value>
@@ -70,7 +73,7 @@
         <value>L'installation a échoué</value>
     </data>
     <data name="Error_Install_Text" xml:space="preserve">
-        <value>Une erreur est survenue lors de l'installation de DCS-BIOS dans votre dossier DCS. Fermez DCS et réessayez.</value>
+        <value>Le fichier téléchargé est introuvable. Réessayez pour le télécharger à nouveau.</value>
     </data>
     <data name="Bios_Version_Stable" xml:space="preserve">
         <value>{installedVersion}</value>

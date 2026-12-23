@@ -54,9 +54,6 @@
     <data name="Install_Keep_Title" xml:space="preserve">
         <value>Garder la version actuelle</value>
     </data>
-    <data name="Install_Releases" xml:space="preserve">
-        <value>Ouvrir la page des versions</value>
-    </data>
     <data name="Ready_Title" xml:space="preserve">
         <value>Tout est prêt</value>
     </data>

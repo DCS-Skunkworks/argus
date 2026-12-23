@@ -202,6 +202,12 @@
                     </l:Localize>
                   </TextBlock.Text>
                 </TextBlock>
+                <ui:AppLink
+                  HorizontalAlignment="Left"
+                  Content="{l:Localize {x:Static res:CommonKeys.Action_Report}}"
+                  NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/issues/new/choose"
+                  IsVisible="{Binding CanReport}"
+                />
               </StackPanel>
               <ui:AppProgressBar IsIndeterminate="True" IsVisible="{Binding IsUpdating}">
                 <ui:AppProgressBar.Label>

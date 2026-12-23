@@ -103,7 +103,7 @@ public partial class SetupViewModel(
         }
 
         IsInstalling = true;
-        if (await Install.Run(DcsBiosPath, InstallDcsBiosCommand))
+        if (await Install.Run(DcsBiosPath, InstallDcsBiosCommand, ContinueCommand))
         {
             ShowReady((await installer.GetCurrentVersion(DcsBiosPath)).Data);
         }

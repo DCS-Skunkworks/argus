@@ -78,7 +78,7 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
             InstallState.Checking or InstallState.Failed => null,
             InstallState.Confirm => SetupKeys.Install_Confirm_Text,
             InstallState.AlreadyInstalled => SetupKeys.Install_Installed_Text,
-            InstallState.Downloading or InstallState.Installing => CommonKeys.Bios_KeepDcsClosed,
+            InstallState.Downloading or InstallState.Installing => CommonKeys.Bios_TakesSeconds,
             _ => throw new ArgumentOutOfRangeException(nameof(State)),
         };
 
@@ -124,7 +124,7 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
         Fail(new InstallError(CommonKeys.Error_GitHub_Title, CommonKeys.Error_GitHub_Text, retry));
     }
 
-    public async Task<bool> Run(string dcsBiosPath, ICommand retry)
+    public async Task<bool> Run(string dcsBiosPath, ICommand retry, ICommand check)
     {
         State = InstallState.Downloading;
         var download = await installer.Download(_release!);
@@ -136,7 +136,8 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
                     DownloadStatus.AssetNotFound => new InstallError(
                         CommonKeys.Error_NoFile_Title,
                         CommonKeys.Error_NoFile_Text,
-                        null
+                        check,
+                        true
                     ),
                     _ => new InstallError(
                         CommonKeys.Error_Download_Title,
@@ -220,4 +221,9 @@ public record InstallChoice(
     bool Installs
 );
 
-public record InstallError(ResourceKey Title, ResourceKey Message, ICommand? Retry);
+public record InstallError(
+    ResourceKey Title,
+    ResourceKey Message,
+    ICommand Retry,
+    bool CanReport = false
+);

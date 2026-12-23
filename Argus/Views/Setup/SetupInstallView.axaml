@@ -112,19 +112,19 @@
           <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
         </l:Localize>
       </ui:AppAlert.Message>
-      <Panel>
+      <StackPanel Orientation="Horizontal" Spacing="12">
         <ui:AppButton
           Content="{l:Localize {x:Static res:CommonKeys.Action_Retry}}"
           IconPath="/Assets/Icons/refresh-cw.svg"
           Command="{Binding Error?.Retry}"
-          IsVisible="{Binding Error?.Retry, Converter={x:Static ObjectConverters.IsNotNull}}"
         />
         <ui:AppLink
-          Content="{l:Localize {x:Static res:SetupKeys.Install_Releases}}"
-          NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/releases"
-          IsVisible="{Binding Error?.Retry, Converter={x:Static ObjectConverters.IsNull}}"
+          VerticalAlignment="Center"
+          Content="{l:Localize {x:Static res:CommonKeys.Action_Report}}"
+          NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/issues/new/choose"
+          IsVisible="{Binding Error?.CanReport, TargetNullValue=False}"
         />
-      </Panel>
+      </StackPanel>
     </ui:AppAlert>
   </StackPanel>
 </UserControl>

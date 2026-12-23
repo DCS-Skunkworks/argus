@@ -54,6 +54,8 @@ public partial class HomeViewModel(
 
     public bool CanRetryUpdate => IsUpdateFailed && _updateError is { CanRetry: true };
 
+    public bool CanReport => IsUpdateFailed && _updateError is { CanRetry: false };
+
     public ResourceKey UpdateLabel =>
         _installed is { Type: VersionType.Stable }
             ? CommonKeys.Bios_Update
@@ -228,7 +230,7 @@ public partial class HomeViewModel(
             ShowUpdates(
                 UpdatesState.Updating,
                 HomeKeys.Updates_Updating_Title,
-                CommonKeys.Bios_KeepDcsClosed
+                CommonKeys.Bios_TakesSeconds
             );
         }
         else if (_updateError is { } error)
@@ -292,6 +294,7 @@ public partial class HomeViewModel(
         UpdatesText = text;
         UpdatesState = state;
         OnPropertyChanged(nameof(CanRetryUpdate));
+        OnPropertyChanged(nameof(CanReport));
         OnPropertyChanged(nameof(CanCheck));
         OnPropertyChanged(nameof(UpdateLabel));
         OnPropertyChanged(nameof(LatestVersion));
