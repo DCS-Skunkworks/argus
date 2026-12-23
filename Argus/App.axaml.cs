@@ -64,6 +64,7 @@ public partial class App : Application
         collection.AddSingleton<IThemeService, ThemeService>();
         collection.AddSingleton<ILanguageService, LanguageService>();
         collection.AddSingleton<IFolderService, FolderService>();
+        collection.AddSingleton<IAppUpdateService, AppUpdateService>();
 
         // services
         collection.AddHttpClient<IGithubClient, GithubClient>(c =>

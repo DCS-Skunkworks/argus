@@ -31,6 +31,8 @@ public class OptionsServiceTests
                 ],
             },
             Theme = Theme.Dark,
+            CheckForBiosUpdates = false,
+            CheckForAppUpdates = false,
         };
 
         await fs.File.WriteAllTextAsync(

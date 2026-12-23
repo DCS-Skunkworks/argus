@@ -14,6 +14,7 @@ public partial class SettingsViewModel(
     IWritableOptions options,
     IThemeService themes,
     ILanguageService languages,
+    IAppUpdateService appUpdates,
     IFolderService folderService,
     SetupViewModel setup
 ) : ViewModelBase
@@ -43,11 +44,22 @@ public partial class SettingsViewModel(
     }
 
     [ObservableProperty]
-    public partial bool CheckForUpdates { get; set; } = options.ApplicationOptions.CheckForUpdates;
+    public partial bool CheckForBiosUpdates { get; set; } =
+        options.ApplicationOptions.CheckForBiosUpdates;
 
-    partial void OnCheckForUpdatesChanged(bool value)
+    partial void OnCheckForBiosUpdatesChanged(bool value)
     {
-        SaveCheckForUpdatesCommand.Execute(value);
+        SaveCheckForBiosUpdatesCommand.Execute(value);
+    }
+
+    [ObservableProperty]
+    public partial bool CheckForAppUpdates { get; set; } =
+        options.ApplicationOptions.CheckForAppUpdates;
+
+    partial void OnCheckForAppUpdatesChanged(bool value)
+    {
+        appUpdates.SetEnabled(value);
+        SaveCheckForAppUpdatesCommand.Execute(value);
     }
 
     [RelayCommand]
@@ -63,9 +75,15 @@ public partial class SettingsViewModel(
     }
 
     [RelayCommand]
-    private Task SaveCheckForUpdates(bool value)
+    private Task SaveCheckForBiosUpdates(bool value)
     {
-        return options.Save(o => o.CheckForUpdates = value);
+        return options.Save(o => o.CheckForBiosUpdates = value);
+    }
+
+    [RelayCommand]
+    private Task SaveCheckForAppUpdates(bool value)
+    {
+        return options.Save(o => o.CheckForAppUpdates = value);
     }
 
     [RelayCommand]

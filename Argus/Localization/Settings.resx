@@ -24,8 +24,11 @@
     <data name="Updates_Title" xml:space="preserve">
         <value>Updates</value>
     </data>
-    <data name="Updates_Auto_Label" xml:space="preserve">
-        <value>Check for updates automatically</value>
+    <data name="Updates_Bios_Label" xml:space="preserve">
+        <value>Check for DCS-BIOS updates</value>
+    </data>
+    <data name="Updates_App_Label" xml:space="preserve">
+        <value>Check for Argus updates</value>
     </data>
     <data name="Updates_Auto_Text" xml:space="preserve">
         <value>Updates are checked at every start.</value>

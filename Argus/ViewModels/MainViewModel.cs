@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Threading.Tasks;
 using Argus.Options;
+using Argus.Services;
 using Argus.ViewModels.Setup;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,7 +12,8 @@ public partial class MainViewModel(
     HomeViewModel home,
     SettingsViewModel settings,
     SetupViewModel setup,
-    IOptions options
+    IOptions options,
+    IAppUpdateService appUpdates
 ) : ViewModelBase
 {
     public HomeViewModel Home { get; } = home;
@@ -37,9 +39,10 @@ public partial class MainViewModel(
     [RelayCommand]
     private async Task Start()
     {
+        appUpdates.SetEnabled(options.ApplicationOptions.CheckForAppUpdates);
         Setup.PropertyChanged += ReloadHomeWhenSetupCloses;
         await Home.LoadCommand.ExecuteAsync(null);
-        if (options.ApplicationOptions.CheckForUpdates)
+        if (options.ApplicationOptions.CheckForBiosUpdates)
         {
             await Home.CheckForUpdatesCommand.ExecuteAsync(null);
         }
