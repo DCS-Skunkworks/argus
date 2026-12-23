@@ -1,6 +1,7 @@
 <UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
   xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
   xmlns:res="clr-namespace:Argus.Localization"
@@ -11,7 +12,7 @@
     <ui:AppLink
       HorizontalAlignment="Left"
       Content="{l:Localize {x:Static res:CommonKeys.Report_GitHub}}"
-      NavigateUri="https://github.com/DCS-Skunkworks/argus/issues/new/choose"
+      NavigateUri="{x:Static vm:ExternalLinks.GithubReportIssue}"
     />
     <StackPanel Spacing="0">
       <TextBlock
@@ -22,7 +23,7 @@
       <ui:AppLink
         HorizontalAlignment="Left"
         Content="{l:Localize {x:Static res:CommonKeys.Report_Discord}}"
-        NavigateUri="https://discord.gg/5svGwKX"
+        NavigateUri="{x:Static vm:ExternalLinks.Discord}"
       />
     </StackPanel>
   </StackPanel>

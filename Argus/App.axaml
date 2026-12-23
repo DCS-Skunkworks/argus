@@ -21,6 +21,7 @@
         <ResourceInclude Source="/Styles/AppCodeBlock.axaml" />
         <ResourceInclude Source="/Styles/AppLink.axaml" />
         <ResourceInclude Source="/Styles/AppNav.axaml" />
+        <ResourceInclude Source="/Styles/AppNavLink.axaml" />
         <ResourceInclude Source="/Styles/AppProgressBar.axaml" />
         <ResourceInclude Source="/Styles/AppRadioButton.axaml" />
         <ResourceInclude Source="/Styles/AppSelect.axaml" />

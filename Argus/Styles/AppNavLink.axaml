@@ -1,0 +1,66 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+>
+  <ControlTheme x:Key="{x:Type ui:AppNavLink}" TargetType="ui:AppNavLink">
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontFamily" Value="{DynamicResource FontFamilySans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextBody}" />
+    <Setter Property="Background" Value="{DynamicResource ColorBgSidebar}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border
+            Background="{TemplateBinding Background}"
+            CornerRadius="{DynamicResource RadiusSmall}"
+            Padding="{TemplateBinding Padding}"
+          >
+            <DockPanel>
+              <ui:AppIcon
+                DockPanel.Dock="Right"
+                Width="14"
+                Height="14"
+                Path="/Assets/Icons/arrow-up-right.svg"
+                TextElement.Foreground="{DynamicResource ColorTextMuted}"
+              />
+              <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <ui:AppIcon Width="16" Height="16" Path="{TemplateBinding IconPath}" />
+                <ContentPresenter
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                  VerticalAlignment="Center"
+                />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border
+            x:Name="PART_Ring"
+            BorderBrush="{DynamicResource ColorFocusRing}"
+            BorderThickness="2"
+            CornerRadius="{DynamicResource RadiusSmall}"
+            IsHitTestVisible="False"
+            IsVisible="False"
+          />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ColorBgSunken}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Ring">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

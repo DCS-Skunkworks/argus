@@ -23,59 +23,73 @@
       BorderThickness="0,0,1,0"
       Padding="14,16"
     >
-      <StackPanel Spacing="24">
-        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <svg:Svg Width="48" Path="/Assets/logo.svg" Stretch="Uniform" />
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock Classes="h3" Text="DCS-BIOS" />
-            <TextBlock
-              Classes="small"
-              Text="DCS Skunkworks"
-              Foreground="{DynamicResource ColorTextMuted}"
+      <Grid RowDefinitions="*,Auto">
+        <StackPanel Spacing="24">
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <svg:Svg Width="48" Path="/Assets/logo.svg" Stretch="Uniform" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Classes="h3" Text="DCS-BIOS" />
+              <TextBlock
+                Classes="small"
+                Text="DCS Skunkworks"
+                Foreground="{DynamicResource ColorTextMuted}"
+              />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="4" IsVisible="{Binding Setup.IsOpen}">
+            <ui:AppStep
+              Number="1"
+              Classes.current="{Binding Setup.IsFindDcs}"
+              Classes.done="{Binding Setup.IsFindDcsDone}"
+              Content="{l:Localize {x:Static res:ShellKeys.Steps_FindDcs}}"
+            />
+            <ui:AppStep
+              Number="2"
+              Classes.current="{Binding Setup.IsInstall}"
+              Classes.done="{Binding Setup.IsReady}"
+              Content="{l:Localize {x:Static res:ShellKeys.Steps_Install}}"
+            />
+            <ui:AppStep
+              Number="3"
+              Classes.current="{Binding Setup.IsReady}"
+              Content="{l:Localize {x:Static res:ShellKeys.Steps_Ready}}"
             />
           </StackPanel>
+          <ui:AppNav
+            IsVisible="{Binding !Setup.IsOpen}"
+            SelectedValue="{Binding CurrentPage}"
+            SelectedValueBinding="{Binding Page, x:DataType=ui:AppNavItem}"
+          >
+            <ui:AppNavItem
+              Content="{l:Localize {x:Static res:ShellKeys.Nav_Home}}"
+              IconPath="/Assets/Icons/layout-dashboard.svg"
+              Page="{Binding Home}"
+            />
+            <ui:AppNavItem
+              Content="{l:Localize {x:Static res:ShellKeys.Nav_Inspector}}"
+              IconPath="/Assets/Icons/scan-search.svg"
+              IsEnabled="False"
+            />
+            <ui:AppNavItem
+              Content="{l:Localize {x:Static res:ShellKeys.Nav_Settings}}"
+              IconPath="/Assets/Icons/settings.svg"
+              Page="{Binding Settings}"
+            />
+          </ui:AppNav>
         </StackPanel>
-        <StackPanel Spacing="4" IsVisible="{Binding Setup.IsOpen}">
-          <ui:AppStep
-            Number="1"
-            Classes.current="{Binding Setup.IsFindDcs}"
-            Classes.done="{Binding Setup.IsFindDcsDone}"
-            Content="{l:Localize {x:Static res:ShellKeys.Steps_FindDcs}}"
+        <StackPanel Grid.Row="1" Spacing="4" IsVisible="{Binding !Setup.IsOpen}">
+          <ui:AppNavLink
+            Content="Discord"
+            IconPath="/Assets/Icons/message-circle.svg"
+            NavigateUri="{x:Static vm:ExternalLinks.Discord}"
           />
-          <ui:AppStep
-            Number="2"
-            Classes.current="{Binding Setup.IsInstall}"
-            Classes.done="{Binding Setup.IsReady}"
-            Content="{l:Localize {x:Static res:ShellKeys.Steps_Install}}"
-          />
-          <ui:AppStep
-            Number="3"
-            Classes.current="{Binding Setup.IsReady}"
-            Content="{l:Localize {x:Static res:ShellKeys.Steps_Ready}}"
+          <ui:AppNavLink
+            Content="Report issues"
+            IconPath="/Assets/Icons/bug.svg"
+            NavigateUri="{x:Static vm:ExternalLinks.GithubReportIssue}"
           />
         </StackPanel>
-        <ui:AppNav
-          IsVisible="{Binding !Setup.IsOpen}"
-          SelectedValue="{Binding CurrentPage}"
-          SelectedValueBinding="{Binding Page, x:DataType=ui:AppNavItem}"
-        >
-          <ui:AppNavItem
-            Content="{l:Localize {x:Static res:ShellKeys.Nav_Home}}"
-            IconPath="/Assets/Icons/layout-dashboard.svg"
-            Page="{Binding Home}"
-          />
-          <ui:AppNavItem
-            Content="{l:Localize {x:Static res:ShellKeys.Nav_Inspector}}"
-            IconPath="/Assets/Icons/scan-search.svg"
-            IsEnabled="False"
-          />
-          <ui:AppNavItem
-            Content="{l:Localize {x:Static res:ShellKeys.Nav_Settings}}"
-            IconPath="/Assets/Icons/settings.svg"
-            Page="{Binding Settings}"
-          />
-        </ui:AppNav>
-      </StackPanel>
+      </Grid>
     </Border>
     <ContentControl Grid.Column="1" Content="{Binding Setup}" IsVisible="{Binding Setup.IsOpen}" />
     <ScrollViewer Grid.Column="1" IsVisible="{Binding !Setup.IsOpen}">

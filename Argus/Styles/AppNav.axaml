@@ -8,7 +8,7 @@
   <ControlTheme x:Key="{x:Type ui:AppNav}" TargetType="ui:AppNav">
     <Setter Property="SelectionMode" Value="Single,AlwaysSelected" />
     <Setter Property="AutoScrollToSelectedItem" Value="False" />
-    <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
     <Setter Property="ItemsPanel">
       <ItemsPanelTemplate>
         <StackPanel Orientation="Vertical" Spacing="4" />
