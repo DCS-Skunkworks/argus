@@ -15,6 +15,18 @@
     <data name="Action_Continue" xml:space="preserve">
         <value>Continue</value>
     </data>
+    <data name="Action_Copy" xml:space="preserve">
+        <value>Copy</value>
+        <comment>Draft</comment>
+    </data>
+    <data name="Action_Copied" xml:space="preserve">
+        <value>Copied</value>
+        <comment>Draft</comment>
+    </data>
+    <data name="Action_OpenFolder" xml:space="preserve">
+        <value>Open folder</value>
+        <comment>Draft - moved</comment>
+    </data>
     <data name="Action_Retry" xml:space="preserve">
         <value>Try again</value>
     </data>
@@ -67,7 +79,8 @@
         <value>Export.lua needs a fix</value>
     </data>
     <data name="Error_ExportLua_Text" xml:space="preserve">
-        <value>The end of the DCS-BIOS lines is missing in Scripts\Export.lua. Add the line "-- @DCS-BIOS end@" after them and try again.</value>
+        <value>The DCS-BIOS lines in Scripts\Export.lua are incomplete. Replace them with these, then try again.</value>
+        <comment>Draft</comment>
     </data>
     <data name="Error_Install_Title" xml:space="preserve">
         <value>The install didn't finish</value>

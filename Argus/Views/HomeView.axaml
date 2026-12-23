@@ -94,7 +94,7 @@
               </Grid>
             </StackPanel>
             <ui:AppButton
-              Content="{l:Localize {x:Static res:HomeKeys.Bios_OpenFolder}}"
+              Content="{l:Localize {x:Static res:CommonKeys.Action_OpenFolder}}"
               IconPath="/Assets/Icons/folder-open.svg"
               Command="{Binding OpenFolderCommand}"
               IsVisible="{Binding IsInstalled}"
@@ -205,10 +205,15 @@
                 <ui:AppLink
                   HorizontalAlignment="Left"
                   Content="{l:Localize {x:Static res:CommonKeys.Action_Report}}"
-                  NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/issues/new/choose"
+                  NavigateUri="https://github.com/DCS-Skunkworks/argus/issues/new/choose"
                   IsVisible="{Binding CanReport}"
                 />
               </StackPanel>
+              <ui:AppCodeBlock
+                FileName="Export.lua"
+                Code="{x:Static vm:ExportLua.DcsBiosLines}"
+                IsVisible="{Binding IsExportLuaInvalid}"
+              />
               <ui:AppProgressBar IsIndeterminate="True" IsVisible="{Binding IsUpdating}">
                 <ui:AppProgressBar.Label>
                   <l:Localize Key="{Binding ProgressLabel}">
@@ -217,7 +222,7 @@
                   </l:Localize>
                 </ui:AppProgressBar.Label>
               </ui:AppProgressBar>
-              <StackPanel Orientation="Horizontal" Spacing="12">
+              <WrapPanel ItemSpacing="12" LineSpacing="12">
                 <ui:AppButton
                   Classes="primary"
                   Content="{l:Localize {Binding UpdateLabel}}"
@@ -233,12 +238,18 @@
                   IsVisible="{Binding CanRetryUpdate}"
                 />
                 <ui:AppButton
+                  Content="{l:Localize {x:Static res:CommonKeys.Action_OpenFolder}}"
+                  IconPath="/Assets/Icons/folder-open.svg"
+                  Command="{Binding OpenScriptsFolderCommand}"
+                  IsVisible="{Binding IsExportLuaInvalid}"
+                />
+                <ui:AppButton
                   Content="{l:Localize {x:Static res:HomeKeys.Updates_Check}}"
                   IconPath="/Assets/Icons/refresh-cw.svg"
                   Command="{Binding CheckForUpdatesCommand}"
                   IsVisible="{Binding CanCheck}"
                 />
-              </StackPanel>
+              </WrapPanel>
             </StackPanel>
           </Border>
         </Grid>

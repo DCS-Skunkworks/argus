@@ -56,6 +56,9 @@ public partial class HomeViewModel(
 
     public bool CanReport => IsUpdateFailed && _updateError is { CanRetry: false };
 
+    public bool IsExportLuaInvalid =>
+        IsUpdateFailed && _updateError is { IsExportLuaInvalid: true };
+
     public ResourceKey UpdateLabel =>
         _installed is { Type: VersionType.Stable }
             ? CommonKeys.Bios_Update
@@ -184,7 +187,8 @@ public partial class HomeViewModel(
                 InstallStatus.InvalidExportLuaFormat => new UpdateError(
                     CommonKeys.Error_ExportLua_Title,
                     CommonKeys.Error_ExportLua_Text,
-                    true
+                    true,
+                    IsExportLuaInvalid: true
                 ),
                 _ => new UpdateError(
                     CommonKeys.Error_Install_Title,
@@ -199,6 +203,12 @@ public partial class HomeViewModel(
     private Task OpenFolder()
     {
         return folderService.OpenFolder(Location!);
+    }
+
+    [RelayCommand]
+    private Task OpenScriptsFolder()
+    {
+        return folderService.OpenFolder(options.ApplicationOptions.Bios.DcsScriptsPath!);
     }
 
     private void Show(DcsBiosState state, ResourceKey version)
@@ -295,6 +305,7 @@ public partial class HomeViewModel(
         UpdatesState = state;
         OnPropertyChanged(nameof(CanRetryUpdate));
         OnPropertyChanged(nameof(CanReport));
+        OnPropertyChanged(nameof(IsExportLuaInvalid));
         OnPropertyChanged(nameof(CanCheck));
         OnPropertyChanged(nameof(UpdateLabel));
         OnPropertyChanged(nameof(LatestVersion));
@@ -321,4 +332,9 @@ public enum UpdatesState
     UpdateFailed,
 }
 
-public record UpdateError(ResourceKey Title, ResourceKey Text, bool CanRetry);
+public record UpdateError(
+    ResourceKey Title,
+    ResourceKey Text,
+    bool CanRetry,
+    bool IsExportLuaInvalid = false
+);

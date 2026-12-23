@@ -4,14 +4,19 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using Argus.Localization;
 using Argus.Options.Bios;
+using Argus.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using RentADeveloper.ResXLocalization;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
 
 namespace Argus.ViewModels.Setup;
 
-public partial class SetupInstallViewModel(IBiosInstallerService installer) : ViewModelBase
+public partial class SetupInstallViewModel(
+    IBiosInstallerService installer,
+    IFolderService folderService
+) : ViewModelBase
 {
     private GithubReleaseResponse? _release;
 
@@ -162,7 +167,8 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
                 InstallStatus.InvalidExportLuaFormat => new InstallError(
                     CommonKeys.Error_ExportLua_Title,
                     CommonKeys.Error_ExportLua_Text,
-                    retry
+                    retry,
+                    IsExportLuaInvalid: true
                 ),
                 _ => new InstallError(
                     CommonKeys.Error_Install_Title,
@@ -172,6 +178,12 @@ public partial class SetupInstallViewModel(IBiosInstallerService installer) : Vi
             }
         );
         return false;
+    }
+
+    [RelayCommand]
+    private Task OpenScriptsFolder()
+    {
+        return folderService.OpenFolder(new BiosOptions { DcsPath = DcsPath }.DcsScriptsPath!);
     }
 
     private void Fail(InstallError error)
@@ -225,5 +237,6 @@ public record InstallError(
     ResourceKey Title,
     ResourceKey Message,
     ICommand Retry,
-    bool CanReport = false
+    bool CanReport = false,
+    bool IsExportLuaInvalid = false
 );

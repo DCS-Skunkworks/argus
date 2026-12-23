@@ -2,6 +2,7 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels.Setup"
+  xmlns:viewModels="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
   xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
   xmlns:res="clr-namespace:Argus.Localization"
@@ -112,18 +113,32 @@
           <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
         </l:Localize>
       </ui:AppAlert.Message>
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <ui:AppButton
-          Content="{l:Localize {x:Static res:CommonKeys.Action_Retry}}"
-          IconPath="/Assets/Icons/refresh-cw.svg"
-          Command="{Binding Error?.Retry}"
+      <StackPanel Spacing="12">
+        <ui:AppCodeBlock
+          Margin="0,12,0,0"
+          FileName="Export.lua"
+          Code="{x:Static viewModels:ExportLua.DcsBiosLines}"
+          IsVisible="{Binding Error?.IsExportLuaInvalid, TargetNullValue=False}"
         />
-        <ui:AppLink
-          VerticalAlignment="Center"
-          Content="{l:Localize {x:Static res:CommonKeys.Action_Report}}"
-          NavigateUri="https://github.com/DCS-Skunkworks/dcs-bios/issues/new/choose"
-          IsVisible="{Binding Error?.CanReport, TargetNullValue=False}"
-        />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <ui:AppButton
+            Content="{l:Localize {x:Static res:CommonKeys.Action_Retry}}"
+            IconPath="/Assets/Icons/refresh-cw.svg"
+            Command="{Binding Error?.Retry}"
+          />
+          <ui:AppLink
+            VerticalAlignment="Center"
+            Content="{l:Localize {x:Static res:CommonKeys.Action_Report}}"
+            NavigateUri="https://github.com/DCS-Skunkworks/argus/issues/new/choose"
+            IsVisible="{Binding Error?.CanReport, TargetNullValue=False}"
+          />
+          <ui:AppButton
+            Content="{l:Localize {x:Static res:CommonKeys.Action_OpenFolder}}"
+            IconPath="/Assets/Icons/folder-open.svg"
+            Command="{Binding OpenScriptsFolderCommand}"
+            IsVisible="{Binding Error?.IsExportLuaInvalid, TargetNullValue=False}"
+          />
+        </StackPanel>
       </StackPanel>
     </ui:AppAlert>
   </StackPanel>

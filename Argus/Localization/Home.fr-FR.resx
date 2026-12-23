@@ -21,9 +21,6 @@
     <data name="Bios_Location_NotSet" xml:space="preserve">
         <value>Non défini</value>
     </data>
-    <data name="Bios_OpenFolder" xml:space="preserve">
-        <value>Ouvrir le dossier</value>
-    </data>
     <data name="Bios_RunSetup" xml:space="preserve">
         <value>Lancer la configuration</value>
     </data>

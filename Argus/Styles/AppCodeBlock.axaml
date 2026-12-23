@@ -1,0 +1,69 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
+>
+  <ControlTheme x:Key="{x:Type ui:AppCodeBlock}" TargetType="ui:AppCodeBlock">
+    <Setter Property="Background" Value="{DynamicResource ColorBgSunken}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderSubtle}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border
+          Background="{TemplateBinding Background}"
+          BorderBrush="{TemplateBinding BorderBrush}"
+          BorderThickness="{TemplateBinding BorderThickness}"
+          CornerRadius="{TemplateBinding CornerRadius}"
+        >
+          <StackPanel>
+            <Border
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="14,8"
+            >
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock
+                  VerticalAlignment="Center"
+                  FontFamily="{DynamicResource FontFamilyMono}"
+                  FontSize="12"
+                  LineHeight="16"
+                  Foreground="{DynamicResource ColorTextMuted}"
+                  Text="{TemplateBinding FileName}"
+                />
+                <ui:AppButton
+                  x:Name="PART_Copy"
+                  Grid.Column="1"
+                  Command="{Binding $parent[ui:AppCodeBlock].CopyCommand}"
+                />
+              </Grid>
+            </Border>
+            <SelectableTextBlock
+              Padding="14"
+              FontFamily="{DynamicResource FontFamilyMono}"
+              FontSize="13"
+              LineHeight="20"
+              Foreground="{DynamicResource ColorTextPrimary}"
+              SelectionBrush="{DynamicResource ColorBgSelected}"
+              SelectionForegroundBrush="{DynamicResource ColorTextPrimary}"
+              Text="{TemplateBinding Code}"
+              TextWrapping="Wrap"
+            />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^ /template/ ui|AppButton#PART_Copy">
+      <Setter Property="Content" Value="{l:Localize {x:Static res:CommonKeys.Action_Copy}}" />
+      <Setter Property="IconPath" Value="/Assets/Icons/copy.svg" />
+    </Style>
+
+    <Style Selector="^:copied /template/ ui|AppButton#PART_Copy">
+      <Setter Property="Content" Value="{l:Localize {x:Static res:CommonKeys.Action_Copied}}" />
+      <Setter Property="IconPath" Value="/Assets/Icons/check.svg" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>
