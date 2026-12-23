@@ -17,15 +17,12 @@
     </data>
     <data name="Action_Copy" xml:space="preserve">
         <value>Copier</value>
-        <comment>Draft</comment>
     </data>
     <data name="Action_Copied" xml:space="preserve">
         <value>Copié</value>
-        <comment>Draft</comment>
     </data>
     <data name="Action_OpenFolder" xml:space="preserve">
         <value>Ouvrir le dossier</value>
-        <comment>Draft - moved</comment>
     </data>
     <data name="Action_Retry" xml:space="preserve">
         <value>Réessayer</value>
@@ -79,8 +76,7 @@
         <value>Export.lua doit être corrigé</value>
     </data>
     <data name="Error_ExportLua_Text" xml:space="preserve">
-        <value>Les lignes de DCS-BIOS dans Scripts\Export.lua sont incomplètes. Remplacez-les par celles-ci, puis réessayez.</value>
-        <comment>Draft</comment>
+        <value>Les lignes de DCS-BIOS dans Scripts\Export.lua sont incomplètes. Copiez collez celles-ci dans le fichier puis réessayez.</value>
     </data>
     <data name="Error_Install_Title" xml:space="preserve">
         <value>L'installation a échoué</value>
