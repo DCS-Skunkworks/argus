@@ -19,7 +19,7 @@
         <value>DCS wasn't found</value>
     </data>
     <data name="FindDcs_None_Text" xml:space="preserve">
-        <value>Choose your DCS folder in Saved Games. It has your scripts, mods and liveries, and isn't the folder where DCS is installed.</value>
+        <value>Choose your DCS folder in Saved Games. It has your scripts, mods, and liveries, and isn't the folder where DCS is installed.</value>
     </data>
     <data name="FindDcs_Folder_Title" xml:space="preserve">
         <value>Your DCS folder</value>
@@ -49,7 +49,7 @@
         <value>Install {latestVersion}</value>
     </data>
     <data name="Install_New_Text" xml:space="preserve">
-        <value>This replaces the current DCS-BIOS folder. DCS-BIOS Settings you changed will be lost.</value>
+        <value>This replaces the current DCS-BIOS folder. DCS-BIOS settings you have changed will be lost.</value>
     </data>
     <data name="Install_Keep_Title" xml:space="preserve">
         <value>Keep the current version</value>

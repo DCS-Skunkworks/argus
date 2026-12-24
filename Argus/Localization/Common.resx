@@ -70,7 +70,7 @@
         <value>This release can't be installed</value>
     </data>
     <data name="Error_NoFile_Text" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} has no file to install yet. Try again in a few minutes. If it still doesn't work, report the issue.</value>
+        <value>DCS-BIOS {latestVersion} has no file to install yet. Try again in a few minutes. If it still doesn't work, report an issue.</value>
     </data>
     <data name="Error_Download_Title" xml:space="preserve">
         <value>The download failed</value>
