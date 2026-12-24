@@ -81,4 +81,34 @@
     <data name="Updates_UpdateFailed_Status" xml:space="preserve">
         <value>Update failed</value>
     </data>
+    <data name="Server_Title" xml:space="preserve">
+        <value>Server</value>
+    </data>
+    <data name="Server_NotInstalled_Text" xml:space="preserve">
+        <value>Install DCS-BIOS to see the server status.</value>
+    </data>
+    <data name="Server_Running_Status" xml:space="preserve">
+        <value>Running</value>
+    </data>
+    <data name="Server_Running_Text" xml:space="preserve">
+        <value>DCS-BIOS is sending data.</value>
+    </data>
+    <data name="Server_NotRunning_Status" xml:space="preserve">
+        <value>Not running</value>
+    </data>
+    <data name="Server_NotRunning_Text" xml:space="preserve">
+        <value>The server starts when you enter a mission in DCS.</value>
+    </data>
+    <data name="Server_FilesNotFound_Status" xml:space="preserve">
+        <value>Files not found</value>
+    </data>
+    <data name="Server_FilesNotFound_Text" xml:space="preserve">
+        <value>Some DCS-BIOS files are missing or can't be read. Reinstall DCS-BIOS, then try again.</value>
+    </data>
+    <data name="Server_ConnectionFailed_Status" xml:space="preserve">
+        <value>Connection failed</value>
+    </data>
+    <data name="Server_ConnectionFailed_Text" xml:space="preserve">
+        <value>Port {port} can't be opened. Another app may already use it.</value>
+    </data>
 </root>

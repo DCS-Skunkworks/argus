@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Argus.Options;
 using Argus.Services;
 using Argus.ViewModels;
+using Argus.ViewModels.Home;
 using Argus.ViewModels.Setup;
 using Argus.Views;
 using Avalonia;
@@ -54,6 +55,7 @@ public partial class App : Application
         // view models
         collection.AddTransient<MainViewModel>();
         collection.AddSingleton<HomeViewModel>();
+        collection.AddSingleton<HomeServerViewModel>();
         collection.AddSingleton<SettingsViewModel>();
         collection.AddSingleton<SetupViewModel>();
         collection.AddSingleton<SetupFindDcsViewModel>();

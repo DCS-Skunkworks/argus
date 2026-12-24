@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace Argus.Views;
+namespace Argus.Views.Home;
 
 public partial class HomeView : UserControl
 {

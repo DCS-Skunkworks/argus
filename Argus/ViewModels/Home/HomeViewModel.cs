@@ -9,16 +9,19 @@ using RentADeveloper.ResXLocalization;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
 
-namespace Argus.ViewModels;
+namespace Argus.ViewModels.Home;
 
 public partial class HomeViewModel(
     IOptions options,
     IBiosInstallerService installer,
     IFolderService folderService,
-    SetupViewModel setup
+    SetupViewModel setup,
+    HomeServerViewModel server
 ) : ViewModelBase
 {
     public SetupViewModel Setup { get; } = setup;
+
+    public HomeServerViewModel Server { get; } = server;
 
     public string? Location => options.ApplicationOptions.Bios.DcsBiosPath;
 
@@ -107,6 +110,7 @@ public partial class HomeViewModel(
             _isInstalled = false;
             _installed = null;
             RefreshUpdates();
+            await Server.Disconnect();
             return;
         }
 
@@ -129,6 +133,14 @@ public partial class HomeViewModel(
         _isInstalled = current.Status != CurrentVersionStatus.ConfigFileNotFound;
         _installed = current.Data;
         RefreshUpdates();
+        if (_isInstalled)
+        {
+            Server.Connect(_installed);
+        }
+        else
+        {
+            await Server.Disconnect();
+        }
     }
 
     [RelayCommand]

@@ -81,4 +81,34 @@
     <data name="Updates_UpdateFailed_Status" xml:space="preserve">
         <value>Échec</value>
     </data>
+    <data name="Server_Title" xml:space="preserve">
+        <value>Serveur</value>
+    </data>
+    <data name="Server_NotInstalled_Text" xml:space="preserve">
+        <value>Installez DCS-BIOS et voir l'état du serveur.</value>
+    </data>
+    <data name="Server_Running_Status" xml:space="preserve">
+        <value>Actif</value>
+    </data>
+    <data name="Server_Running_Text" xml:space="preserve">
+        <value>DCS-BIOS envoie des données.</value>
+    </data>
+    <data name="Server_NotRunning_Status" xml:space="preserve">
+        <value>Inactif</value>
+    </data>
+    <data name="Server_NotRunning_Text" xml:space="preserve">
+        <value>Le serveur démarre quand vous lancez une mission dans DCS.</value>
+    </data>
+    <data name="Server_FilesNotFound_Status" xml:space="preserve">
+        <value>Fichiers introuvables</value>
+    </data>
+    <data name="Server_FilesNotFound_Text" xml:space="preserve">
+        <value>Des fichiers de DCS-BIOS sont manquants ou illisibles. Réinstallez DCS-BIOS, puis réessayez.</value>
+    </data>
+    <data name="Server_ConnectionFailed_Status" xml:space="preserve">
+        <value>Échec de la connexion</value>
+    </data>
+    <data name="Server_ConnectionFailed_Text" xml:space="preserve">
+        <value>Impossible d'ouvrir le port {port}. Une autre application l'utilise surement.</value>
+    </data>
 </root>

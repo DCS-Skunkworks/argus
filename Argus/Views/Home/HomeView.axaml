@@ -1,12 +1,13 @@
 <UserControl
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:vm="using:Argus.ViewModels"
+  xmlns:vm="using:Argus.ViewModels.Home"
+  xmlns:viewModels="using:Argus.ViewModels"
   xmlns:ui="using:Argus.Styles"
   xmlns:views="using:Argus.Views"
   xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
   xmlns:res="clr-namespace:Argus.Localization"
-  x:Class="Argus.Views.HomeView"
+  x:Class="Argus.Views.Home.HomeView"
   x:DataType="vm:HomeViewModel"
 >
   <StackPanel Classes="page">
@@ -207,7 +208,7 @@
               </StackPanel>
               <ui:AppCodeBlock
                 FileName="Export.lua"
-                Code="{x:Static vm:ExportLua.DcsBiosLines}"
+                Code="{x:Static viewModels:ExportLua.DcsBiosLines}"
                 IsVisible="{Binding IsExportLuaInvalid}"
               />
               <ui:AppProgressBar IsIndeterminate="True" IsVisible="{Binding IsUpdating}">
@@ -248,6 +249,7 @@
               </WrapPanel>
             </StackPanel>
           </Border>
+          <ContentControl Grid.Column="1" Content="{Binding Server}" />
         </Grid>
       </StackPanel>
     </Grid>

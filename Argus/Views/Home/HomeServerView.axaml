@@ -1,0 +1,97 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:Argus.ViewModels.Home"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
+  x:Class="Argus.Views.Home.HomeServerView"
+  x:DataType="vm:HomeServerViewModel"
+>
+  <Border Classes="card">
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <ui:AppIcon
+            Width="20"
+            Height="20"
+            Path="/Assets/Icons/server.svg"
+            TextElement.Foreground="{DynamicResource ColorTextLink}"
+          />
+          <TextBlock Classes="h3" Text="{l:Localize {x:Static res:HomeKeys.Server_Title}}" />
+        </StackPanel>
+        <Border
+          Grid.Column="1"
+          Classes="pill"
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsNotInstalled}"
+        >
+          <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Status_NotInstalled}}" />
+        </Border>
+        <StackPanel
+          Grid.Column="1"
+          Classes="status checking"
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsChecking}"
+        >
+          <ui:AppIcon Path="/Assets/Icons/loader-circle.svg" />
+          <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Status_Checking}}" />
+        </StackPanel>
+        <StackPanel
+          Grid.Column="1"
+          Classes="status success"
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsRunning}"
+        >
+          <Ellipse />
+          <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Server_Running_Status}}" />
+        </StackPanel>
+        <StackPanel
+          Grid.Column="1"
+          Classes="status"
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsNotRunning}"
+        >
+          <Ellipse />
+          <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Server_NotRunning_Status}}" />
+        </StackPanel>
+        <StackPanel
+          Grid.Column="1"
+          Classes="status danger"
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsFilesNotFound}"
+        >
+          <Ellipse />
+          <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Server_FilesNotFound_Status}}" />
+        </StackPanel>
+        <StackPanel
+          Grid.Column="1"
+          Classes="status danger"
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsConnectionFailed}"
+        >
+          <Ellipse />
+          <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Server_ConnectionFailed_Status}}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock
+        Classes="text-app"
+        Foreground="{DynamicResource ColorTextBody}"
+        TextWrapping="Wrap"
+        IsVisible="{Binding !IsChecking}"
+      >
+        <TextBlock.Text>
+          <l:Localize Key="{Binding Text}">
+            <l:Argument Name="port" Value="{Binding Port}" />
+          </l:Localize>
+        </TextBlock.Text>
+      </TextBlock>
+      <ui:AppButton
+        Content="{l:Localize {x:Static res:CommonKeys.Action_Retry}}"
+        IconPath="/Assets/Icons/refresh-cw.svg"
+        Command="{Binding OpenCommand}"
+        IsVisible="{Binding CanRetry}"
+      />
+    </StackPanel>
+  </Border>
+</UserControl>
