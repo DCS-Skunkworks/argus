@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using DcsBios.Communicator;
 using DcsBios.Communicator.Configuration;
@@ -56,17 +57,17 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
 
     private class PassthroughTranslator : IBiosTranslator
     {
-        public event IBiosClient.BiosDataReceived<string>? OnStringReceive;
-        public event IBiosClient.BiosDataReceived<int>? OnIntegerReceive;
+        public event EventHandler<BiosPacket<string>>? OnStringReceive;
+        public event EventHandler<BiosPacket<int>>? OnIntegerReceive;
 
         public void HandleStringData(in BiosPacket<string> data)
         {
-            OnStringReceive?.Invoke(data);
+            OnStringReceive?.Invoke(this, data);
         }
 
         public void HandleIntegerData(in BiosPacket<int> data)
         {
-            OnIntegerReceive?.Invoke(data);
+            OnIntegerReceive?.Invoke(this, data);
         }
     }
 
@@ -74,8 +75,15 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
         : IBiosClient,
             IDisposable
     {
-        public event IBiosClient.BiosDataReceived<string>? OnStringReceive;
-        public event IBiosClient.BiosDataReceived<int>? OnIntegerReceive;
+        public event EventHandler<BiosPacket<string>>? OnStringReceive;
+        public event EventHandler<BiosPacket<int>>? OnIntegerReceive;
+        public event EventHandler? OnDcsBiosConnected;
+        public event EventHandler? OnDcsBiosDisconnected;
+
+        public bool Connected { get; private set; }
+
+        private CancellationTokenSource? _disconnectDebounceCts;
+        private readonly TimeSpan _disconnectWindow = TimeSpan.FromMilliseconds(5000);
 
         public Task Start()
         {
@@ -102,8 +110,41 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
             listener.Dispose();
         }
 
-        public void ReceiveStringData(in BiosPacket<string> data) => OnStringReceive?.Invoke(data);
+        public void ReceiveStringData(object? sender, BiosPacket<string> data) =>
+            OnStringReceive?.Invoke(sender, data);
 
-        public void ReceiveIntegerData(in BiosPacket<int> data) => OnIntegerReceive?.Invoke(data);
+        public void ReceiveIntegerData(object? sender, BiosPacket<int> data)
+        {
+            if (data.Identifier == "_UPDATE_COUNTER")
+            {
+                DebounceDataReceived();
+            }
+            OnIntegerReceive?.Invoke(sender, data);
+        }
+
+        private void DebounceDataReceived()
+        {
+            if (!Connected)
+            {
+                Connected = true;
+                OnDcsBiosConnected?.Invoke(this, EventArgs.Empty);
+            }
+
+            // debounce disconnect calls, so that we only trigger disconnect when no event has been received
+            _disconnectDebounceCts?.Cancel();
+            _disconnectDebounceCts = new CancellationTokenSource();
+            Task.Delay(_disconnectWindow, _disconnectDebounceCts.Token)
+                .ContinueWith(
+                    t =>
+                    {
+                        if (t.IsCompletedSuccessfully)
+                        {
+                            Connected = false;
+                            OnDcsBiosDisconnected?.Invoke(this, EventArgs.Empty);
+                        }
+                    },
+                    TaskScheduler.Default
+                );
+        }
     }
 }

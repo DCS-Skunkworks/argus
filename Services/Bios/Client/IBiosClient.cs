@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using DcsBios.Communicator;
 
 namespace Services.Bios.Client;
@@ -11,12 +12,27 @@ public interface IBiosClient
     /// <summary>
     /// Triggered when string data is received from DCS-BIOS.
     /// </summary>
-    event BiosDataReceived<string>? OnStringReceive;
+    event EventHandler<BiosPacket<string>>? OnStringReceive;
 
     /// <summary>
     /// Triggered when integer data is received from DCS-BIOS.
     /// </summary>
-    event BiosDataReceived<int>? OnIntegerReceive;
+    event EventHandler<BiosPacket<int>>? OnIntegerReceive;
+
+    /// <summary>
+    /// Triggered when data is received from DCS-BIOS.
+    /// </summary>
+    event EventHandler OnDcsBiosConnected;
+
+    /// <summary>
+    /// Triggered when data is no longer being received from DCS-BIOS.
+    /// </summary>
+    event EventHandler OnDcsBiosDisconnected;
+
+    /// <summary>
+    /// Whether the client is currently receiving data from DCS-BIOS.
+    /// </summary>
+    bool Connected { get; }
 
     /// <summary>
     /// Starts the client, opening a connection with DCS-BIOS.
@@ -34,10 +50,4 @@ public interface IBiosClient
     /// <param name="id">The control id</param>
     /// <param name="data">The data to send</param>
     Task Send(string id, string data);
-
-    /// <summary>
-    /// Delegate event containing DCS-BIOS data
-    /// </summary>
-    /// <typeparam name="T">The type of the data received from DCS-BIOS</typeparam>
-    delegate void BiosDataReceived<T>(in BiosPacket<T> packet);
 }
