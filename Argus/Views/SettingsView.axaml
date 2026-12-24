@@ -120,25 +120,45 @@
               />
             </Grid>
             <Border BorderBrush="{DynamicResource ColorBorderSubtle}" BorderThickness="0,1,0,0">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
-                <StackPanel Spacing="4" VerticalAlignment="Center">
-                  <TextBlock
-                    Classes="label"
-                    Text="{l:Localize {x:Static res:SettingsKeys.Updates_App_Label}}"
+              <StackPanel Spacing="16" Margin="0,16">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Classes="label" Text="App version" />
+                    <TextBlock
+                      Classes="small"
+                      Text="{Binding AppVersionText}"
+                      TextWrapping="Wrap"
+                      Foreground="{DynamicResource ColorTextMuted}"
+                    />
+                  </StackPanel>
+                  <ui:AppButton
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Content="Check for updates"
+                    IconPath="/Assets/Icons/refresh-cw.svg"
+                    Command="{Binding CheckForNewVersionCommand}"
                   />
-                  <TextBlock
-                    Classes="small"
-                    Text="{l:Localize {x:Static res:SettingsKeys.Updates_Auto_Text}}"
-                    Foreground="{DynamicResource ColorTextMuted}"
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock
+                      Classes="label"
+                      Text="{l:Localize {x:Static res:SettingsKeys.Updates_App_Label}}"
+                    />
+                    <TextBlock
+                      Classes="small"
+                      Text="{l:Localize {x:Static res:SettingsKeys.Updates_Auto_Text}}"
+                      Foreground="{DynamicResource ColorTextMuted}"
+                    />
+                  </StackPanel>
+                  <ui:AppToggleSwitch
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    IsChecked="{Binding CheckForAppUpdates}"
+                    AutomationProperties.Name="{l:Localize {x:Static res:SettingsKeys.Updates_App_Label}}"
                   />
-                </StackPanel>
-                <ui:AppToggleSwitch
-                  Grid.Column="1"
-                  VerticalAlignment="Center"
-                  IsChecked="{Binding CheckForAppUpdates}"
-                  AutomationProperties.Name="{l:Localize {x:Static res:SettingsKeys.Updates_App_Label}}"
-                />
-              </Grid>
+                </Grid>
+              </StackPanel>
             </Border>
           </StackPanel>
         </Border>

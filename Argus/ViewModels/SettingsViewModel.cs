@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Argus.Localization;
@@ -60,6 +61,25 @@ public partial class SettingsViewModel(
     {
         appUpdates.SetEnabled(value);
         SaveCheckForAppUpdatesCommand.Execute(value);
+    }
+
+    [ObservableProperty]
+    public partial string AppVersionText { get; set; } =
+        $"v{appUpdates.InstalledVersion} is installed.";
+
+    [RelayCommand]
+    private async Task CheckForNewVersion()
+    {
+        AppVersionText = "Checking for updates.";
+        var check = await appUpdates.Check();
+        AppVersionText = check.Status switch
+        {
+            AppUpdateStatus.Found => $"Version v{check.Data} is available.",
+            AppUpdateStatus.UpToDate => $"v{appUpdates.InstalledVersion} is installed.",
+            AppUpdateStatus.Failed =>
+                "The update check failed. Check your internet connection and try again.",
+            _ => throw new ArgumentOutOfRangeException(nameof(check)),
+        };
     }
 
     [RelayCommand]
