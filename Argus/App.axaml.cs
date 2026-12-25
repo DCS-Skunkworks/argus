@@ -1,5 +1,6 @@
 using System;
 using System.IO.Abstractions;
+using System.Reflection;
 using System.Threading.Tasks;
 using Argus.Options;
 using Argus.Services;
@@ -12,6 +13,10 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using OpenTelemetry.Exporter;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
+using PostHog;
 using Serilog;
 using Services.Bios.Client;
 using Services.Bios.Installer;
@@ -27,6 +32,9 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
     }
+
+    // project tokens are safe to share publicly
+    private const string PosthogProjectToken = "phc_znxcaKR42wRbPrdNYcEwjUu7puUSdeGks7YthMmwVDne";
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -44,13 +52,49 @@ public partial class App : Application
 #endif
 
         collection.AddLogging(b =>
+        {
             b.AddConsole()
                 .AddSerilog(
                     new LoggerConfiguration()
                         .WriteTo.File(filePath, rollingInterval: RollingInterval.Day)
                         .CreateLogger()
-                )
+                );
+
+            b.AddOpenTelemetry(l =>
+            {
+                l.SetResourceBuilder(
+                    ResourceBuilder
+                        .CreateDefault()
+                        .AddService(
+                            "argus",
+                            serviceVersion: Assembly
+                                .GetExecutingAssembly()
+                                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+                                ?.InformationalVersion
+                        )
+                );
+
+                l.IncludeFormattedMessage = true;
+                l.IncludeScopes = true;
+
+                l.AddOtlpExporter(o =>
+                {
+                    o.Endpoint = new Uri("https://eu.i.posthog.com/i/v1/logs");
+                    o.Protocol = OtlpExportProtocol.HttpProtobuf;
+                    o.Headers = $"Authorization=Bearer {PosthogProjectToken}";
+                });
+            });
+        });
+
+        var posthog = new PostHogClient(
+            new PostHogOptions
+            {
+                ProjectToken = PosthogProjectToken,
+                HostUrl = new Uri("https://eu.i.posthog.com"),
+            }
         );
+
+        collection.AddSingleton<IPostHogClient>(posthog);
 
         // view models
         collection.AddTransient<MainViewModel>();
