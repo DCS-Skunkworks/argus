@@ -67,6 +67,8 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
         public IBiosClient.ConnectionState State { get; private set; } =
             IBiosClient.ConnectionState.Disconnected;
 
+        public string? AircraftName { get; private set; }
+
         private CancellationTokenSource? _statusDebounceCts;
         private readonly TimeSpan _noRecentDataWindow = TimeSpan.FromMilliseconds(100); // we should be getting data at 30hz (every 33ms)
         private readonly TimeSpan _lostConnectionWindow = TimeSpan.FromMinutes(1); // if we haven't gotten anything for a minute, we'll call it lost
@@ -132,6 +134,7 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
             IBiosListener.AircraftChangedEventArgs args
         )
         {
+            AircraftName = args.AircraftName;
             OnAircraftChanged?.Invoke(
                 this,
                 new IBiosClient.AircraftChangedEventArgs(args.AircraftName)

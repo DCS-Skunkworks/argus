@@ -50,6 +50,11 @@ public interface IBiosClient
     ConnectionState State { get; }
 
     /// <summary>
+    /// The current aircraft name, if any.
+    /// </summary>
+    string? AircraftName { get; }
+
+    /// <summary>
     /// Starts the client, opening a connection with DCS-BIOS.
     /// </summary>
     Task Start();
