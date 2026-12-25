@@ -22,6 +22,7 @@ using Services.Bios.Client;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
 using Services.Dcs;
+using Services.Hardware;
 using Testably.Abstractions;
 
 namespace Argus;
@@ -123,6 +124,8 @@ public partial class App : Application
         collection.AddSingleton<IBiosClientFactoryService, BiosClientFactoryService>();
 
         collection.AddSingleton<IDcsLocatorService, DcsLocatorService>();
+
+        collection.AddSingleton<IHidService, HidService>();
 
         // options
         var os = new OptionsService(fs, SaveDirectory(fs));
