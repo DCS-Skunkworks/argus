@@ -25,14 +25,29 @@ public interface IBiosClient
     event EventHandler OnDcsBiosConnected;
 
     /// <summary>
-    /// Triggered when data is no longer being received from DCS-BIOS.
+    /// Triggered when no data has been received from DCS-BIOS recently (but no close event has been received either).
+    /// </summary>
+    event EventHandler? OnDcsBiosNoRecentData;
+
+    /// <summary>
+    /// Triggered when data has not been received from DCS-BIOS for a set amount of time.
+    /// </summary>
+    event EventHandler OnDcsBiosConnectionLost;
+
+    /// <summary>
+    /// Triggered when a close event has been received from DCS-BIOS.
     /// </summary>
     event EventHandler OnDcsBiosDisconnected;
 
     /// <summary>
+    /// Triggered when the active aircraft is changed.
+    /// </summary>
+    event EventHandler<AircraftChangedEventArgs> OnAircraftChanged;
+
+    /// <summary>
     /// Whether the client is currently receiving data from DCS-BIOS.
     /// </summary>
-    bool Connected { get; }
+    ConnectionState State { get; }
 
     /// <summary>
     /// Starts the client, opening a connection with DCS-BIOS.
@@ -50,4 +65,32 @@ public interface IBiosClient
     /// <param name="id">The control id</param>
     /// <param name="data">The data to send</param>
     Task Send(string id, string data);
+
+    enum ConnectionState
+    {
+        /// <summary>
+        /// The client is actively receiving data from the server.
+        /// </summary>
+        Connected,
+
+        /// <summary>
+        /// The client has not recently received data from the server, but has not received a disconnect event either.
+        /// </summary>
+        AwaitingData,
+
+        /// <summary>
+        /// The client has not received data for a predetermined period of time.
+        /// </summary>
+        ConnectionLost,
+
+        /// <summary>
+        /// The client has received a disconnect event from the server.
+        /// </summary>
+        Disconnected,
+    }
+
+    public class AircraftChangedEventArgs(string aircraftName) : EventArgs
+    {
+        public string AircraftName { get; } = aircraftName;
+    }
 }

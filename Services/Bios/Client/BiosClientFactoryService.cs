@@ -34,13 +34,7 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
             loggerFactory.CreateLogger<BiosUdpClient>()
         );
 
-        var translator = new PassthroughTranslator();
-
-        var listener = new BiosListener(
-            client,
-            translator,
-            loggerFactory.CreateLogger<BiosListener>()
-        );
+        var listener = new BiosListener(client, loggerFactory);
 
         foreach (var config in configs)
         {
@@ -49,26 +43,13 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
 
         var udpClient = new BiosClient(client, listener);
 
-        translator.OnStringReceive += udpClient.ReceiveStringData;
-        translator.OnIntegerReceive += udpClient.ReceiveIntegerData;
+        listener.OnStringDataReceived += udpClient.ReceiveStringData;
+        listener.OnIntDataReceived += udpClient.ReceiveIntegerData;
+        listener.OnFrameSyncReceived += udpClient.ReceiveFrameSyncEvent;
+        listener.OnAircraftChanged += udpClient.ReceiveAircraftChangedEvent;
+        listener.OnMissionEnd += udpClient.ReceiveMissionEndEvent;
 
         return CreateResult.Success(udpClient);
-    }
-
-    private class PassthroughTranslator : IBiosTranslator
-    {
-        public event EventHandler<BiosPacket<string>>? OnStringReceive;
-        public event EventHandler<BiosPacket<int>>? OnIntegerReceive;
-
-        public void HandleStringData(in BiosPacket<string> data)
-        {
-            OnStringReceive?.Invoke(this, data);
-        }
-
-        public void HandleIntegerData(in BiosPacket<int> data)
-        {
-            OnIntegerReceive?.Invoke(this, data);
-        }
     }
 
     private class BiosClient(DcsBios.Communicator.IBiosClient client, BiosListener listener)
@@ -78,12 +59,17 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
         public event EventHandler<BiosPacket<string>>? OnStringReceive;
         public event EventHandler<BiosPacket<int>>? OnIntegerReceive;
         public event EventHandler? OnDcsBiosConnected;
+        public event EventHandler? OnDcsBiosNoRecentData;
+        public event EventHandler? OnDcsBiosConnectionLost;
         public event EventHandler? OnDcsBiosDisconnected;
+        public event EventHandler<IBiosClient.AircraftChangedEventArgs>? OnAircraftChanged;
 
-        public bool Connected { get; private set; }
+        public IBiosClient.ConnectionState State { get; private set; } =
+            IBiosClient.ConnectionState.Disconnected;
 
-        private CancellationTokenSource? _disconnectDebounceCts;
-        private readonly TimeSpan _disconnectWindow = TimeSpan.FromMilliseconds(5000);
+        private CancellationTokenSource? _statusDebounceCts;
+        private readonly TimeSpan _noRecentDataWindow = TimeSpan.FromMilliseconds(100); // we should be getting data at 30hz (every 33ms)
+        private readonly TimeSpan _lostConnectionWindow = TimeSpan.FromMinutes(1); // if we haven't gotten anything for a minute, we'll call it lost
 
         public Task Start()
         {
@@ -110,37 +96,67 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
             listener.Dispose();
         }
 
-        public void ReceiveStringData(object? sender, BiosPacket<string> data) =>
+        public void ReceiveStringData(object? sender, BiosPacket<string> data)
+        {
             OnStringReceive?.Invoke(sender, data);
+        }
 
         public void ReceiveIntegerData(object? sender, BiosPacket<int> data)
         {
-            if (data.Identifier == "_UPDATE_COUNTER")
-            {
-                DebounceDataReceived();
-            }
             OnIntegerReceive?.Invoke(sender, data);
         }
 
-        private void DebounceDataReceived()
+        public void ReceiveFrameSyncEvent(object? sender, EventArgs args)
         {
-            if (!Connected)
+            if (State is not IBiosClient.ConnectionState.Connected)
             {
-                Connected = true;
+                State = IBiosClient.ConnectionState.Connected;
                 OnDcsBiosConnected?.Invoke(this, EventArgs.Empty);
             }
 
-            // debounce disconnect calls, so that we only trigger disconnect when no event has been received
-            _disconnectDebounceCts?.Cancel();
-            _disconnectDebounceCts = new CancellationTokenSource();
-            Task.Delay(_disconnectWindow, _disconnectDebounceCts.Token)
+            DebounceBiosStatusEvents(_noRecentDataWindow, () =>
+            {
+                State = IBiosClient.ConnectionState.AwaitingData;
+                OnDcsBiosNoRecentData?.Invoke(this, EventArgs.Empty);
+
+                DebounceBiosStatusEvents(_lostConnectionWindow, () =>
+                {
+                    State = IBiosClient.ConnectionState.ConnectionLost;
+                    OnDcsBiosConnectionLost?.Invoke(this, EventArgs.Empty);
+                });
+            });
+        }
+
+        public void ReceiveAircraftChangedEvent(
+            object? sender,
+            IBiosListener.AircraftChangedEventArgs args
+        )
+        {
+            OnAircraftChanged?.Invoke(
+                this,
+                new IBiosClient.AircraftChangedEventArgs(args.AircraftName)
+            );
+        }
+
+        public void ReceiveMissionEndEvent(object? sender, EventArgs args)
+        {
+            State = IBiosClient.ConnectionState.Disconnected;
+            _statusDebounceCts?.Cancel();
+            OnDcsBiosDisconnected?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void DebounceBiosStatusEvents(in TimeSpan window, Action onSuccess)
+        {
+            // debounce status calls, so that we only trigger status change events when no event has been received
+            _statusDebounceCts?.Cancel();
+            _statusDebounceCts = new CancellationTokenSource();
+            Task.Delay(window, _statusDebounceCts.Token)
                 .ContinueWith(
                     t =>
                     {
                         if (t.IsCompletedSuccessfully)
                         {
-                            Connected = false;
-                            OnDcsBiosDisconnected?.Invoke(this, EventArgs.Empty);
+                            onSuccess();
                         }
                     },
                     TaskScheduler.Default
