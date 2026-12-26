@@ -27,9 +27,6 @@
     <data name="Updates_Title" xml:space="preserve">
         <value>Updates</value>
     </data>
-    <data name="Updates_Check" xml:space="preserve">
-        <value>Check for updates</value>
-    </data>
     <data name="Updates_NotChecked_Title" xml:space="preserve">
         <value>Updates aren't checked automatically</value>
     </data>
@@ -43,7 +40,7 @@
         <value>Up to date</value>
     </data>
     <data name="Updates_UpToDate_Title" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} is the latest version</value>
+        <value>DCS-BIOS {latestBiosVersion} is the latest version</value>
     </data>
     <data name="Updates_UpToDate_Text" xml:space="preserve">
         <value>You have the latest release installed.</value>
@@ -52,13 +49,13 @@
         <value>Update available</value>
     </data>
     <data name="Updates_Available_Title" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} is available</value>
+        <value>DCS-BIOS {latestBiosVersion} is available</value>
     </data>
     <data name="Updates_Available_Stable" xml:space="preserve">
-        <value>You have {installedVersion} installed.</value>
+        <value>You have {installedBiosVersion} installed.</value>
     </data>
     <data name="Updates_Available_Nightly" xml:space="preserve">
-        <value>You have nightly {installedVersion} installed.</value>
+        <value>You have nightly {installedBiosVersion} installed.</value>
     </data>
     <data name="Updates_Available_Local" xml:space="preserve">
         <value>You have a local build installed.</value>

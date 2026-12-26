@@ -27,9 +27,6 @@
     <data name="Updates_Title" xml:space="preserve">
         <value>Mises à jour</value>
     </data>
-    <data name="Updates_Check" xml:space="preserve">
-        <value>Rechercher les mises à jour</value>
-    </data>
     <data name="Updates_NotChecked_Title" xml:space="preserve">
         <value>La recherche automatique est désactivée</value>
     </data>
@@ -43,7 +40,7 @@
         <value>À jour</value>
     </data>
     <data name="Updates_UpToDate_Title" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} est la dernière version</value>
+        <value>DCS-BIOS {latestBiosVersion} est la dernière version</value>
     </data>
     <data name="Updates_UpToDate_Text" xml:space="preserve">
         <value>Vous avez déjà la dernière version.</value>
@@ -52,13 +49,13 @@
         <value>Disponible</value>
     </data>
     <data name="Updates_Available_Title" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} est disponible</value>
+        <value>DCS-BIOS {latestBiosVersion} est disponible</value>
     </data>
     <data name="Updates_Available_Stable" xml:space="preserve">
-        <value>La version {installedVersion} est installée.</value>
+        <value>La version {installedBiosVersion} est installée.</value>
     </data>
     <data name="Updates_Available_Nightly" xml:space="preserve">
-        <value>La version nightly {installedVersion} est installée.</value>
+        <value>La version nightly {installedBiosVersion} est installée.</value>
     </data>
     <data name="Updates_Available_Local" xml:space="preserve">
         <value>Une version locale est installée.</value>

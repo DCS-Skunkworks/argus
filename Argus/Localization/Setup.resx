@@ -37,16 +37,16 @@
         <value>Install DCS-BIOS</value>
     </data>
     <data name="Install_Confirm_Text" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} will be installed in this folder.</value>
+        <value>DCS-BIOS {latestBiosVersion} will be installed in this folder.</value>
     </data>
     <data name="Install_Installed_Title" xml:space="preserve">
         <value>DCS-BIOS is already installed</value>
     </data>
     <data name="Install_Installed_Text" xml:space="preserve">
-        <value>The latest release is {latestVersion}.</value>
+        <value>The latest release is {latestBiosVersion}.</value>
     </data>
     <data name="Install_New_Title" xml:space="preserve">
-        <value>Install {latestVersion}</value>
+        <value>Install {latestBiosVersion}</value>
     </data>
     <data name="Install_New_Text" xml:space="preserve">
         <value>This replaces the current DCS-BIOS folder. DCS-BIOS settings you have changed will be lost.</value>

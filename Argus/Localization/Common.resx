@@ -12,6 +12,9 @@
     <data name="Action_Cancel" xml:space="preserve">
         <value>Cancel</value>
     </data>
+    <data name="Action_CheckUpdates" xml:space="preserve">
+        <value>Check for updates</value>
+    </data>
     <data name="Action_Continue" xml:space="preserve">
         <value>Continue</value>
     </data>
@@ -52,10 +55,10 @@
         <value>Checking for the latest DCS-BIOS release.</value>
     </data>
     <data name="Bios_Downloading" xml:space="preserve">
-        <value>Downloading DCS-BIOS {latestVersion}</value>
+        <value>Downloading DCS-BIOS {latestBiosVersion}</value>
     </data>
     <data name="Bios_Installing" xml:space="preserve">
-        <value>Installing DCS-BIOS {latestVersion}</value>
+        <value>Installing DCS-BIOS {latestBiosVersion}</value>
     </data>
     <data name="Bios_TakesSeconds" xml:space="preserve">
         <value>This takes a few seconds.</value>
@@ -70,13 +73,13 @@
         <value>This release can't be installed</value>
     </data>
     <data name="Error_NoFile_Text" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} has no file to install yet. Try again in a few minutes. If it still doesn't work, report an issue.</value>
+        <value>DCS-BIOS {latestBiosVersion} has no file to install yet. Try again in a few minutes. If it still doesn't work, report an issue.</value>
     </data>
     <data name="Error_Download_Title" xml:space="preserve">
         <value>The download failed</value>
     </data>
     <data name="Error_Download_Text" xml:space="preserve">
-        <value>An error occurred downloading DCS-BIOS {latestVersion} from GitHub. Check your internet connection and try again.</value>
+        <value>An error occurred downloading DCS-BIOS {latestBiosVersion} from GitHub. Check your internet connection and try again.</value>
     </data>
     <data name="Error_ExportLua_Title" xml:space="preserve">
         <value>Export.lua needs a fix</value>
@@ -91,10 +94,10 @@
         <value>The downloaded file is missing. Try again to download it.</value>
     </data>
     <data name="Bios_Version_Stable" xml:space="preserve">
-        <value>{installedVersion}</value>
+        <value>{installedBiosVersion}</value>
     </data>
     <data name="Bios_Version_Nightly" xml:space="preserve">
-        <value>Nightly {installedVersion}</value>
+        <value>Nightly {installedBiosVersion}</value>
     </data>
     <data name="Bios_Version_Local" xml:space="preserve">
         <value>Local build</value>

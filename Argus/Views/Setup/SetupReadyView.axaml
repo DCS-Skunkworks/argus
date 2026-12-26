@@ -44,7 +44,7 @@
             <TextBlock Classes="code" FontSize="13">
               <TextBlock.Text>
                 <l:Localize Key="{Binding VersionKey}">
-                  <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                  <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
                 </l:Localize>
               </TextBlock.Text>
             </TextBlock>

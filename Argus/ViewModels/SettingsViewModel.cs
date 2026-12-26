@@ -8,6 +8,7 @@ using Argus.Services;
 using Argus.ViewModels.Setup;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RentADeveloper.ResXLocalization;
 
 namespace Argus.ViewModels;
 
@@ -63,21 +64,26 @@ public partial class SettingsViewModel(
         SaveCheckForAppUpdatesCommand.Execute(value);
     }
 
+    public string InstalledAppVersion => $"v{appUpdates.InstalledVersion}";
+
     [ObservableProperty]
-    public partial string AppVersionText { get; set; } =
-        $"v{appUpdates.InstalledVersion} is installed.";
+    public partial string? LatestAppVersion { get; set; }
+
+    [ObservableProperty]
+    public partial ResourceKey AppVersionText { get; set; } =
+        SettingsKeys.Updates_Version_Installed;
 
     [RelayCommand]
     private async Task CheckForNewVersion()
     {
-        AppVersionText = "Checking for updates.";
+        AppVersionText = SettingsKeys.Updates_Version_Checking;
         var check = await appUpdates.Check();
+        LatestAppVersion = $"v{check.Data}";
         AppVersionText = check.Status switch
         {
-            AppUpdateStatus.Found => $"Version v{check.Data} is available.",
-            AppUpdateStatus.UpToDate => $"v{appUpdates.InstalledVersion} is installed.",
-            AppUpdateStatus.Failed =>
-                "The update check failed. Check your internet connection and try again.",
+            AppUpdateStatus.Found => SettingsKeys.Updates_Version_Available,
+            AppUpdateStatus.UpToDate => SettingsKeys.Updates_Version_Installed,
+            AppUpdateStatus.Failed => SettingsKeys.Updates_Version_Failed,
             _ => throw new ArgumentOutOfRangeException(nameof(check)),
         };
     }

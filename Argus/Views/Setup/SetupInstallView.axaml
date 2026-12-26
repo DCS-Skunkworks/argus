@@ -21,7 +21,7 @@
           >
             <TextBlock.Text>
               <l:Localize Key="{Binding Title}">
-                <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+                <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
               </l:Localize>
             </TextBlock.Text>
           </TextBlock>
@@ -50,7 +50,7 @@
       >
         <TextBlock.Text>
           <l:Localize Key="{Binding Text}">
-            <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+            <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
           </l:Localize>
         </TextBlock.Text>
       </TextBlock>
@@ -59,7 +59,7 @@
       <ui:AppProgressBar IsIndeterminate="True">
         <ui:AppProgressBar.Label>
           <l:Localize Key="{Binding ProgressLabel}">
-            <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+            <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
           </l:Localize>
         </ui:AppProgressBar.Label>
       </ui:AppProgressBar>
@@ -84,7 +84,7 @@
           <TextBlock Classes="code" FontSize="13">
             <TextBlock.Text>
               <l:Localize Key="{Binding VersionKey}">
-                <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
               </l:Localize>
             </TextBlock.Text>
           </TextBlock>
@@ -111,7 +111,7 @@
     >
       <ui:AppAlert.Message>
         <l:Localize Key="{Binding Error?.Message}">
-          <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
+          <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
         </l:Localize>
       </ui:AppAlert.Message>
       <StackPanel Spacing="12">

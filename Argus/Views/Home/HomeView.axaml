@@ -67,8 +67,8 @@
                 <TextBlock Grid.Column="1" Classes="code" FontSize="13">
                   <TextBlock.Text>
                     <l:Localize Key="{Binding Version}">
-                      <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
-                      <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                      <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
+                      <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
                     </l:Localize>
                   </TextBlock.Text>
                 </TextBlock>
@@ -187,8 +187,8 @@
                 <TextBlock Classes="label" TextWrapping="Wrap">
                   <TextBlock.Text>
                     <l:Localize Key="{Binding UpdatesTitle}">
-                      <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
-                      <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                      <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
+                      <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
                     </l:Localize>
                   </TextBlock.Text>
                 </TextBlock>
@@ -199,8 +199,8 @@
                 >
                   <TextBlock.Text>
                     <l:Localize Key="{Binding UpdatesText}">
-                      <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
-                      <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                      <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
+                      <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
                     </l:Localize>
                   </TextBlock.Text>
                 </TextBlock>
@@ -214,8 +214,8 @@
               <ui:AppProgressBar IsIndeterminate="True" IsVisible="{Binding IsUpdating}">
                 <ui:AppProgressBar.Label>
                   <l:Localize Key="{Binding ProgressLabel}">
-                    <l:Argument Name="latestVersion" Value="{Binding LatestVersion}" />
-                    <l:Argument Name="installedVersion" Value="{Binding InstalledVersion}" />
+                    <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
+                    <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
                   </l:Localize>
                 </ui:AppProgressBar.Label>
               </ui:AppProgressBar>
@@ -241,7 +241,7 @@
                   IsVisible="{Binding IsExportLuaInvalid}"
                 />
                 <ui:AppButton
-                  Content="{l:Localize {x:Static res:HomeKeys.Updates_Check}}"
+                  Content="{l:Localize {x:Static res:CommonKeys.Action_CheckUpdates}}"
                   IconPath="/Assets/Icons/refresh-cw.svg"
                   Command="{Binding CheckForUpdatesCommand}"
                   IsVisible="{Binding CanCheck}"

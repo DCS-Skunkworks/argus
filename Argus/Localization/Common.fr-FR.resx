@@ -12,6 +12,9 @@
     <data name="Action_Cancel" xml:space="preserve">
         <value>Annuler</value>
     </data>
+    <data name="Action_CheckUpdates" xml:space="preserve">
+        <value>Rechercher les mises à jour</value>
+    </data>
     <data name="Action_Continue" xml:space="preserve">
         <value>Continuer</value>
     </data>
@@ -52,10 +55,10 @@
         <value>Recherche la dernière version de DCS-BIOS.</value>
     </data>
     <data name="Bios_Downloading" xml:space="preserve">
-        <value>Téléchargement de DCS-BIOS {latestVersion}</value>
+        <value>Téléchargement de DCS-BIOS {latestBiosVersion}</value>
     </data>
     <data name="Bios_Installing" xml:space="preserve">
-        <value>Installation de DCS-BIOS {latestVersion}</value>
+        <value>Installation de DCS-BIOS {latestBiosVersion}</value>
     </data>
     <data name="Bios_TakesSeconds" xml:space="preserve">
         <value>Cela prend quelques secondes.</value>
@@ -70,13 +73,13 @@
         <value>Cette version ne peut pas être installée</value>
     </data>
     <data name="Error_NoFile_Text" xml:space="preserve">
-        <value>DCS-BIOS {latestVersion} n'a pas encore de fichier à installer. Réessayez dans quelques minutes. Si le problème persiste, signalez-le.</value>
+        <value>DCS-BIOS {latestBiosVersion} n'a pas encore de fichier à installer. Réessayez dans quelques minutes. Si le problème persiste, signalez-le.</value>
     </data>
     <data name="Error_Download_Title" xml:space="preserve">
         <value>Le téléchargement a échoué</value>
     </data>
     <data name="Error_Download_Text" xml:space="preserve">
-        <value>Une erreur est survenue en téléchargeant DCS-BIOS {latestVersion} depuis GitHub. Vérifiez votre connexion internet et réessayez.</value>
+        <value>Une erreur est survenue en téléchargeant DCS-BIOS {latestBiosVersion} depuis GitHub. Vérifiez votre connexion internet et réessayez.</value>
     </data>
     <data name="Error_ExportLua_Title" xml:space="preserve">
         <value>Export.lua doit être corrigé</value>
@@ -91,10 +94,10 @@
         <value>Le fichier téléchargé est introuvable. Réessayez pour le télécharger à nouveau.</value>
     </data>
     <data name="Bios_Version_Stable" xml:space="preserve">
-        <value>{installedVersion}</value>
+        <value>{installedBiosVersion}</value>
     </data>
     <data name="Bios_Version_Nightly" xml:space="preserve">
-        <value>Nightly {installedVersion}</value>
+        <value>Nightly {installedBiosVersion}</value>
     </data>
     <data name="Bios_Version_Local" xml:space="preserve">
         <value>Version locale</value>

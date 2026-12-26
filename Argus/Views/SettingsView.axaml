@@ -123,18 +123,30 @@
               <StackPanel Spacing="16" Margin="0,16">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
                   <StackPanel Spacing="4" VerticalAlignment="Center">
-                    <TextBlock Classes="label" Text="App version" />
+                    <TextBlock
+                      Classes="label"
+                      Text="{l:Localize {x:Static res:SettingsKeys.Updates_Version_Label}}"
+                    />
                     <TextBlock
                       Classes="small"
-                      Text="{Binding AppVersionText}"
                       TextWrapping="Wrap"
                       Foreground="{DynamicResource ColorTextMuted}"
-                    />
+                    >
+                      <TextBlock.Text>
+                        <l:Localize Key="{Binding AppVersionText}">
+                          <l:Argument
+                            Name="installedAppVersion"
+                            Value="{Binding InstalledAppVersion}"
+                          />
+                          <l:Argument Name="latestAppVersion" Value="{Binding LatestAppVersion}" />
+                        </l:Localize>
+                      </TextBlock.Text>
+                    </TextBlock>
                   </StackPanel>
                   <ui:AppButton
                     Grid.Column="1"
                     VerticalAlignment="Center"
-                    Content="Check for updates"
+                    Content="{l:Localize {x:Static res:CommonKeys.Action_CheckUpdates}}"
                     IconPath="/Assets/Icons/refresh-cw.svg"
                     Command="{Binding CheckForNewVersionCommand}"
                   />
