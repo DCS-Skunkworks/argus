@@ -40,6 +40,7 @@
     <StyleInclude Source="/Styles/Card.axaml" />
     <StyleInclude Source="/Styles/Page.axaml" />
     <StyleInclude Source="/Styles/Pill.axaml" />
+    <StyleInclude Source="/Styles/Sidebar.axaml" />
     <StyleInclude Source="/Styles/Status.axaml" />
     <Style Selector="Window">
       <Setter Property="Background" Value="{DynamicResource ColorBgPage}" />

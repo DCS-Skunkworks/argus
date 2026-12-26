@@ -28,11 +28,13 @@
           >
             <DockPanel>
               <ui:AppIcon
+                x:Name="PART_Arrow"
                 DockPanel.Dock="Right"
                 Width="14"
                 Height="14"
                 Path="/Assets/Icons/arrow-up-right.svg"
                 TextElement.Foreground="{DynamicResource ColorTextMuted}"
+                IsVisible="{TemplateBinding NavigateUri, Converter={x:Static ObjectConverters.IsNotNull}}"
               />
               <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <ui:AppIcon Width="16" Height="16" Path="{TemplateBinding IconPath}" />

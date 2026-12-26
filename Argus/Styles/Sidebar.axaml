@@ -1,0 +1,61 @@
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+  xmlns:svg="using:Avalonia.Svg.Skia"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  xmlns:res="clr-namespace:Argus.Localization"
+>
+  <Style Selector="Border.sidebar">
+    <Setter Property="Width" Value="224" />
+    <Setter Property="Background" Value="{DynamicResource ColorBgSidebar}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderSubtle}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="Padding" Value="14,16" />
+
+    <Style Selector="^ svg|Svg.logo">
+      <Setter Property="Width" Value="48" />
+    </Style>
+    <Style Selector="^ ui|AppNavLink.sidebar-toggle">
+      <Setter Property="Content" Value="{l:Localize {x:Static res:ShellKeys.Nav_Collapse}}" />
+      <Setter Property="IconPath" Value="/Assets/Icons/panel-left-close.svg" />
+    </Style>
+  </Style>
+
+  <Style Selector="Border.sidebar.collapsed">
+    <Setter Property="Width" Value="64" />
+    <Setter Property="Padding" Value="12,16,11,16" />
+
+    <Style Selector="^ svg|Svg.logo">
+      <Setter Property="Width" Value="40" />
+    </Style>
+    <Style
+      Selector="^ StackPanel.logo-text,
+                ^ ui|AppNavItem /template/ ContentPresenter,
+                ^ ui|AppNavItem /template/ Border#PART_Pill,
+                ^ ui|AppNavLink /template/ ContentPresenter,
+                ^ ui|AppNavLink /template/ ui|AppIcon#PART_Arrow"
+    >
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^ ui|AppNavItem, ^ ui|AppNavLink">
+      <Setter Property="ToolTip.Tip" Value="{Binding $self.Content}" />
+      <Setter Property="ToolTip.Placement" Value="Right" />
+      <Setter Property="ToolTip.VerticalOffset" Value="0" />
+    </Style>
+    <Style Selector="^ ui|AppNavLink.sidebar-toggle">
+      <Setter Property="Content" Value="{l:Localize {x:Static res:ShellKeys.Nav_Expand}}" />
+      <Setter Property="IconPath" Value="/Assets/Icons/panel-left-open.svg" />
+    </Style>
+  </Style>
+
+  <Style Selector="Border.sidebar ui|AppNavItem:disabled">
+    <Setter Property="ToolTip.Tip">
+      <MultiBinding StringFormat="{}{0} ({1})">
+        <Binding Path="$self.Content" />
+        <l:Localize Key="{x:Static res:ShellKeys.Nav_Tooltip_Soon}" />
+      </MultiBinding>
+    </Setter>
+    <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+  </Style>
+</Styles>

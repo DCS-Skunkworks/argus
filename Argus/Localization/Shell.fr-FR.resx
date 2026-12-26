@@ -15,6 +15,18 @@
     <data name="Nav_Soon" xml:space="preserve">
         <value>Bientôt</value>
     </data>
+    <data name="Nav_Donate" xml:space="preserve">
+        <value>Donation</value>
+    </data>
+    <data name="Nav_Collapse" xml:space="preserve">
+        <value>Réduire</value>
+    </data>
+    <data name="Nav_Expand" xml:space="preserve">
+        <value>Agrandir le menu</value>
+    </data>
+    <data name="Nav_Tooltip_Soon" xml:space="preserve">
+        <value>bientôt</value>
+    </data>
     <data name="Steps_FindDcs" xml:space="preserve">
         <value>Trouver DCS</value>
     </data>

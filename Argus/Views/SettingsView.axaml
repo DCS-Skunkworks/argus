@@ -14,7 +14,7 @@
     <TextBlock Classes="page-title" Text="{l:Localize {x:Static res:SettingsKeys.Page_Title}}" />
     <Grid>
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" MaxWidth="896" />
+        <ColumnDefinition Width="*" MaxWidth="1056" />
       </Grid.ColumnDefinitions>
       <StackPanel Spacing="20">
         <Border Classes="card">

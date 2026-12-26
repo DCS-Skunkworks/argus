@@ -29,6 +29,9 @@ public partial class MainViewModel(
     [ObservableProperty]
     public partial bool IsResetAlertVisible { get; set; } = options.WasReset;
 
+    [ObservableProperty]
+    public partial bool IsSidebarCollapsed { get; set; }
+
     partial void OnCurrentPageChanged(ViewModelBase value)
     {
         if (value == Home)
@@ -60,6 +63,12 @@ public partial class MainViewModel(
     {
         CurrentPage = Settings;
         IsResetAlertVisible = false;
+    }
+
+    [RelayCommand]
+    private void ToggleSidebar()
+    {
+        IsSidebarCollapsed = !IsSidebarCollapsed;
     }
 
     private void ReloadHomeWhenSetupCloses(object? sender, PropertyChangedEventArgs e)
