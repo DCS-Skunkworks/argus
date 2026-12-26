@@ -5,7 +5,7 @@ using DcsBios.Communicator.Configuration;
 using Microsoft.Extensions.Logging;
 using ReloadConfigurationResult = Services.Core.Result<
     Services.Bios.Client.ReloadConfigurationStatus,
-    Services.Bios.Client.BiosConfiguration
+    Services.Bios.Client.IBiosConfiguration
 >;
 
 namespace Services.Bios.Client;
@@ -18,7 +18,7 @@ public class BiosConfigService(ILoggerFactory loggerFactory) : IBiosConfigServic
         loggerFactory.CreateLogger<BiosConfigService>();
     private BiosConfiguration? _biosConfiguration;
 
-    public BiosConfiguration? GetCachedConfig()
+    public IBiosConfiguration? GetCachedConfig()
     {
         return _biosConfiguration;
     }

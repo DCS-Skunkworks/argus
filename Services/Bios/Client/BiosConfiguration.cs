@@ -10,9 +10,9 @@ using BuildResult = Services.Core.Result<
 
 namespace Services.Bios.Client;
 
-public class BiosConfiguration
+internal class BiosConfiguration : IBiosConfiguration
 {
-    public IAircraftBiosConfiguration[] Configurations { get; }
+    public IReadOnlyList<IAircraftBiosConfiguration> Configurations { get; }
 
     private readonly FrozenDictionary<ControlKey, BiosControl> _controls;
     private readonly FrozenDictionary<string, IReadOnlySet<string>> _aliases;

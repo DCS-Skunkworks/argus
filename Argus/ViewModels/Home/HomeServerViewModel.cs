@@ -104,7 +104,7 @@ public partial class HomeServerViewModel(
         await StartClient(data);
     }
 
-    private async Task StartClient(BiosConfiguration configuration)
+    private async Task StartClient(IBiosConfiguration configuration)
     {
         var server = options.ApplicationOptions.Bios.ListenerServers[0];
         try

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using DcsBios.Communicator;
 using DcsBios.Communicator.Configuration;
 using Microsoft.Extensions.Logging;
@@ -11,7 +12,10 @@ namespace Services.Bios.Client;
 
 public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClientFactoryService
 {
-    public CreateResult Create(in Server server, in IAircraftBiosConfiguration[] configurations)
+    public CreateResult Create(
+        in Server server,
+        in IEnumerable<IAircraftBiosConfiguration> configurations
+    )
     {
         return server.Type switch
         {
@@ -22,7 +26,7 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
 
     private CreateResult MakeUdpClient(
         in Server configuration,
-        in IAircraftBiosConfiguration[] configs
+        in IEnumerable<IAircraftBiosConfiguration> configs
     )
     {
         var client = new BiosUdpClient(
