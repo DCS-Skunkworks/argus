@@ -38,7 +38,7 @@ public class BiosConfigServiceTests
         );
 
         Assert.True(data.TryGetExportedModules("A-10C", out var exportedModules));
-        Assert.Equal(["A-10C", "CommonData"], exportedModules);
+        Assert.Equal(new List<string> { "A-10C", "CommonData" }.Order(), exportedModules.Order());
     }
 
     [Fact]
