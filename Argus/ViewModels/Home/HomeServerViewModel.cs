@@ -185,7 +185,7 @@ public partial class HomeServerViewModel(
 
     private void ShowAircraft(object? sender, IBiosClient.AircraftChangedEventArgs e)
     {
-        Aircraft = e.AircraftName == "NONE" ? null : e.AircraftName;
+        Aircraft = e.AircraftName == "NONE" ? null : AircraftNames.Get(e.AircraftName);
     }
 }
 
