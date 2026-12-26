@@ -2,12 +2,13 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:vm="using:Argus.ViewModels.Dialogs"
+  xmlns:ui="using:Argus.Styles"
   xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
   x:Class="Argus.Views.Dialogs.DialogWindow"
   x:DataType="vm:DialogViewModel"
   Icon="/Assets/logo.ico"
   Title="Argus"
-  Width="440"
+  Width="512"
   SizeToContent="Height"
   CanResize="False"
   CanMinimize="False"
@@ -16,8 +17,29 @@
   WindowStartupLocation="CenterOwner"
   Background="{DynamicResource ColorBgSurface}"
 >
-  <StackPanel Margin="24" Spacing="12">
-    <TextBlock Classes="h3" Text="{l:Localize {Binding Title}}" TextWrapping="Wrap" />
+  <Window.Styles>
+    <Style Selector="Border.dialog-footer">
+      <Setter Property="Background" Value="{DynamicResource ColorBgPage}" />
+    </Style>
+  </Window.Styles>
+  <StackPanel>
+    <Grid Margin="24,20,24,0" ColumnDefinitions="Auto,*">
+      <ui:AppIcon
+        Width="24"
+        Height="24"
+        Margin="0,2,12,0"
+        VerticalAlignment="Top"
+        Path="/Assets/Icons/triangle-alert.svg"
+        TextElement.Foreground="{DynamicResource ColorStatusWarning}"
+        IsVisible="{Binding IsWarning}"
+      />
+      <TextBlock
+        Grid.Column="1"
+        Classes="h3"
+        Text="{l:Localize {Binding Title}}"
+        TextWrapping="Wrap"
+      />
+    </Grid>
     <ContentControl Content="{Binding}" />
   </StackPanel>
 </Window>

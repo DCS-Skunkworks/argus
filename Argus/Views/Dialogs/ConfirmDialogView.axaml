@@ -7,26 +7,29 @@
   xmlns:res="clr-namespace:Argus.Localization"
   x:Class="Argus.Views.Dialogs.ConfirmDialogView"
   x:DataType="vm:ConfirmDialogViewModel"
-  ClipToBounds="False"
 >
-  <StackPanel Spacing="16">
-    <TextBlock
-      Text="{l:Localize {Binding Text}}"
-      TextWrapping="Wrap"
-      Foreground="{DynamicResource ColorTextBody}"
-    />
-    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
-      <ui:AppButton
-        Content="{l:Localize {x:Static res:CommonKeys.Action_Cancel}}"
-        IsCancel="True"
-        Command="{Binding CancelCommand}"
+  <StackPanel>
+    <Border Classes="dialog-body">
+      <TextBlock
+        Text="{l:Localize {Binding Text}}"
+        TextWrapping="Wrap"
+        Foreground="{DynamicResource ColorTextBody}"
       />
-      <ui:AppButton
-        Classes.primary="{Binding !IsDanger}"
-        Classes.danger="{Binding IsDanger}"
-        Content="{l:Localize {Binding ActionLabel}}"
-        Command="{Binding ConfirmCommand}"
-      />
-    </StackPanel>
+    </Border>
+    <Border Classes="dialog-footer">
+      <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+        <ui:AppButton
+          Content="{l:Localize {x:Static res:CommonKeys.Action_Cancel}}"
+          IsCancel="True"
+          Command="{Binding CancelCommand}"
+        />
+        <ui:AppButton
+          Classes.primary="{Binding !IsDanger}"
+          Classes.danger="{Binding IsDanger}"
+          Content="{l:Localize {Binding ActionLabel}}"
+          Command="{Binding ConfirmCommand}"
+        />
+      </StackPanel>
+    </Border>
   </StackPanel>
 </UserControl>

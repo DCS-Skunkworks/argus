@@ -36,13 +36,25 @@
     <data name="Steps_Ready" xml:space="preserve">
         <value>Prêt</value>
     </data>
-    <data name="ResetAlert_Title" xml:space="preserve">
-        <value>Vos paramètres ont été réinitialisés</value>
+    <data name="SettingsFailed_Title" xml:space="preserve">
+        <value>Vos paramètres n'ont pas pu être chargés</value>
     </data>
-    <data name="ResetAlert_Text" xml:space="preserve">
-        <value>Erreur lors de la lecture de vos paramètres. Veuillez sélectionner à nouveau votre dossier DCS.</value>
+    <data name="SettingsFailed_Text" xml:space="preserve">
+        <value>Les paramètres sont inaccessibles. Fermez l'application pour résoudre le problème vous-même, ou réinitialisez vos paramètres pour revenir aux valeurs par défaut.</value>
     </data>
-    <data name="ResetAlert_Open" xml:space="preserve">
-        <value>Ouvrir les paramètres</value>
+    <data name="SettingsFailed_Backup" xml:space="preserve">
+        <value>Une sauvegarde de vos paramètres actuels est conservée dans le dossier de l'application.</value>
+    </data>
+    <data name="SettingsFailed_Close" xml:space="preserve">
+        <value>Fermer l'application</value>
+    </data>
+    <data name="SettingsFailed_Reset" xml:space="preserve">
+        <value>Réinitialiser</value>
+    </data>
+    <data name="SettingsFailed_ResetError_Title" xml:space="preserve">
+        <value>Vos paramètres n'ont pas été réinitialisés</value>
+    </data>
+    <data name="SettingsFailed_ResetError_Text" xml:space="preserve">
+        <value>Une erreur s'est produite lors de la réinitialisation des paramètres.</value>
     </data>
 </root>

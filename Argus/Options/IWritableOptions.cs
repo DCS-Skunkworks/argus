@@ -6,5 +6,5 @@ namespace Argus.Options;
 public interface IWritableOptions : IOptions
 {
     Task Save(Action<ApplicationOptions> changeOptions);
-    Task Reset();
+    Task<bool> Reset();
 }

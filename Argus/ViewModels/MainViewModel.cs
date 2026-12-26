@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Threading.Tasks;
 using Argus.Options;
 using Argus.Services;
+using Argus.ViewModels.Dialogs;
 using Argus.ViewModels.Home;
 using Argus.ViewModels.Setup;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,7 +16,9 @@ public partial class MainViewModel(
     SetupViewModel setup,
     IOptions options,
     IAppUpdateService appUpdates,
-    IDialogService dialogs
+    IDialogService dialogs,
+    IAppLifetimeService lifetime,
+    SettingsFailedDialogViewModel settingsFailed
 ) : ViewModelBase
 {
     public HomeViewModel Home { get; } = home;
@@ -28,9 +31,6 @@ public partial class MainViewModel(
 
     [ObservableProperty]
     public partial ViewModelBase CurrentPage { get; set; } = home;
-
-    [ObservableProperty]
-    public partial bool IsResetAlertVisible { get; set; } = options.WasReset;
 
     [ObservableProperty]
     public partial bool IsSidebarCollapsed { get; set; }
@@ -46,6 +46,12 @@ public partial class MainViewModel(
     [RelayCommand]
     private async Task Start()
     {
+        if (options.IsFailed && !await Dialogs.ShowInWindow(settingsFailed))
+        {
+            lifetime.Close();
+            return;
+        }
+
         appUpdates.SetEnabled(options.ApplicationOptions.CheckForAppUpdates);
         Setup.PropertyChanged += ReloadHomeWhenSetupCloses;
         await Home.LoadCommand.ExecuteAsync(null);
@@ -53,19 +59,6 @@ public partial class MainViewModel(
         {
             await Home.CheckForUpdatesCommand.ExecuteAsync(null);
         }
-    }
-
-    [RelayCommand]
-    private void DismissResetAlert()
-    {
-        IsResetAlertVisible = false;
-    }
-
-    [RelayCommand]
-    private void OpenSettings()
-    {
-        CurrentPage = Settings;
-        IsResetAlertVisible = false;
     }
 
     [RelayCommand]

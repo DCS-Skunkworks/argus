@@ -45,7 +45,7 @@ public class OptionsServiceTests
         await os.Load();
 
         Assert.Equivalent(expected, os.ApplicationOptions);
-        Assert.False(os.WasReset);
+        Assert.False(os.IsFailed);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class OptionsServiceTests
         var options = await NewOptionsService();
 
         Assert.Equivalent(new ApplicationOptions(), options.ApplicationOptions);
-        Assert.False(options.WasReset);
+        Assert.False(options.IsFailed);
     }
 
     [Fact]
@@ -74,43 +74,106 @@ public class OptionsServiceTests
     [InlineData("", TestDisplayName = "Empty file")]
     [InlineData("""{"Theme":"wrong"}""", TestDisplayName = "Wrong type")]
     [InlineData("null", TestDisplayName = "Null")]
-    public async Task Load_DamagedOptions_ReturnsDefaultAndKeepsDamagedFile(string contents)
+    [InlineData("""{"Bios":null}""", TestDisplayName = "Null value")]
+    public async Task Load_InvalidOptions_ReturnsDefaultAndKeepsFile(string contents)
     {
         var fs = new MockFileSystem();
         await WriteSettings(fs, contents);
 
         var os = await NewOptionsService(fs);
 
-        Assert.Equivalent(
-            new ApplicationOptions
-            {
-                CompletedSetupVersion = ApplicationOptions.CurrentSetupVersion,
-            },
-            os.ApplicationOptions
-        );
-        Assert.True(os.WasReset);
-        Assert.Equal(
-            contents,
-            await fs.File.ReadAllTextAsync(
-                Path.Combine("dir", "settings.damaged.json"),
-                TestContext.Current.CancellationToken
-            )
-        );
+        Assert.Equivalent(new ApplicationOptions(), os.ApplicationOptions);
+        Assert.True(os.IsFailed);
+        Assert.Equal(contents, await ReadFile(fs, SettingsFileName));
+        Assert.Empty(await ReadBackups(fs));
     }
 
     [Fact]
-    public async Task Reset_Options_Resets()
+    public async Task Load_LockedOptions_ReturnsDefault()
     {
         var fs = new MockFileSystem();
+        await WriteSettings(fs, """{"Theme":2}""");
+        await using var lockedFile = fs.File.Open(
+            Path.Combine("dir", SettingsFileName),
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.None
+        );
+
         var os = await NewOptionsService(fs);
 
-        const Theme newTheme = Theme.Dark;
-
-        await os.Save(o => o.Theme = newTheme);
-        await os.Reset();
-
-        os = await NewOptionsService(fs);
         Assert.Equivalent(new ApplicationOptions(), os.ApplicationOptions);
+        Assert.True(os.IsFailed);
+    }
+
+    [Fact]
+    public async Task Reset_InvalidOptions_KeepsFileAndSavesDefaults()
+    {
+        const string contents = "{ not json";
+        var fs = new MockFileSystem();
+        await WriteSettings(fs, contents);
+        var os = await NewOptionsService(fs);
+
+        var isReset = await os.Reset();
+
+        Assert.True(isReset);
+        Assert.False(os.IsFailed);
+        Assert.Equal([contents], await ReadBackups(fs));
+        var reloaded = await NewOptionsService(fs);
+        Assert.False(reloaded.IsFailed);
+        Assert.Equivalent(new ApplicationOptions(), reloaded.ApplicationOptions);
+    }
+
+    [Fact]
+    public async Task Reset_DeletedOptions_SavesDefaults()
+    {
+        var fs = new MockFileSystem();
+        await WriteSettings(fs, "{ not json");
+        var os = await NewOptionsService(fs);
+        fs.File.Delete(Path.Combine("dir", SettingsFileName));
+
+        var isReset = await os.Reset();
+
+        Assert.True(isReset);
+        Assert.False(os.IsFailed);
+        var reloaded = await NewOptionsService(fs);
+        Assert.False(reloaded.IsFailed);
+        Assert.Equivalent(new ApplicationOptions(), reloaded.ApplicationOptions);
+    }
+
+    [Fact]
+    public async Task Reset_FullDisk_KeepsBackup()
+    {
+        const string contents = "{ not json";
+        var fs = new MockFileSystem();
+        await WriteSettings(fs, contents);
+        var os = await NewOptionsService(fs);
+        fs.WithDrive(d => d.SetTotalSize(contents.Length));
+
+        Assert.False(await os.Reset());
+        Assert.False(await os.Reset());
+
+        Assert.True(os.IsFailed);
+        Assert.Contains(contents, await ReadBackups(fs));
+    }
+
+    [Fact]
+    public async Task Reset_ExistingBackup_KeepsBoth()
+    {
+        const string oldBackup = "old backup";
+        const string contents = "{ not json";
+        var fs = new MockFileSystem();
+        await WriteSettings(fs, contents);
+        await fs.File.WriteAllTextAsync(
+            Path.Combine("dir", "settings.backup-2026-01-01-120000.json"),
+            oldBackup,
+            TestContext.Current.CancellationToken
+        );
+        var os = await NewOptionsService(fs);
+
+        Assert.True(await os.Reset());
+
+        Assert.Equivalent(new[] { oldBackup, contents }, await ReadBackups(fs), strict: true);
     }
 
     [Fact]
@@ -135,6 +198,22 @@ public class OptionsServiceTests
             Path.Combine("dir", SettingsFileName),
             contents,
             TestContext.Current.CancellationToken
+        );
+    }
+
+    private static Task<string> ReadFile(MockFileSystem fs, string fileName)
+    {
+        return fs.File.ReadAllTextAsync(
+            Path.Combine("dir", fileName),
+            TestContext.Current.CancellationToken
+        );
+    }
+
+    private static async Task<string[]> ReadBackups(MockFileSystem fs)
+    {
+        var files = fs.Directory.GetFiles("dir", "settings.backup-*.json");
+        return await Task.WhenAll(
+            files.Select(f => fs.File.ReadAllTextAsync(f, TestContext.Current.CancellationToken))
         );
     }
 

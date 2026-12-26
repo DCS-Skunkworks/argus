@@ -9,6 +9,8 @@ public abstract class DialogViewModel(ResourceKey title) : ViewModelBase
 
     public ResourceKey Title { get; } = title;
 
+    public virtual bool IsWarning => false;
+
     protected void Close(bool result)
     {
         CloseRequested?.Invoke(result);

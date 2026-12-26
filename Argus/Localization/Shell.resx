@@ -36,13 +36,25 @@
     <data name="Steps_Ready" xml:space="preserve">
         <value>Ready</value>
     </data>
-    <data name="ResetAlert_Title" xml:space="preserve">
-        <value>Your settings were reset</value>
+    <data name="SettingsFailed_Title" xml:space="preserve">
+        <value>Your settings can't be loaded</value>
     </data>
-    <data name="ResetAlert_Text" xml:space="preserve">
-        <value>An error occurred reading your settings file. Choose your DCS folder again.</value>
+    <data name="SettingsFailed_Text" xml:space="preserve">
+        <value>The settings are unavailable. Close the app to fix it yourself, or reset your settings to go back to the defaults.</value>
     </data>
-    <data name="ResetAlert_Open" xml:space="preserve">
-        <value>Open settings</value>
+    <data name="SettingsFailed_Backup" xml:space="preserve">
+        <value>A backup of your current settings is kept in the app config folder.</value>
+    </data>
+    <data name="SettingsFailed_Close" xml:space="preserve">
+        <value>Close the app</value>
+    </data>
+    <data name="SettingsFailed_Reset" xml:space="preserve">
+        <value>Reset settings</value>
+    </data>
+    <data name="SettingsFailed_ResetError_Title" xml:space="preserve">
+        <value>Your settings were not reset</value>
+    </data>
+    <data name="SettingsFailed_ResetError_Text" xml:space="preserve">
+        <value>An error occurred resetting the settings.</value>
     </data>
 </root>

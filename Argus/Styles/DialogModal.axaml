@@ -10,8 +10,7 @@
       <ControlTemplate>
         <Border Background="{TemplateBinding Background}">
           <Border
-            Width="440"
-            Padding="24"
+            Width="512"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Background="{DynamicResource ColorBgSurface}"
@@ -20,8 +19,13 @@
             CornerRadius="{DynamicResource RadiusCard}"
             BoxShadow="{DynamicResource ShadowEdgeCard}"
           >
-            <StackPanel Spacing="12">
-              <TextBlock Classes="h3" Text="{TemplateBinding Title}" TextWrapping="Wrap" />
+            <StackPanel>
+              <TextBlock
+                Margin="24,24,24,0"
+                Classes="h3"
+                Text="{TemplateBinding Title}"
+                TextWrapping="Wrap"
+              />
               <ContentPresenter
                 Content="{TemplateBinding Content}"
                 ContentTemplate="{TemplateBinding ContentTemplate}"

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Argus.Options;
 using Argus.Services;
 using Argus.ViewModels;
+using Argus.ViewModels.Dialogs;
 using Argus.ViewModels.Home;
 using Argus.ViewModels.Setup;
 using Argus.Views;
@@ -106,6 +107,7 @@ public partial class App : Application
         collection.AddSingleton<SetupFindDcsViewModel>();
         collection.AddSingleton<SetupInstallViewModel>();
         collection.AddSingleton<SetupReadyViewModel>();
+        collection.AddSingleton<SettingsFailedDialogViewModel>();
 
         // ui services
         collection.AddSingleton<IThemeService, ThemeService>();
@@ -113,6 +115,7 @@ public partial class App : Application
         collection.AddSingleton<IFolderService, FolderService>();
         collection.AddSingleton<IDialogService, DialogService>();
         collection.AddSingleton<IAppUpdateService, AppUpdateService>();
+        collection.AddSingleton<IAppLifetimeService, AppLifetimeService>();
 
         // services
         collection.AddHttpClient<IGithubClient, GithubClient>(c =>
@@ -153,7 +156,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow { DataContext = viewModel };
-            viewModel.StartCommand.Execute(null);
+            desktop.MainWindow.Opened += (_, _) => viewModel.StartCommand.Execute(null);
         }
 
         base.OnFrameworkInitializationCompleted();

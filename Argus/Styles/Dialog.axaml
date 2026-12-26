@@ -1,0 +1,14 @@
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <Style Selector="Border.dialog-body">
+    <Setter Property="Padding" Value="24,12,24,24" />
+  </Style>
+
+  <Style Selector="Border.dialog-footer">
+    <Setter Property="Padding" Value="24,16" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderSubtle}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+</Styles>

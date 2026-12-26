@@ -101,27 +101,10 @@
     </Border>
     <ContentControl Grid.Column="1" Content="{Binding Setup}" IsVisible="{Binding Setup.IsOpen}" />
     <ScrollViewer Grid.Column="1" IsVisible="{Binding !Setup.IsOpen}">
-      <StackPanel>
-        <Grid Margin="40,32,40,0" IsVisible="{Binding IsResetAlertVisible}">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" MaxWidth="1056" />
-          </Grid.ColumnDefinitions>
-          <ui:AppAlert
-            Title="{l:Localize {x:Static res:ShellKeys.ResetAlert_Title}}"
-            Message="{l:Localize {x:Static res:ShellKeys.ResetAlert_Text}}"
-            DismissCommand="{Binding DismissResetAlertCommand}"
-          >
-            <ui:AppButton
-              Classes="warning"
-              Content="{l:Localize {x:Static res:ShellKeys.ResetAlert_Open}}"
-              Command="{Binding OpenSettingsCommand}"
-            />
-          </ui:AppAlert>
-        </Grid>
-        <ContentControl Content="{Binding CurrentPage}" />
-      </StackPanel>
+      <ContentControl Content="{Binding CurrentPage}" />
     </ScrollViewer>
     <ui:DialogModal
+      Grid.Column="0"
       Grid.ColumnSpan="2"
       IsVisible="{Binding Dialogs.Current, Converter={x:Static ObjectConverters.IsNotNull}}"
       Title="{l:Localize {Binding Dialogs.Current?.Title}}"

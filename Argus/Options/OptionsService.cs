@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Globalization;
+using System.IO;
 using System.IO.Abstractions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,53 +10,45 @@ namespace Argus.Options;
 
 public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWritableOptions
 {
-    private readonly string _saveLocation = fileSystem.Path.Combine(saveDirectory, "settings.json");
-    private readonly string _damagedLocation = fileSystem.Path.Combine(
-        saveDirectory,
-        "settings.damaged.json"
-    );
-
     // set in Load()
     private ApplicationOptions _options = new();
 
     public ApplicationOptions ApplicationOptions =>
         _options ?? throw new Exception("Options not yet loaded");
 
-    public bool WasReset { get; private set; }
+    public bool IsFailed { get; private set; }
+
+    public string FilePath { get; } = fileSystem.Path.Combine(saveDirectory, "settings.json");
 
     public async Task Load()
     {
-        if (!fileSystem.File.Exists(_saveLocation))
+        if (!fileSystem.File.Exists(FilePath))
         {
             await LoadDefaultOptions();
             return;
         }
 
-        var contents = await fileSystem.File.ReadAllTextAsync(_saveLocation);
-        var data = Deserialize(contents);
-        if (data is null)
-        {
-            fileSystem.File.Move(_saveLocation, _damagedLocation, overwrite: true);
-            WasReset = true;
-            _options = new ApplicationOptions();
-            await Save(o => o.CompletedSetupVersion = ApplicationOptions.CurrentSetupVersion);
-        }
-        else
+        if (await Read() is { } data)
         {
             _options = data;
         }
+        else
+        {
+            IsFailed = true;
+        }
     }
 
-    private static ApplicationOptions? Deserialize(string contents)
+    private async Task<ApplicationOptions?> Read()
     {
         try
         {
+            var contents = await fileSystem.File.ReadAllTextAsync(FilePath);
             return JsonSerializer.Deserialize<ApplicationOptions>(
                 contents,
                 OptionsJsonContext.Default.ApplicationOptions
             );
         }
-        catch (JsonException)
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
             return null;
         }
@@ -75,14 +69,36 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
         );
         fileSystem.Directory.CreateDirectory(saveDirectory);
 
-        await fileSystem.File.WriteAllTextAsync(_saveLocation, contents);
+        await fileSystem.File.WriteAllTextAsync(FilePath, contents);
     }
 
-    public async Task Reset()
+    public async Task<bool> Reset()
     {
-        await LoadDefaultOptions();
+        try
+        {
+            if (fileSystem.File.Exists(FilePath))
+            {
+                fileSystem.File.Move(FilePath, NewBackupLocation());
+            }
+
+            await Save(_ => { });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+
+        IsFailed = false;
+        return true;
+    }
+
+    private string NewBackupLocation()
+    {
+        var timestamp = DateTime.Now.ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
+        return fileSystem.Path.Combine(saveDirectory, $"settings.backup-{timestamp}.json");
     }
 }
 
+[JsonSourceGenerationOptions(RespectNullableAnnotations = true)]
 [JsonSerializable(typeof(ApplicationOptions))]
 internal partial class OptionsJsonContext : JsonSerializerContext { }
