@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Collections.Generic;
+using System.Net;
 using DcsBios.Communicator.Configuration;
 
 namespace Services.Bios.Client;
@@ -28,7 +29,7 @@ public interface IBiosClientFactoryService
     /// <param name="configurations">The DCS-BIOS aircraft configurations</param>
     Core.Result<CreateStatus, IBiosClient> Create(
         in Server server,
-        in IAircraftBiosConfiguration[] configurations
+        in IEnumerable<IAircraftBiosConfiguration> configurations
     );
 }
 

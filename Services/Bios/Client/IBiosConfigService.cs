@@ -10,12 +10,12 @@ public interface IBiosConfigService
     /// <summary>
     /// Gets the bios config.
     /// </summary>
-    BiosConfiguration? GetCachedConfig();
+    IBiosConfiguration? GetCachedConfig();
 
     /// <summary>
     /// Reloads the bios configuration from disk.
     /// </summary>
-    Task<Result<ReloadConfigurationStatus, BiosConfiguration>> ReloadConfiguration(
+    Task<Result<ReloadConfigurationStatus, IBiosConfiguration>> ReloadConfiguration(
         string dcsBiosConfigurationPath
     );
 }

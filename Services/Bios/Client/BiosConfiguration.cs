@@ -1,5 +1,6 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using DcsBios.Communicator.Configuration;
 using BuildResult = Services.Core.Result<
@@ -9,17 +10,17 @@ using BuildResult = Services.Core.Result<
 
 namespace Services.Bios.Client;
 
-public class BiosConfiguration
+internal class BiosConfiguration : IBiosConfiguration
 {
-    public IAircraftBiosConfiguration[] Configurations { get; }
+    public IReadOnlyList<IAircraftBiosConfiguration> Configurations { get; }
 
     private readonly FrozenDictionary<ControlKey, BiosControl> _controls;
-    private readonly FrozenDictionary<string, HashSet<string>> _aliases;
+    private readonly FrozenDictionary<string, IReadOnlySet<string>> _aliases;
 
     private BiosConfiguration(
         IAircraftBiosConfiguration[] configurations,
         FrozenDictionary<ControlKey, BiosControl> controls,
-        FrozenDictionary<string, HashSet<string>> aliases
+        FrozenDictionary<string, IReadOnlySet<string>> aliases
     )
     {
         Configurations = configurations;
@@ -67,14 +68,33 @@ public class BiosConfiguration
             new BiosConfiguration(
                 configurations,
                 controls.ToFrozenDictionary(),
-                aliases.ToFrozenDictionary()
+                aliases
+                    .ToDictionary(kvp => kvp.Key, IReadOnlySet<string> (kvp) => kvp.Value)
+                    .ToFrozenDictionary()
             )
         );
     }
 
+    /// <summary>
+    /// Gets all parent modules.
+    /// </summary>
     public List<string> GetModules()
     {
         return [.. Configurations.Select(c => c.AircraftName)];
+    }
+
+    /// <summary>
+    /// Attempts to get a list of parent modules for a given alias.
+    /// </summary>
+    /// <param name="alias">The alias to fetch</param>
+    /// <param name="exportedModules">The exported modules, or null if the alias was not found</param>
+    /// <returns><c>true</c> if the alias exists, otherwise <c>false</c></returns>
+    public bool TryGetExportedModules(
+        string alias,
+        [NotNullWhen(true)] out IReadOnlySet<string>? exportedModules
+    )
+    {
+        return _aliases.TryGetValue(alias, out exportedModules);
     }
 }
 

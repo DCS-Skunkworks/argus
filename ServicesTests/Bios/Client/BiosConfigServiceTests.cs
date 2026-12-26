@@ -16,7 +16,7 @@ public class BiosConfigServiceTests
             "Bios/Client/Resources/ReloadConfiguration_Success"
         );
 
-        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
         var (status, data) = await reader.ReloadConfiguration(configPath);
 
@@ -36,6 +36,9 @@ public class BiosConfigServiceTests
                 "AAP_CDUPWR"
             ].Identifier
         );
+
+        Assert.True(data.TryGetExportedModules("A-10C", out var exportedModules));
+        Assert.Equal(["A-10C", "CommonData"], exportedModules);
     }
 
     [Fact]
@@ -46,7 +49,7 @@ public class BiosConfigServiceTests
             "Bios/Client/Resources/ReloadConfiguration_Success_InvalidConfigsSkipped"
         );
 
-        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
         var (status, data) = await reader.ReloadConfiguration(configPath);
 
@@ -61,6 +64,9 @@ public class BiosConfigServiceTests
                 "AAP_CDUPWR"
             ].Identifier
         );
+
+        Assert.True(data.TryGetExportedModules("A-10C", out var exportedModules));
+        Assert.Equal(["A-10C"], exportedModules);
     }
 
     [Fact]
@@ -71,7 +77,7 @@ public class BiosConfigServiceTests
             "Bios/Client/Resources/ReloadConfiguration_Fail_AircraftAliasesNotFound" // there is no aircraftaliases.json file here
         );
 
-        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
         var (status, data) = await reader.ReloadConfiguration(configPath);
 
@@ -86,7 +92,7 @@ public class BiosConfigServiceTests
             "Bios/Client/Resources/ReloadConfiguration_Fail_AircraftAliasesFormatInvalid"
         );
 
-        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
         var (status, data) = await reader.ReloadConfiguration(configPath);
 
@@ -101,7 +107,7 @@ public class BiosConfigServiceTests
             "Bios/Client/Resources/ReloadConfiguration_Fail_ModulesNotFound"
         ); // no modules here
 
-        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
         var (status, data) = await reader.ReloadConfiguration(configPath);
 
@@ -120,7 +126,7 @@ public class BiosConfigServiceTests
             "Bios/Client/Resources/ReloadConfiguration_Success" // reuse success config directory
         );
 
-        var reader = new BiosConfigService(NullLogger<AircraftBiosConfiguration>.Instance);
+        var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
         Assert.False(reader.ConfigLoaded);
         Assert.Null(reader.GetCachedConfig());
