@@ -1,0 +1,35 @@
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="using:Argus.Styles"
+>
+  <ControlTheme x:Key="{x:Type ui:DialogModal}" TargetType="ui:DialogModal">
+    <Setter Property="Background" Value="{DynamicResource ColorBgOverlay}" />
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}">
+          <Border
+            Width="440"
+            Padding="24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource ColorBgSurface}"
+            BorderBrush="{DynamicResource ColorBorderDefault}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusCard}"
+            BoxShadow="{DynamicResource ShadowEdgeCard}"
+          >
+            <StackPanel Spacing="12">
+              <TextBlock Classes="h3" Text="{TemplateBinding Title}" TextWrapping="Wrap" />
+              <ContentPresenter
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+              />
+            </StackPanel>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

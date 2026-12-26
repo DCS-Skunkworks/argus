@@ -29,6 +29,7 @@
         <ResourceInclude Source="/Styles/AppTabs.axaml" />
         <ResourceInclude Source="/Styles/AppTextBox.axaml" />
         <ResourceInclude Source="/Styles/AppToggleSwitch.axaml" />
+        <ResourceInclude Source="/Styles/DialogModal.axaml" />
         <ResourceInclude Source="/Styles/ToolTip.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>

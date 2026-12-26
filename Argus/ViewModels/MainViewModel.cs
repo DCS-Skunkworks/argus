@@ -14,7 +14,8 @@ public partial class MainViewModel(
     SettingsViewModel settings,
     SetupViewModel setup,
     IOptions options,
-    IAppUpdateService appUpdates
+    IAppUpdateService appUpdates,
+    IDialogService dialogs
 ) : ViewModelBase
 {
     public HomeViewModel Home { get; } = home;
@@ -22,6 +23,8 @@ public partial class MainViewModel(
     public SettingsViewModel Settings { get; } = settings;
 
     public SetupViewModel Setup { get; } = setup;
+
+    public IDialogService Dialogs { get; } = dialogs;
 
     [ObservableProperty]
     public partial ViewModelBase CurrentPage { get; set; } = home;

@@ -1,0 +1,23 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:Argus.ViewModels.Dialogs"
+  xmlns:l="clr-namespace:RentADeveloper.ResXLocalization.Avalonia;assembly=ResXLocalization.Avalonia"
+  x:Class="Argus.Views.Dialogs.DialogWindow"
+  x:DataType="vm:DialogViewModel"
+  Icon="/Assets/logo.ico"
+  Title="Argus"
+  Width="440"
+  SizeToContent="Height"
+  CanResize="False"
+  CanMinimize="False"
+  CanMaximize="False"
+  ShowInTaskbar="False"
+  WindowStartupLocation="CenterOwner"
+  Background="{DynamicResource ColorBgSurface}"
+>
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Classes="h3" Text="{l:Localize {Binding Title}}" TextWrapping="Wrap" />
+    <ContentControl Content="{Binding}" />
+  </StackPanel>
+</Window>

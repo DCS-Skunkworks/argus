@@ -121,5 +121,11 @@
         <ContentControl Content="{Binding CurrentPage}" />
       </StackPanel>
     </ScrollViewer>
+    <ui:DialogModal
+      Grid.ColumnSpan="2"
+      IsVisible="{Binding Dialogs.Current, Converter={x:Static ObjectConverters.IsNotNull}}"
+      Title="{l:Localize {Binding Dialogs.Current?.Title}}"
+      Content="{Binding Dialogs.Current}"
+    />
   </Grid>
 </Window>
