@@ -36,6 +36,9 @@ public class BiosConfigServiceTests
                 "AAP_CDUPWR"
             ].Identifier
         );
+
+        Assert.True(data.TryGetExportedModules("A-10C", out var exportedModules));
+        Assert.Equal(["A-10C", "CommonData"], exportedModules);
     }
 
     [Fact]
@@ -61,6 +64,9 @@ public class BiosConfigServiceTests
                 "AAP_CDUPWR"
             ].Identifier
         );
+
+        Assert.True(data.TryGetExportedModules("A-10C", out var exportedModules));
+        Assert.Equal(["A-10C"], exportedModules);
     }
 
     [Fact]
