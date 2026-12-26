@@ -48,7 +48,7 @@
         </StackPanel>
         <StackPanel
           Grid.Column="1"
-          Classes="status"
+          Classes="status warning"
           VerticalAlignment="Center"
           IsVisible="{Binding IsPaused}"
         >

@@ -29,6 +29,13 @@
       </Style>
     </Style>
 
+    <Style Selector="^.warning">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource ColorStatusWarning}" />
+      <Style Selector="^ > Ellipse">
+        <Setter Property="Fill" Value="{DynamicResource ColorStatusWarning}" />
+      </Style>
+    </Style>
+
     <Style Selector="^.danger">
       <Setter Property="TextElement.Foreground" Value="{DynamicResource ColorStatusDanger}" />
       <Style Selector="^ > Ellipse">
