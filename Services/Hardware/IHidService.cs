@@ -32,7 +32,11 @@ public interface IHidService
     /// <param name="vendorId">The device vendor id (null for all vendors)</param>
     /// <param name="productId">The device product id (null for all products)</param>
     /// <param name="serialNumber">The device serial number (null for all serials)</param>
-    List<HidDiscriminator> Devices(ushort? vendorId, ushort? productId, string? serialNumber);
+    List<HidDiscriminator> Devices(
+        ushort? vendorId = null,
+        ushort? productId = null,
+        string? serialNumber = null
+    );
 }
 
 public class HidDeviceConnectedEventArgs(HidDiscriminator discriminator) : EventArgs
