@@ -25,6 +25,10 @@ public partial class HomeServerViewModel(
 
     public bool IsRunning => State == ServerState.Running;
 
+    public bool IsPaused => State == ServerState.Paused;
+
+    public bool IsConnectionLost => State == ServerState.ConnectionLost;
+
     public bool IsNotRunning => State == ServerState.NotRunning;
 
     public bool IsFilesNotFound => State == ServerState.FilesNotFound;
@@ -33,12 +37,16 @@ public partial class HomeServerViewModel(
 
     public bool CanRetry => IsFilesNotFound || IsConnectionFailed;
 
+    public bool CanShowAircraft => IsRunning || IsPaused;
+
     public ResourceKey? Text =>
         State switch
         {
             ServerState.NotInstalled => HomeKeys.Server_NotInstalled_Text,
             ServerState.Checking => null,
             ServerState.Running => HomeKeys.Server_Running_Text,
+            ServerState.Paused => HomeKeys.Server_Paused_Text,
+            ServerState.ConnectionLost => HomeKeys.Server_ConnectionLost_Text,
             ServerState.NotRunning => HomeKeys.Server_NotRunning_Text,
             ServerState.FilesNotFound => HomeKeys.Server_FilesNotFound_Text,
             ServerState.ConnectionFailed => HomeKeys.Server_ConnectionFailed_Text,
@@ -50,13 +58,19 @@ public partial class HomeServerViewModel(
         nameof(IsNotInstalled),
         nameof(IsChecking),
         nameof(IsRunning),
+        nameof(IsPaused),
+        nameof(IsConnectionLost),
         nameof(IsNotRunning),
         nameof(IsFilesNotFound),
         nameof(IsConnectionFailed),
         nameof(CanRetry),
+        nameof(CanShowAircraft),
         nameof(Text)
     )]
     public partial ServerState State { get; set; } = ServerState.Checking;
+
+    [ObservableProperty]
+    public partial string? Aircraft { get; set; }
 
     public int Port => options.ApplicationOptions.Bios.ListenerServers[0].ReceivePort;
 
@@ -120,8 +134,12 @@ public partial class HomeServerViewModel(
                     configuration.Configurations
                 )
                 .Data!;
-            _client.OnDcsBiosConnected += ShowRunning;
-            _client.OnDcsBiosDisconnected += ShowNotRunning;
+            _client.OnDcsBiosConnected += ShowConnectionState;
+            _client.OnDcsBiosNoRecentData += ShowConnectionState;
+            _client.OnDcsBiosConnectionLost += ShowConnectionState;
+            _client.OnDcsBiosDisconnected += ShowConnectionState;
+            _client.OnAircraftChanged += ShowAircraft;
+            Aircraft = null;
             State = ServerState.NotRunning;
             await _client.Start();
         }
@@ -140,19 +158,34 @@ public partial class HomeServerViewModel(
         }
 
         _client = null;
-        client.OnDcsBiosConnected -= ShowRunning;
-        client.OnDcsBiosDisconnected -= ShowNotRunning;
+        client.OnDcsBiosConnected -= ShowConnectionState;
+        client.OnDcsBiosNoRecentData -= ShowConnectionState;
+        client.OnDcsBiosConnectionLost -= ShowConnectionState;
+        client.OnDcsBiosDisconnected -= ShowConnectionState;
+        client.OnAircraftChanged -= ShowAircraft;
         await client.Stop();
     }
 
-    private void ShowRunning(object? sender, EventArgs e)
+    private void ShowConnectionState(object? sender, EventArgs e)
     {
-        State = ServerState.Running;
+        State = ((IBiosClient)sender!).State switch
+        {
+            IBiosClient.ConnectionState.Connected => ServerState.Running,
+            IBiosClient.ConnectionState.AwaitingData => ServerState.Paused,
+            IBiosClient.ConnectionState.ConnectionLost => ServerState.ConnectionLost,
+            IBiosClient.ConnectionState.Disconnected => ServerState.NotRunning,
+            _ => throw new ArgumentOutOfRangeException(nameof(sender)),
+        };
+
+        if (State == ServerState.NotRunning)
+        {
+            Aircraft = null;
+        }
     }
 
-    private void ShowNotRunning(object? sender, EventArgs e)
+    private void ShowAircraft(object? sender, IBiosClient.AircraftChangedEventArgs e)
     {
-        State = ServerState.NotRunning;
+        Aircraft = AircraftName.Text(e.AircraftName);
     }
 }
 
@@ -161,6 +194,8 @@ public enum ServerState
     NotInstalled,
     Checking,
     Running,
+    Paused,
+    ConnectionLost,
     NotRunning,
     FilesNotFound,
     ConnectionFailed,

@@ -85,7 +85,7 @@
         <value>Serveur</value>
     </data>
     <data name="Server_NotInstalled_Text" xml:space="preserve">
-        <value>Installez DCS-BIOS et voir l'état du serveur.</value>
+        <value>Installez DCS-BIOS pour voir l'état du serveur.</value>
     </data>
     <data name="Server_Running_Status" xml:space="preserve">
         <value>Actif</value>
@@ -109,6 +109,24 @@
         <value>Échec de la connexion</value>
     </data>
     <data name="Server_ConnectionFailed_Text" xml:space="preserve">
-        <value>Impossible d'ouvrir le port {port}. Une autre application l'utilise surement.</value>
+        <value>Impossible d'ouvrir le port {port}. Une autre application l'utilise peut-être.</value>
+    </data>
+    <data name="Server_Paused_Status" xml:space="preserve">
+        <value>En pause</value>
+    </data>
+    <data name="Server_Paused_Text" xml:space="preserve">
+        <value>DCS-BIOS n'envoie pas de données quand le jeu est en pause ou figé.</value>
+    </data>
+    <data name="Server_ConnectionLost_Status" xml:space="preserve">
+        <value>Connexion perdue</value>
+    </data>
+    <data name="Server_ConnectionLost_Text" xml:space="preserve">
+        <value>Aucune donnée reçue depuis plus d'une minute. DCS est peut-être en pause ou fermé.</value>
+    </data>
+    <data name="Server_Aircraft_Label" xml:space="preserve">
+        <value>Appareil</value>
+    </data>
+    <data name="Server_Aircraft_NotDetected" xml:space="preserve">
+        <value>Non détecté</value>
     </data>
 </root>

@@ -50,6 +50,24 @@
           Grid.Column="1"
           Classes="status"
           VerticalAlignment="Center"
+          IsVisible="{Binding IsPaused}"
+        >
+          <Ellipse />
+          <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Server_Paused_Status}}" />
+        </StackPanel>
+        <StackPanel
+          Grid.Column="1"
+          Classes="status danger"
+          VerticalAlignment="Center"
+          IsVisible="{Binding IsConnectionLost}"
+        >
+          <Ellipse />
+          <TextBlock Text="{l:Localize {x:Static res:HomeKeys.Server_ConnectionLost_Status}}" />
+        </StackPanel>
+        <StackPanel
+          Grid.Column="1"
+          Classes="status"
+          VerticalAlignment="Center"
           IsVisible="{Binding IsNotRunning}"
         >
           <Ellipse />
@@ -86,6 +104,34 @@
           </l:Localize>
         </TextBlock.Text>
       </TextBlock>
+      <Border
+        Padding="0,12,0,0"
+        BorderBrush="{DynamicResource ColorBorderSubtle}"
+        BorderThickness="0,1,0,0"
+        IsVisible="{Binding CanShowAircraft}"
+      >
+        <Grid ColumnDefinitions="120,*" ColumnSpacing="16">
+          <TextBlock
+            Classes="text-app"
+            Text="{l:Localize {x:Static res:HomeKeys.Server_Aircraft_Label}}"
+            Foreground="{DynamicResource ColorTextMuted}"
+          />
+          <TextBlock
+            Grid.Column="1"
+            Classes="text-app"
+            Text="{Binding Aircraft}"
+            TextWrapping="Wrap"
+            IsVisible="{Binding Aircraft, Converter={x:Static ObjectConverters.IsNotNull}}"
+          />
+          <TextBlock
+            Grid.Column="1"
+            Classes="text-app"
+            Text="{l:Localize {x:Static res:HomeKeys.Server_Aircraft_NotDetected}}"
+            TextWrapping="Wrap"
+            IsVisible="{Binding Aircraft, Converter={x:Static ObjectConverters.IsNull}}"
+          />
+        </Grid>
+      </Border>
       <ui:AppButton
         Content="{l:Localize {x:Static res:CommonKeys.Action_Retry}}"
         IconPath="/Assets/Icons/refresh-cw.svg"

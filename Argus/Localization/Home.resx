@@ -111,4 +111,22 @@
     <data name="Server_ConnectionFailed_Text" xml:space="preserve">
         <value>Port {port} can't be opened. Another app may already use it.</value>
     </data>
+    <data name="Server_Paused_Status" xml:space="preserve">
+        <value>Paused</value>
+    </data>
+    <data name="Server_Paused_Text" xml:space="preserve">
+        <value>DCS-BIOS doesn't send data when the game is paused or frozen.</value>
+    </data>
+    <data name="Server_ConnectionLost_Status" xml:space="preserve">
+        <value>Connection lost</value>
+    </data>
+    <data name="Server_ConnectionLost_Text" xml:space="preserve">
+        <value>No data received for over a minute. DCS may be paused or closed.</value>
+    </data>
+    <data name="Server_Aircraft_Label" xml:space="preserve">
+        <value>Aircraft</value>
+    </data>
+    <data name="Server_Aircraft_NotDetected" xml:space="preserve">
+        <value>Not detected</value>
+    </data>
 </root>
