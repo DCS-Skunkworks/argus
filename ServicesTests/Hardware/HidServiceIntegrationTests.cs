@@ -9,7 +9,7 @@ namespace ArgusTests.Hardware;
 public class HidServiceIntegrationTests
 {
     [Fact]
-    public void Test()
+    public void Test_SetLed()
     {
         var service = new HidService(NullLoggerFactory.Instance);
 
@@ -28,7 +28,7 @@ public class HidServiceIntegrationTests
 
         Assert.Equal(IHidDeviceFactory.ConnectToVirpilDeviceStatus.Success, result);
 
-        var sendResult = device!.SendCommand(
+        var sendResult = device!.SetLed(
             BoardType.OnBoard,
             1,
             LedPower.Full,
@@ -37,10 +37,20 @@ public class HidServiceIntegrationTests
         );
 
         Assert.Equal(IVirpilDevice.SendCommandStatus.Success, sendResult);
+
+        var sendResult2 = device!.SetLed(
+            BoardType.OnBoard,
+            2,
+            LedPower.Zero,
+            LedPower.Full,
+            LedPower.Zero
+        );
+
+        Assert.Equal(IVirpilDevice.SendCommandStatus.Success, sendResult2);
     }
 
     [Fact]
-    public void TestClosedConnection()
+    public void Test_SetLed_Failed_ClosedConnection()
     {
         var service = new HidService(NullLoggerFactory.Instance);
 
@@ -61,7 +71,7 @@ public class HidServiceIntegrationTests
 
         device!.CloseConnection();
 
-        var sendResult = device.SendCommand(
+        var sendResult = device.SetLed(
             BoardType.OnBoard,
             1,
             LedPower.Full,
@@ -73,7 +83,7 @@ public class HidServiceIntegrationTests
     }
 
     [Fact]
-    public void TestDisposedConnection()
+    public void Test_SetLed_Failed_DisposedConnection()
     {
         var service = new HidService(NullLoggerFactory.Instance);
 
@@ -97,7 +107,7 @@ public class HidServiceIntegrationTests
             Console.WriteLine("used device");
         }
 
-        var sendResult = device!.SendCommand(
+        var sendResult = device!.SetLed(
             BoardType.OnBoard,
             1,
             LedPower.Full,
@@ -108,12 +118,40 @@ public class HidServiceIntegrationTests
         Assert.Equal(IVirpilDevice.SendCommandStatus.DeviceClosed, sendResult);
     }
 
-    private void ServiceOnOnHidDeviceDisconnected(object? sender, HidDeviceDisconnectedEventArgs e)
+    [Fact]
+    public void Test_SetDefault()
+    {
+        var service = new HidService(NullLoggerFactory.Instance);
+
+        service.OnHidDeviceConnected += ServiceOnOnHidDeviceConnected;
+        service.OnHidDeviceDisconnected += ServiceOnOnHidDeviceDisconnected;
+
+        service.Monitor();
+
+        var devices = service.Devices(IVirpilDevice.Vid, 0x0259);
+
+        var d = devices.SingleOrDefault();
+
+        Assert.SkipWhen(d is null, "Virpil Control Panel 1 not connected");
+
+        var (result, device) = service.DeviceFactory.ConnectToVirpilDevice(d);
+
+        Assert.Equal(IHidDeviceFactory.ConnectToVirpilDeviceStatus.Success, result);
+
+        var sendResult = device!.SetDefault();
+
+        Assert.Equal(IVirpilDevice.SetDefaultStatus.Success, sendResult);
+    }
+
+    private static void ServiceOnOnHidDeviceDisconnected(
+        object? sender,
+        HidDeviceDisconnectedEventArgs e
+    )
     {
         Console.WriteLine($"X disconnected: {e.Discriminator}");
     }
 
-    private void ServiceOnOnHidDeviceConnected(object? sender, HidDeviceConnectedEventArgs e)
+    private static void ServiceOnOnHidDeviceConnected(object? sender, HidDeviceConnectedEventArgs e)
     {
         Console.WriteLine($"O    connected: {e.Discriminator}");
     }

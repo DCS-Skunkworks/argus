@@ -37,7 +37,7 @@ public interface IVirpilDevice : IHidDevice
     /// <param name="red">The red LED power</param>
     /// <param name="green">The green LED power</param>
     /// <param name="blue">The blue LED power</param>
-    SendCommandStatus SendCommand(
+    SendCommandStatus SetLed(
         BoardType boardType,
         int ledNumber,
         LedPower red,
@@ -45,7 +45,35 @@ public interface IVirpilDevice : IHidDevice
         LedPower blue
     );
 
+    /// <summary>
+    /// Sets the LEDs to their default setting.
+    /// </summary>
+    SetDefaultStatus SetDefault();
+
     enum SendCommandStatus
+    {
+        /// <summary>
+        /// The command was sent successfully.
+        /// </summary>
+        Success,
+
+        /// <summary>
+        /// The provided LED number was out of the valid range (1-20).
+        /// </summary>
+        LedNumberOutOfRange,
+
+        /// <summary>
+        /// The command was not sent as the connection to the device was closed.
+        /// </summary>
+        DeviceClosed,
+
+        /// <summary>
+        /// An error occurred while attempting to send the command.
+        /// </summary>
+        UnknownError,
+    }
+
+    enum SetDefaultStatus
     {
         /// <summary>
         /// The command was sent successfully.
