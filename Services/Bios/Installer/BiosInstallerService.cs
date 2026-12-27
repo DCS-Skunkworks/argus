@@ -73,8 +73,6 @@ public class BiosInstallerService(
 
     public async Task<DownloadResult> Download(GithubReleaseResponse release)
     {
-        var location = fileSystem.Directory.CreateTempSubdirectory();
-
         log.LogInformation("downloading latest version of dcs-bios");
 
         var asset = release.Assets.FirstOrDefault(a => a.Name == $"DCS-BIOS_{release.TagName}.zip");
@@ -85,29 +83,29 @@ public class BiosInstallerService(
             return DownloadResult.Fail(DownloadStatus.AssetNotFound);
         }
 
-        var assetPath = await githubClient.DownloadRelease(
-            asset.BrowserDownloadUrl,
-            location.FullName,
-            asset.Name
-        );
+        await using var assetStream = await githubClient.DownloadRelease(asset.BrowserDownloadUrl);
 
-        if (assetPath is null)
+        if (assetStream is null)
         {
-            fileSystem.Directory.Delete(location.FullName, true);
-
             return DownloadResult.Fail(DownloadStatus.DownloadFailed);
         }
 
-        log.LogInformation("downloaded dcs-bios to {Path}", location.FullName);
+        var location = fileSystem.Directory.CreateTempSubdirectory();
 
-        return DownloadResult.Success(assetPath);
+        var path = fileSystem.Path.Combine(location.FullName, asset.Name);
+        await using var fileStream = fileSystem.File.OpenWrite(path);
+        await assetStream.CopyToAsync(fileStream);
+
+        log.LogInformation("downloaded dcs-bios");
+
+        return DownloadResult.Success(path);
     }
 
     public async Task<InstallStatus> Install(string dcsBiosFile, string installDcsBiosPath)
     {
         if (!fileSystem.File.Exists(dcsBiosFile))
         {
-            log.LogError("dcs-bios asset not found at {File}", dcsBiosFile);
+            log.LogError("dcs-bios asset not found");
             return InstallStatus.DownloadFileNotFound;
         }
 
@@ -155,7 +153,7 @@ public class BiosInstallerService(
 
         if (updateExportLuaResult is UpdateExportLuaResult.Success)
         {
-            log.LogInformation("removing temporary download {Path}", dcsBiosFile);
+            log.LogInformation("removing temporary download file");
             fileSystem.File.Delete(dcsBiosFile);
         }
 
