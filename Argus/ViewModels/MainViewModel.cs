@@ -41,6 +41,10 @@ public partial class MainViewModel(
         {
             Home.LoadCommand.Execute(null);
         }
+        else if (value == Settings)
+        {
+            Settings.LoadCommand.Execute(null);
+        }
     }
 
     [RelayCommand]
@@ -53,7 +57,7 @@ public partial class MainViewModel(
         }
 
         appUpdates.SetEnabled(options.ApplicationOptions.CheckForAppUpdates);
-        Setup.PropertyChanged += ReloadHomeWhenSetupCloses;
+        Setup.PropertyChanged += ReloadPagesWhenSetupCloses;
         await Home.LoadCommand.ExecuteAsync(null);
         if (options.ApplicationOptions.CheckForBiosUpdates)
         {
@@ -67,11 +71,12 @@ public partial class MainViewModel(
         IsSidebarCollapsed = !IsSidebarCollapsed;
     }
 
-    private void ReloadHomeWhenSetupCloses(object? sender, PropertyChangedEventArgs e)
+    private void ReloadPagesWhenSetupCloses(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SetupViewModel.IsOpen) && !Setup.IsOpen)
         {
             Home.LoadCommand.Execute(null);
+            Settings.LoadCommand.Execute(null);
         }
     }
 }

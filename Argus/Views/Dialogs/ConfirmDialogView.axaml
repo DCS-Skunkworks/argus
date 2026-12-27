@@ -27,6 +27,7 @@
           Classes.primary="{Binding !IsDanger}"
           Classes.danger="{Binding IsDanger}"
           Content="{l:Localize {Binding ActionLabel}}"
+          IconPath="{Binding IconPath}"
           Command="{Binding ConfirmCommand}"
         />
       </StackPanel>

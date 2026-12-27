@@ -84,6 +84,38 @@
                 />
               </Grid>
             </Border>
+            <Border BorderBrush="{DynamicResource ColorBorderSubtle}" BorderThickness="0,1,0,0">
+              <StackPanel Spacing="16" Margin="0,16">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32">
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock
+                      Classes="label"
+                      Text="{l:Localize {x:Static res:SettingsKeys.Uninstall_Label}}"
+                    />
+                    <TextBlock
+                      Classes="small"
+                      Text="{l:Localize {Binding UninstallText}}"
+                      TextWrapping="Wrap"
+                      Foreground="{DynamicResource ColorTextMuted}"
+                    />
+                  </StackPanel>
+                  <ui:AppButton
+                    Grid.Column="1"
+                    Classes="danger"
+                    VerticalAlignment="Center"
+                    Content="{l:Localize {x:Static res:SettingsKeys.Uninstall_Run}}"
+                    IconPath="/Assets/Icons/trash.svg"
+                    Command="{Binding UninstallCommand}"
+                  />
+                </Grid>
+                <ui:AppAlert
+                  Classes="danger"
+                  Title="{l:Localize {x:Static res:SettingsKeys.Uninstall_Failed_Title}}"
+                  Message="{l:Localize {x:Static res:SettingsKeys.Uninstall_Failed_Text}}"
+                  IsVisible="{Binding IsUninstallFailed}"
+                />
+              </StackPanel>
+            </Border>
           </StackPanel>
         </Border>
         <Border Classes="card">

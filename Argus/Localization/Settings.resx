@@ -21,6 +21,24 @@
     <data name="Setup_Run" xml:space="preserve">
         <value>Run setup</value>
     </data>
+    <data name="Uninstall_Label" xml:space="preserve">
+        <value>Uninstall DCS-BIOS</value>
+    </data>
+    <data name="Uninstall_Text" xml:space="preserve">
+        <value>Deletes the DCS-BIOS folder and removes the DCS-BIOS lines from Export.lua.</value>
+    </data>
+    <data name="Uninstall_Run" xml:space="preserve">
+        <value>Uninstall</value>
+    </data>
+    <data name="Uninstall_Failed_Title" xml:space="preserve">
+        <value>The uninstall didn't finish</value>
+    </data>
+    <data name="Uninstall_Failed_Text" xml:space="preserve">
+        <value>An error occurred uninstalling DCS-BIOS.</value>
+    </data>
+    <data name="Uninstall_Dialog_Title" xml:space="preserve">
+        <value>Uninstall DCS-BIOS?</value>
+    </data>
     <data name="Updates_Title" xml:space="preserve">
         <value>Updates</value>
     </data>

@@ -5,10 +5,12 @@ using Argus.Localization;
 using Argus.Options;
 using Argus.Options.Bios;
 using Argus.Services;
+using Argus.ViewModels.Dialogs;
 using Argus.ViewModels.Setup;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RentADeveloper.ResXLocalization;
+using Services.Bios.Installer;
 
 namespace Argus.ViewModels;
 
@@ -18,6 +20,8 @@ public partial class SettingsViewModel(
     ILanguageService languages,
     IAppUpdateService appUpdates,
     IFolderService folderService,
+    IBiosInstallerService installer,
+    IDialogService dialogs,
     SetupViewModel setup
 ) : ViewModelBase
 {
@@ -73,6 +77,31 @@ public partial class SettingsViewModel(
     public partial ResourceKey AppVersionText { get; set; } =
         SettingsKeys.Updates_Version_Installed;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(UninstallCommand))]
+    [NotifyPropertyChangedFor(nameof(UninstallText))]
+    public partial bool IsInstalled { get; set; }
+
+    public ResourceKey UninstallText =>
+        IsInstalled ? SettingsKeys.Uninstall_Text : CommonKeys.Bios_NotInstalled;
+
+    [ObservableProperty]
+    public partial bool IsUninstallFailed { get; set; }
+
+    [RelayCommand]
+    private async Task Load()
+    {
+        IsUninstallFailed = false;
+        if (options.ApplicationOptions.Bios.DcsBiosPath is not { } path)
+        {
+            IsInstalled = false;
+            return;
+        }
+
+        var current = await installer.GetCurrentVersion(path);
+        IsInstalled = current.Status != CurrentVersionStatus.ConfigFileNotFound;
+    }
+
     [RelayCommand]
     private async Task CheckForNewVersion()
     {
@@ -98,6 +127,36 @@ public partial class SettingsViewModel(
         }
 
         await options.Save(o => o.Bios.DcsPath = path);
+        await LoadCommand.ExecuteAsync(null);
+    }
+
+    [RelayCommand(CanExecute = nameof(IsInstalled))]
+    private async Task Uninstall()
+    {
+        var confirmation = new ConfirmDialogViewModel(
+            SettingsKeys.Uninstall_Dialog_Title,
+            SettingsKeys.Uninstall_Text,
+            SettingsKeys.Uninstall_Label,
+            isDanger: true,
+            iconPath: "/Assets/Icons/trash.svg"
+        );
+        if (!await dialogs.ShowInApp(confirmation))
+        {
+            return;
+        }
+
+        IsUninstallFailed = false;
+        try
+        {
+            await installer.Uninstall(options.ApplicationOptions.Bios.DcsBiosPath!);
+        }
+        catch (Exception)
+        {
+            IsUninstallFailed = true;
+            return;
+        }
+
+        await LoadCommand.ExecuteAsync(null);
     }
 
     [RelayCommand]

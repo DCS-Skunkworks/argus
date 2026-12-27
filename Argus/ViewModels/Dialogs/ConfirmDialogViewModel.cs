@@ -7,7 +7,8 @@ public partial class ConfirmDialogViewModel(
     ResourceKey title,
     ResourceKey text,
     ResourceKey actionLabel,
-    bool isDanger = false
+    bool isDanger = false,
+    string? iconPath = null
 ) : DialogViewModel(title)
 {
     public ResourceKey Text { get; } = text;
@@ -15,6 +16,8 @@ public partial class ConfirmDialogViewModel(
     public ResourceKey ActionLabel { get; } = actionLabel;
 
     public bool IsDanger { get; } = isDanger;
+
+    public string? IconPath { get; } = iconPath;
 
     [RelayCommand]
     private void Confirm()
