@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO.Abstractions;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -10,8 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Services.Bios.Installer.Github;
 
-public class GithubClient(HttpClient client, IFileSystem fileSystem, ILogger<GithubClient> log)
-    : IGithubClient
+public class GithubClient(HttpClient client, ILogger<GithubClient> log) : IGithubClient
 {
     private const string LatestReleasesUrl =
         "https://api.github.com/repos/DCS-Skunkworks/dcs-bios/releases?per_page=2";
@@ -35,16 +34,12 @@ public class GithubClient(HttpClient client, IFileSystem fileSystem, ILogger<Git
         }
     }
 
-    public async Task<string?> DownloadRelease(string assetUrl, string path, string name)
+    public async Task<Stream?> DownloadRelease(string assetUrl)
     {
-        var destination = fileSystem.Path.Combine(path, name);
         try
         {
             var result = await client.GetAsync(assetUrl);
-            await using var contentStream = await result.Content.ReadAsStreamAsync();
-            fileSystem.Directory.CreateDirectory(path);
-            await using var fileStream = fileSystem.File.OpenWrite(destination);
-            await contentStream.CopyToAsync(fileStream);
+            return await result.Content.ReadAsStreamAsync();
         }
         catch (Exception ex)
         {
@@ -53,8 +48,6 @@ public class GithubClient(HttpClient client, IFileSystem fileSystem, ILogger<Git
             log.LogError("exception downloading release from github: {Exception}", ex);
             return null;
         }
-
-        return destination;
     }
 }
 

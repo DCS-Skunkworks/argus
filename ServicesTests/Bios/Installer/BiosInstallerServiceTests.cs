@@ -263,7 +263,6 @@ public class BiosInstallerServiceTests
         );
         var (status, path) = await service.Download(latestRelease);
 
-        Assert.Multiple();
         Assert.Equal(DownloadStatus.DownloadFailed, status);
         Assert.Null(path);
     }
@@ -901,18 +900,14 @@ internal class MockGithubClient(
         return Task.FromResult(latestRelease);
     }
 
-    public async Task<string?> DownloadRelease(string? assetUrl, string path, string name)
+    public async Task<Stream?> DownloadRelease(string? assetUrl)
     {
         if (assetUrl is null)
         {
             return null;
         }
 
-        var destination = fileSystem.Path.Combine(path, name);
-
-        await _zipHelper.ZipToFile(files, destination);
-
-        return destination;
+        return await _zipHelper.ZipToStream(files);
     }
 }
 
@@ -921,6 +916,28 @@ internal record FileData(string Path, string Contents);
 internal class ZipHelper(MockFileSystem fileSystem)
 {
     public async Task ZipToFile(IEnumerable<FileData> files, string destination)
+    {
+        // var zipLocation = fileSystem.Directory.CreateTempSubdirectory().FullName;
+        //
+        // foreach (var file in files)
+        // {
+        //     var fullPath = fileSystem.Path.Combine(zipLocation, file.Path);
+        //     var d = fileSystem.Directory.GetParent(fullPath);
+        //     fileSystem.Directory.CreateDirectory(d!.FullName);
+        //     await fileSystem.File.WriteAllTextAsync(fullPath, file.Contents);
+        // }
+
+        await using var memoryStream = await ZipToStream(files);
+
+        var parentDir = fileSystem.FileInfo.New(destination).Directory!.FullName;
+        fileSystem.Directory.CreateDirectory(parentDir);
+
+        await using var zipStream = fileSystem.File.OpenWrite(destination);
+
+        await memoryStream.CopyToAsync(zipStream);
+    }
+
+    public async Task<Stream> ZipToStream(IEnumerable<FileData> files)
     {
         var zipLocation = fileSystem.Directory.CreateTempSubdirectory().FullName;
 
@@ -932,10 +949,10 @@ internal class ZipHelper(MockFileSystem fileSystem)
             await fileSystem.File.WriteAllTextAsync(fullPath, file.Contents);
         }
 
-        var parentDir = fileSystem.FileInfo.New(destination).Directory!.FullName;
-        fileSystem.Directory.CreateDirectory(parentDir);
-
-        await using var zipStream = fileSystem.File.OpenWrite(destination);
+        var zipStream = new MemoryStream();
         await fileSystem.ZipFile.CreateFromDirectoryAsync(zipLocation, zipStream);
+        zipStream.Seek(0, SeekOrigin.Begin);
+
+        return zipStream;
     }
 }
