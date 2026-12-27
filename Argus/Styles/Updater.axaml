@@ -1,0 +1,91 @@
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <Style Selector="Window.updater">
+    <Setter Property="SizeToContent" Value="Height" />
+    <Setter Property="CanResize" Value="False" />
+  </Style>
+  <Style Selector="Window.updater TextBlock#TitleHeader">
+    <Setter Property="Margin" Value="10,10,10,0" />
+  </Style>
+  <Style Selector="Window.updater TextBlock#InfoText">
+    <Setter Property="Margin" Value="10,6,10,32" />
+  </Style>
+
+  <Style Selector="Window.updater TextBlock#DownloadingTitle">
+    <Setter Property="Margin" Value="0,10,0,0" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Window.updater TextBlock#DownloadProgress">
+    <Setter Property="Margin" Value="0,4,0,12" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextMuted}" />
+  </Style>
+  <Style Selector="Window.updater TextBlock#ErrorMessage">
+    <Setter Property="Foreground" Value="{DynamicResource ColorStatusDanger}" />
+  </Style>
+
+  <Style Selector="Window.updater Button">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Window.updater Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Background" Value="{DynamicResource ColorActionSecondary}" />
+    <Setter Property="BackgroundSizing" Value="CenterBorder" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderControl}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeSecondary}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.updater Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ColorActionSecondaryHover}" />
+  </Style>
+  <Style Selector="Window.updater Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ColorActionSecondaryPressed}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgeSecondaryPressed}" />
+  </Style>
+
+  <Style Selector="Window.updater Button#DownloadInstallButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ColorActionPrimary}" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextOnAction}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgePrimary}" />
+  </Style>
+  <Style Selector="Window.updater Button#DownloadInstallButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ColorActionPrimaryHover}" />
+  </Style>
+  <Style Selector="Window.updater Button#DownloadInstallButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ColorActionPrimaryPressed}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowEdgePrimaryPressed}" />
+  </Style>
+
+  <Style Selector="Window.updater Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ColorBgDisabled}" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorTextDisabled}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+
+  <Style Selector="Window.updater ProgressBar">
+    <Setter Property="MinHeight" Value="8" />
+    <Setter Property="Padding" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+    <Setter Property="Foreground" Value="{DynamicResource ColorActionPrimary}" />
+  </Style>
+  <Style Selector="Window.updater ProgressBar /template/ Border#ProgressBarTrack">
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource ColorBgSunken}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ColorBorderSubtle}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+  </Style>
+</Styles>

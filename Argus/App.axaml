@@ -44,6 +44,7 @@
     <StyleInclude Source="/Styles/Pill.axaml" />
     <StyleInclude Source="/Styles/Sidebar.axaml" />
     <StyleInclude Source="/Styles/Status.axaml" />
+    <StyleInclude Source="/Styles/Updater.axaml" />
     <Style Selector="Window">
       <Setter Property="Background" Value="{DynamicResource ColorBgPage}" />
       <Setter Property="Foreground" Value="{DynamicResource ColorTextPrimary}" />
