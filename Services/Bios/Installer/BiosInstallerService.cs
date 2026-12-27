@@ -98,7 +98,7 @@ public class BiosInstallerService(
             return DownloadResult.Fail(DownloadStatus.DownloadFailed);
         }
 
-        log.LogInformation("downloaded dcs-bios to {Path}", location.FullName);
+        log.LogInformation("downloaded dcs-bios");
 
         return DownloadResult.Success(assetPath);
     }
@@ -107,7 +107,7 @@ public class BiosInstallerService(
     {
         if (!fileSystem.File.Exists(dcsBiosFile))
         {
-            log.LogError("dcs-bios asset not found at {File}", dcsBiosFile);
+            log.LogError("dcs-bios asset not found");
             return InstallStatus.DownloadFileNotFound;
         }
 
@@ -155,7 +155,7 @@ public class BiosInstallerService(
 
         if (updateExportLuaResult is UpdateExportLuaResult.Success)
         {
-            log.LogInformation("removing temporary download {Path}", dcsBiosFile);
+            log.LogInformation("removing temporary download file");
             fileSystem.File.Delete(dcsBiosFile);
         }
 
