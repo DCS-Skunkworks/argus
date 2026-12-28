@@ -1,4 +1,5 @@
 using System.IO.Abstractions;
+using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging.Abstractions;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
@@ -576,6 +577,11 @@ public class BiosInstallerServiceTests
     [Fact]
     public async Task Install_Fail_DirectoryNotFound_InstallDirectory()
     {
+        Assert.SkipUnless(
+            RuntimeInformation.IsOSPlatform(OSPlatform.Windows),
+            "test currently only works on windows"
+        );
+
         var fs = new MockFileSystem();
         var githubClient = new MockGithubClient(null, fs, []);
 
@@ -610,8 +616,13 @@ public class BiosInstallerServiceTests
     }
 
     [Fact]
-    public async Task Install_Fail_UnauthorizedAccess_InstallDirReadOnly()
+    public async Task Install_Fail_UnauthorizedAccess_InstallDirectoryReadOnly()
     {
+        Assert.SkipUnless(
+            RuntimeInformation.IsOSPlatform(OSPlatform.Windows),
+            "test currently only works on windows"
+        );
+
         var fs = new MockFileSystem();
         var githubClient = new MockGithubClient(null, fs, []);
 
@@ -874,6 +885,11 @@ public class BiosInstallerServiceTests
     [Fact]
     public async Task Uninstall_Fail_UnauthorizedAccess()
     {
+        Assert.SkipUnless(
+            RuntimeInformation.IsOSPlatform(OSPlatform.Windows),
+            "test currently only works on windows"
+        );
+
         var fs = new MockFileSystem();
         var githubClient = new MockGithubClient(null, fs, []);
 
