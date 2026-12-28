@@ -1,0 +1,66 @@
+name: Bug Report
+description: Report a bug with Argus.
+labels: ["needs triage"]
+type: "Bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report! Please provide as much information as you can in order to help us get to the bottom of the issue.
+  - type: checkboxes
+    id: ai
+    attributes:
+      label: AI Policy
+      description: AI may not be used to write issues, in accordance with the [DCS-Skunkworks AI Policy](https://github.com/DCS-Skunkworks/.github/blob/main/AI_POLICY.md)
+      options:
+        - label: AI was not used to write this issue
+          required: true
+  - type: checkboxes
+    id: version
+    attributes:
+      label: Version
+      description: Please verify you're using the [latest version](https://github.com/DCS-Skunkworks/argus/releases/latest) of Argus
+      options:
+        - label: I am using the latest version
+          required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      description: What Operating System are you experiencing this issue on?
+      multiple: true
+      options:
+        - Windows
+        - Mac
+        - Linux
+      default: 0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      placeholder: Argus crashes when checking for updates.
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Argus
+        2. Go to Settings > Updates > Click "Check for updates"
+        3. Observe that the app crashes
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: The app shouldn't crash
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Please attach any screenshots which might help explain the issue here. Screenshots are greatly appreciated!
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Any other information you'd like to include about your problem

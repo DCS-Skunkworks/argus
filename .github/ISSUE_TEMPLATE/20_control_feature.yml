@@ -1,0 +1,40 @@
+name: Feature Request
+description: Request or propose a new feature in Argus.
+labels: ["needs triage"]
+type: "Feature"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to improve Argus! Your effort is greatly appreciated.
+  - type: checkboxes
+    id: ai
+    attributes:
+      label: AI Policy
+      description: AI may not be used to write issues, in accordance with the [DCS-Skunkworks AI Policy](https://github.com/DCS-Skunkworks/.github/blob/main/AI_POLICY.md)
+      options:
+        - label: AI was not used to write this issue
+          required: true
+  - type: checkboxes
+    id: version
+    attributes:
+      label: Version
+      description: Please verify you're using the [latest version](https://github.com/DCS-Skunkworks/argus/releases/latest) of Argus
+      options:
+        - label: I am using the latest version
+          required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      placeholder: Sometimes I get hungry when playing DCS, so it would be great to add a button to Argus to allow me to order food directly to my door.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Please attach any screenshots which might help describe the new feature. Screenshots are greatly appreciated!
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Any other information you'd like to include
