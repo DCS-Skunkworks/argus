@@ -9,5 +9,6 @@ public record GithubReleaseResponse(
     [property: JsonPropertyName("draft")] bool Draft,
     [property: JsonPropertyName("prerelease")] bool Prerelease,
     [property: JsonPropertyName("html_url")] string HtmlUrl,
-    [property: JsonPropertyName("assets")] List<GithubAsset> Assets
+    [property: JsonPropertyName("assets")] List<GithubAsset> Assets,
+    [property: JsonPropertyName("body")] string Body
 );

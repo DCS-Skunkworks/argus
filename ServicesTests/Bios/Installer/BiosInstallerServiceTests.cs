@@ -200,7 +200,8 @@ public class BiosInstallerServiceTests
             false,
             false,
             string.Empty,
-            [new GithubAsset($"DCS-BIOS_v1.2.3.zip", "https://example.com")]
+            [new GithubAsset($"DCS-BIOS_v1.2.3.zip", "https://example.com")],
+            string.Empty
         );
         var fs = new MockFileSystem();
         List<FileData> files = [new(aPath, expectedAContents), new(bPath, expectedBContents)];
@@ -227,7 +228,8 @@ public class BiosInstallerServiceTests
             false,
             false,
             string.Empty,
-            []
+            [],
+            string.Empty
         );
         var fs = new MockFileSystem();
         var githubClient = new MockGithubClient(null, fs, []);
@@ -252,7 +254,8 @@ public class BiosInstallerServiceTests
             false,
             false,
             string.Empty,
-            [new GithubAsset($"DCS-BIOS_v1.2.3.zip", null!)]
+            [new GithubAsset($"DCS-BIOS_v1.2.3.zip", null!)],
+            string.Empty
         );
         var fs = new MockFileSystem();
         var githubClient = new MockGithubClient(null, fs, []);
