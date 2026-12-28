@@ -291,52 +291,6 @@ public class BiosInstallerServiceTests
         await AssertSuccessfulInstall(service, fs);
     }
 
-    //
-    // [Fact]
-    // public async Task Install_Success_CrossVolume()
-    // {
-    //     var fs = new MockFileSystem();
-    //     var githubClient = new MockGithubClient(null, fs, []);
-    //
-    //     var service = new BiosInstallerService(
-    //         githubClient,
-    //         fs,
-    //         new NullLogger<BiosInstallerService>()
-    //     );
-    //
-    //     const string installFile = "a.txt";
-    //     const string installFileContents = "a";
-    //
-    //     var downloadDirectory = fs.WithDrive("c:")
-    //         .InitializeIn("c:")
-    //         .WithASubdirectory()
-    //         .Directory.FullName;
-    //     var installDir = fs.WithDrive("d:")
-    //         .InitializeIn("d:")
-    //         .WithASubdirectory()
-    //         .Directory.FullName;
-    //
-    //     // var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
-    //     var biosDownloadDir = fs
-    //         .Directory.CreateDirectory(fs.Path.Combine(downloadDirectory, "DCS-BIOS"))
-    //         .FullName;
-    //     await fs.File.WriteAllTextAsync(
-    //         fs.Path.Combine(biosDownloadDir, installFile),
-    //         installFileContents,
-    //         TestContext.Current.CancellationToken
-    //     );
-    //
-    //     var status = await service.Install(downloadDirectory, installDir);
-    //
-    //     Assert.Equal(InstallStatus.Success, status);
-    //     var installedFile = fs.Path.Combine(installDir, installFile);
-    //     Assert.True(fs.File.Exists(installedFile));
-    //     Assert.Equal(
-    //         installFileContents,
-    //         await fs.File.ReadAllTextAsync(installedFile, TestContext.Current.CancellationToken)
-    //     );
-    // }
-
     [Fact]
     public async Task Install_Success_NoExistingBios()
     {
@@ -619,6 +573,79 @@ public class BiosInstallerServiceTests
         Assert.Equal(InstallStatus.InvalidExportLuaFormat, status);
     }
 
+    [Fact]
+    public async Task Install_Fail_DirectoryNotFound_InstallDirectory()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        const string installFile = "a.txt";
+        const string installFileContents = "a";
+        const string installFile2 = "dcs/b.txt";
+        const string installFile2Contents = "b";
+
+        var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
+        var biosZipFile = fs.Path.Combine(downloadDirectory, "bios.zip");
+
+        var zh = new ZipHelper(fs);
+        await zh.ZipToFile(
+            [
+                new FileData(installFile, installFileContents),
+                new FileData(installFile2, installFile2Contents),
+            ],
+            biosZipFile
+        );
+
+        const string fakeVolumePath = @"\\fake-server\path\dir\";
+
+        var status = await service.Install(biosZipFile, fakeVolumePath);
+
+        Assert.Equal(InstallStatus.DirectoryNotFound, status);
+    }
+
+    [Fact]
+    public async Task Install_Fail_UnauthorizedAccess_InstallDirReadOnly()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        const string installFile = "a.txt";
+        const string installFileContents = "a";
+        const string installFile2 = "dcs/b.txt";
+        const string installFile2Contents = "b";
+
+        var downloadDirectory = fs.Directory.CreateTempSubdirectory().FullName;
+        var biosZipFile = fs.Path.Combine(downloadDirectory, "bios.zip");
+
+        var zh = new ZipHelper(fs);
+        await zh.ZipToFile(
+            [
+                new FileData(installFile, installFileContents),
+                new FileData(installFile2, installFile2Contents),
+            ],
+            biosZipFile
+        );
+
+        var installDir = fs.Directory.CreateDirectory("install/dir").FullName;
+        fs.File.SetAttributes(installDir, FileAttributes.ReadOnly);
+
+        var status = await service.Install(biosZipFile, installDir);
+
+        Assert.Equal(InstallStatus.UnauthorizedAccess, status);
+    }
+
     #endregion
 
     #region Uninstall
@@ -671,7 +698,9 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        await service.Uninstall(InstallDir(fs));
+        var status = await service.Uninstall(InstallDir(fs));
+
+        Assert.Equal(UninstallStatus.Success, status);
 
         const string expectedExportLuaContents = $"""
             {line1}
@@ -728,7 +757,9 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        await service.Uninstall(InstallDir(fs));
+        var status = await service.Uninstall(InstallDir(fs));
+
+        Assert.Equal(UninstallStatus.Success, status);
 
         const string expectedExportLuaContents = $"""
             {line1}
@@ -775,7 +806,9 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        await service.Uninstall(InstallDir(fs));
+        var status = await service.Uninstall(InstallDir(fs));
+
+        Assert.Equal(UninstallStatus.Success, status);
 
         Assert.False(fs.Directory.Exists(installDir));
         Assert.Equal(
@@ -811,10 +844,111 @@ public class BiosInstallerServiceTests
 
         var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
 
-        await service.Uninstall(InstallDir(fs));
+        var status = await service.Uninstall(InstallDir(fs));
+
+        Assert.Equal(UninstallStatus.Success, status);
 
         Assert.False(fs.Directory.Exists(installDir));
         Assert.False(fs.File.Exists(exportLuaPath));
+    }
+
+    [Fact]
+    public async Task Uninstall_Success_NoDirectory()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var status = await service.Uninstall("dcs");
+
+        Assert.Equal(UninstallStatus.Success, status);
+
+        Assert.False(fs.Directory.Exists("dcs"));
+    }
+
+    [Fact]
+    public async Task Uninstall_Fail_UnauthorizedAccess()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var installDir = InstallDir(fs);
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(installDir, "a.txt"),
+            "a",
+            TestContext.Current.CancellationToken
+        );
+        var subDir = fs.Directory.CreateDirectory(fs.Path.Combine(installDir, "subdir"));
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(subDir.FullName, "b.txt"),
+            "b",
+            TestContext.Current.CancellationToken
+        );
+
+        fs.File.SetAttributes(installDir, FileAttributes.ReadOnly);
+
+        var status = await service.Uninstall(InstallDir(fs));
+
+        Assert.Equal(UninstallStatus.UnauthorizedAccess, status);
+    }
+
+    [Fact]
+    public async Task Uninstall_Fail_InvalidExportLuaFormat()
+    {
+        var fs = new MockFileSystem();
+        var githubClient = new MockGithubClient(null, fs, []);
+
+        var service = new BiosInstallerService(
+            githubClient,
+            fs,
+            new NullLogger<BiosInstallerService>()
+        );
+
+        var installDir = InstallDir(fs);
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(installDir, "a.txt"),
+            "a",
+            TestContext.Current.CancellationToken
+        );
+        var subDir = fs.Directory.CreateDirectory(fs.Path.Combine(installDir, "subdir"));
+        await fs.File.WriteAllTextAsync(
+            fs.Path.Combine(subDir.FullName, "b.txt"),
+            "b",
+            TestContext.Current.CancellationToken
+        );
+
+        const string line1 = @"dofile(lfs.writedir() .. [[Scripts\Export_BEH_Motion_Cls.lua]])";
+        const string line2 =
+            @"dofile(lfs.writedir() .. [[Scripts\DCS-INSIGHT\lib\DCSInsight.lua]])";
+
+        const string existingExportLuaContents = $"""
+            {line1}
+            {SentinelStart}
+            {ExportLuaLine}
+            {line2}
+
+            """;
+        var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
+        await fs.File.WriteAllTextAsync(
+            exportLuaPath,
+            existingExportLuaContents,
+            TestContext.Current.CancellationToken
+        );
+
+        var status = await service.Uninstall(InstallDir(fs));
+
+        Assert.Equal(UninstallStatus.InvalidExportLuaFormat, status);
     }
 
     #endregion

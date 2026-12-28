@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -93,7 +94,7 @@ public class BiosInstallerService(
         var location = fileSystem.Directory.CreateTempSubdirectory();
 
         var path = fileSystem.Path.Combine(location.FullName, asset.Name);
-        await using var fileStream = fileSystem.File.OpenWrite(path);
+        await using var fileStream = fileSystem.File.OpenWrite(path); // if writing to a temp directory fails, eep
         await assetStream.CopyToAsync(fileStream);
 
         log.LogInformation("downloaded dcs-bios");
@@ -118,16 +119,83 @@ public class BiosInstallerService(
         var scriptsPath = ScriptsPath(installDcsBiosPath);
 
         // create all subdirectories up to installLocation
-        fileSystem.Directory.CreateDirectory(scriptsPath);
+        var createScriptsDirectoryStatus = fileSystem.Directory.CreateDirectoryChecked(scriptsPath);
+
+        if (createScriptsDirectoryStatus is not CheckedFileSystem.DirectoryCreateStatus.Success)
+        {
+            log.LogError(
+                "unable to create scripts directory with status {}",
+                createScriptsDirectoryStatus
+            );
+
+            return createScriptsDirectoryStatus switch
+            {
+                CheckedFileSystem.DirectoryCreateStatus.DirectoryNotFound =>
+                    InstallStatus.DirectoryNotFound,
+                CheckedFileSystem.DirectoryCreateStatus.UnauthorizedAccess =>
+                    InstallStatus.UnauthorizedAccess,
+                _ => throw new ArgumentOutOfRangeException(),
+            };
+        }
+
+        log.LogInformation("created scripts directory");
 
         // but we don't actually want installLocation, since we're going to move a folder there
         // delete recursively in case there is something in there
         if (fileSystem.Directory.Exists(installLocation))
         {
-            fileSystem.Directory.Delete(installLocation, true);
+            var installLocationDeleteStatus = fileSystem.Directory.DeleteChecked(
+                installLocation,
+                true
+            );
+
+            if (installLocationDeleteStatus is not CheckedFileSystem.DirectoryDeleteStatus.Success)
+            {
+                log.LogError(
+                    "unable to clear installation directory with status {}",
+                    installLocationDeleteStatus
+                );
+
+                return installLocationDeleteStatus switch
+                {
+                    CheckedFileSystem.DirectoryDeleteStatus.DirectoryNotFound =>
+                        InstallStatus.DirectoryNotFound,
+                    CheckedFileSystem.DirectoryDeleteStatus.UnauthorizedAccess =>
+                        InstallStatus.UnauthorizedAccess,
+                    _ => throw new ArgumentOutOfRangeException(),
+                };
+            }
+
+            log.LogInformation("cleared install location directory");
         }
 
-        await using (var zipFile = await fileSystem.ZipFile.OpenReadAsync(dcsBiosFile))
+        var zipReadResult = await fileSystem.ZipFile.OpenReadCheckedAsync(dcsBiosFile);
+
+        if (
+            zipReadResult
+            is not { Status: CheckedFileSystem.ZipFileOpenReadStatus.Success, Data: { } zipFile }
+        )
+        {
+            log.LogError(
+                "error reading downloaded dcs-bios zip file with status {Status}",
+                zipReadResult.Status
+            );
+
+            return zipReadResult.Status switch
+            {
+                CheckedFileSystem.ZipFileOpenReadStatus.UnauthorizedAccess =>
+                    InstallStatus.UnauthorizedAccess,
+                CheckedFileSystem.ZipFileOpenReadStatus.DirectoryNotFound =>
+                    InstallStatus.DirectoryNotFound,
+                CheckedFileSystem.ZipFileOpenReadStatus.FileNotFound =>
+                    InstallStatus.DownloadFileNotFound,
+                _ => throw new ArgumentOutOfRangeException(),
+            };
+        }
+
+        log.LogInformation("opened dcs-bios zip file");
+
+        await using (zipFile)
         {
             foreach (var e in zipFile.Entries)
             {
@@ -143,9 +211,46 @@ public class BiosInstallerService(
                 var directory = fileSystem.FileInfo.New(destinationPath).DirectoryName;
                 if (directory is not null)
                 {
-                    fileSystem.Directory.CreateDirectory(directory);
+                    var createSubZipDirStatus = fileSystem.Directory.CreateDirectoryChecked(
+                        directory
+                    );
+
+                    if (
+                        createSubZipDirStatus is not CheckedFileSystem.DirectoryCreateStatus.Success
+                    )
+                    {
+                        log.LogError(
+                            "unable to create directory from zip with status {}",
+                            createSubZipDirStatus
+                        );
+
+                        return createSubZipDirStatus switch
+                        {
+                            CheckedFileSystem.DirectoryCreateStatus.DirectoryNotFound =>
+                                InstallStatus.DirectoryNotFound,
+                            CheckedFileSystem.DirectoryCreateStatus.UnauthorizedAccess =>
+                                InstallStatus.UnauthorizedAccess,
+                            _ => throw new ArgumentOutOfRangeException(),
+                        };
+                    }
                 }
-                await e.ExtractToFileAsync(destinationPath);
+
+                var extractStatus = await e.ExtractToFileCheckedAsync(destinationPath);
+
+                if (
+                    extractStatus
+                    is not CheckedFileSystem.ZipArchiveEntryExtractToFileStatus.Success
+                )
+                {
+                    return extractStatus switch
+                    {
+                        CheckedFileSystem.ZipArchiveEntryExtractToFileStatus.UnauthorizedAccess =>
+                            InstallStatus.UnauthorizedAccess,
+                        CheckedFileSystem.ZipArchiveEntryExtractToFileStatus.DirectoryNotFound =>
+                            InstallStatus.DirectoryNotFound, // this shouldn't be possible
+                        _ => throw new ArgumentOutOfRangeException(),
+                    };
+                }
             }
         }
 
@@ -154,7 +259,18 @@ public class BiosInstallerService(
         if (updateExportLuaResult is UpdateExportLuaResult.Success)
         {
             log.LogInformation("removing temporary download file");
-            fileSystem.File.Delete(dcsBiosFile);
+
+            var deleteTemporaryDownloadStatus = fileSystem.File.DeleteChecked(dcsBiosFile);
+
+            if (deleteTemporaryDownloadStatus is CheckedFileSystem.FileDeleteStatus.Success)
+            {
+                log.LogInformation("temporary download file deleted");
+            }
+            else
+            {
+                // this is fine, it'll get cleaned up on restart anyway
+                log.LogWarning("unable to delete temporary download");
+            }
         }
 
         return updateExportLuaResult switch
@@ -188,15 +304,61 @@ public class BiosInstallerService(
 
         if (!fileSystem.File.Exists(exportLuaPath))
         {
+            log.LogInformation("No Export.lua file found");
+
             if (install)
             {
-                await fileSystem.File.WriteAllLinesAsync(exportLuaPath, contents);
+                var createExportLuaStatus = await fileSystem.File.WriteAllLinesCheckedAsync(
+                    exportLuaPath,
+                    contents
+                );
+
+                if (createExportLuaStatus is not CheckedFileSystem.FileWriteAllLinesStatus.Success)
+                {
+                    log.LogError(
+                        "unable to create Export.lua with status {}",
+                        createExportLuaStatus
+                    );
+
+                    return createExportLuaStatus switch
+                    {
+                        CheckedFileSystem.FileWriteAllLinesStatus.DirectoryNotFound =>
+                            UpdateExportLuaResult.DirectoryNotFound,
+                        CheckedFileSystem.FileWriteAllLinesStatus.UnauthorizedAccess =>
+                            UpdateExportLuaResult.UnauthorizedAccess,
+                        _ => throw new ArgumentOutOfRangeException(),
+                    };
+                }
+
+                log.LogInformation("created new Export.lua file");
             }
 
             return UpdateExportLuaResult.Success;
         }
 
-        var exportLuaContents = await fileSystem.File.ReadAllLinesAsync(exportLuaPath);
+        var readResult = await fileSystem.File.ReadAllLinesCheckedAsync(exportLuaPath);
+
+        if (
+            readResult
+            is not {
+                Status: CheckedFileSystem.FileReadAllLinesStatus.Success,
+                Data: { } exportLuaContents,
+            }
+        )
+        {
+            log.LogError("error reading Export.lua with status {}", readResult.Status);
+
+            return readResult.Status switch
+            {
+                CheckedFileSystem.FileReadAllLinesStatus.DirectoryNotFound =>
+                    UpdateExportLuaResult.DirectoryNotFound,
+                CheckedFileSystem.FileReadAllLinesStatus.FileNotFound =>
+                    throw new FileNotFoundException("unable to locate Export.lua"), // we just checked this exists
+                CheckedFileSystem.FileReadAllLinesStatus.UnauthorizedAccess =>
+                    UpdateExportLuaResult.UnauthorizedAccess,
+                _ => throw new ArgumentOutOfRangeException(),
+            };
+        }
 
         List<string> newExportLuaLines = [];
         var needsAppend = true;
@@ -206,6 +368,8 @@ public class BiosInstallerService(
             var line = exportLuaContents[i];
             if (line == sentinelStart)
             {
+                log.LogInformation("found Export.lua sentinel string");
+
                 var end = exportLuaContents.IndexOf(sentinelEnd);
                 if (end < i)
                 {
@@ -225,6 +389,8 @@ public class BiosInstallerService(
 
             if (line.Contains("DCS-BIOS") && !line.StartsWith("--"))
             {
+                log.LogInformation("found legacy DCS-BIOS export");
+
                 // if we're here, it's likely a legacy export (which isn't commented out)
                 // add the new export instead
                 if (install)
@@ -243,15 +409,62 @@ public class BiosInstallerService(
             newExportLuaLines.AddRange(contents);
         }
 
-        await fileSystem.File.WriteAllLinesAsync(exportLuaPath, newExportLuaLines);
+        var updateExportLuaStatus = await fileSystem.File.WriteAllLinesCheckedAsync(
+            exportLuaPath,
+            newExportLuaLines
+        );
+
+        if (updateExportLuaStatus is not CheckedFileSystem.FileWriteAllLinesStatus.Success)
+        {
+            log.LogError("error updating Export.lua with status {}", updateExportLuaStatus);
+
+            return updateExportLuaStatus switch
+            {
+                CheckedFileSystem.FileWriteAllLinesStatus.DirectoryNotFound =>
+                    UpdateExportLuaResult.DirectoryNotFound,
+                CheckedFileSystem.FileWriteAllLinesStatus.UnauthorizedAccess =>
+                    UpdateExportLuaResult.UnauthorizedAccess,
+                _ => throw new ArgumentOutOfRangeException(),
+            };
+        }
+
+        log.LogInformation("updated Export.lua");
 
         return UpdateExportLuaResult.Success;
     }
 
-    public async Task Uninstall(string dcsBiosPath)
+    public async Task<UninstallStatus> Uninstall(string dcsBiosPath)
     {
-        fileSystem.Directory.Delete(dcsBiosPath, true);
-        await UpdateExportLua(ScriptsPath(dcsBiosPath), false);
+        var deleteStatus = fileSystem.Directory.DeleteChecked(dcsBiosPath, true);
+
+        if (
+            deleteStatus
+            is not CheckedFileSystem.DirectoryDeleteStatus.Success
+                and not CheckedFileSystem.DirectoryDeleteStatus.DirectoryNotFound
+        )
+        {
+            log.LogError("error deleting dcs-bios install with status {}", deleteStatus);
+
+            return deleteStatus switch
+            {
+                CheckedFileSystem.DirectoryDeleteStatus.UnauthorizedAccess =>
+                    UninstallStatus.UnauthorizedAccess,
+                _ => throw new ArgumentOutOfRangeException(),
+            };
+        }
+
+        log.LogInformation("dcs-bios deleted");
+
+        var status = await UpdateExportLua(ScriptsPath(dcsBiosPath), false);
+
+        return status switch
+        {
+            UpdateExportLuaResult.Success or UpdateExportLuaResult.DirectoryNotFound =>
+                UninstallStatus.Success,
+            UpdateExportLuaResult.InvalidFormat => UninstallStatus.InvalidExportLuaFormat,
+            UpdateExportLuaResult.UnauthorizedAccess => UninstallStatus.UnauthorizedAccess,
+            _ => throw new ArgumentOutOfRangeException(),
+        };
     }
 }
 
@@ -273,4 +486,6 @@ internal enum UpdateExportLuaResult
     /// The Export.lua file contained a sentinel start string, but no sentinel end string.
     /// </summary>
     InvalidFormat,
+    DirectoryNotFound,
+    UnauthorizedAccess,
 }

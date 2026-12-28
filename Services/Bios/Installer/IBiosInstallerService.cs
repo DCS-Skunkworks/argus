@@ -10,7 +10,7 @@ public interface IBiosInstallerService
     Task<Result<CurrentVersionStatus, BiosVersion>> GetCurrentVersion(string dcsBiosPath);
     Task<Result<DownloadStatus, string>> Download(GithubReleaseResponse release);
     Task<InstallStatus> Install(string downloadPath, string installDcsBiosPath);
-    Task Uninstall(string dcsBiosPath);
+    Task<UninstallStatus> Uninstall(string dcsBiosPath);
 }
 
 public record BiosVersion(System.Version Version, VersionType Type);
@@ -35,6 +35,16 @@ public enum InstallStatus
     /// The Export.lua file contained a sentinel start string, but no sentinel end string.
     /// </summary>
     InvalidExportLuaFormat,
+
+    /// <summary>
+    /// The volume to install to was not found.
+    /// </summary>
+    DirectoryNotFound,
+
+    /// <summary>
+    /// The user does not have permission to write to the specified install directory.
+    /// </summary>
+    UnauthorizedAccess,
 }
 
 public enum CurrentVersionStatus
@@ -70,4 +80,19 @@ public enum DownloadStatus
     /// The asset was unable to be downloaded.
     /// </summary>
     DownloadFailed,
+}
+
+public enum UninstallStatus
+{
+    Success,
+
+    /// <summary>
+    /// The user does not have access to edit or delete the files in question.
+    /// </summary>
+    UnauthorizedAccess,
+
+    /// <summary>
+    /// DCS-BIOS was deleted, but Export.lua could not be cleaned up due to a sentinel string mismatch.
+    /// </summary>
+    InvalidExportLuaFormat,
 }
