@@ -1,28 +1,26 @@
 ﻿name: .NET CI release
 
 on:
-  push:
-    branches:
-      - 'main'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag'
+        required: true
+        type: string
 
 env:
-  RELEASE_NAME: argus
   PUBLISH_PROJECT: Argus
-  PUBLISH_DIR: bin/publish
-  ISS_FILE_NAME: installer.iss
   INSTALLER_FILE_NAME: argus-installer
-  APPLICATION_PRETTY_NAME: 'Argus'
 
 jobs:
   build-windows:
     runs-on: windows-latest
 
-    outputs:
-      windows-version: ${{ steps.export-version.outputs.version }}
-
     env:
       RUNTIME: win-x64
       INSTALLER_FOLDER: bin/installer
+      ISS_FILE_NAME: installer.iss
+      PUBLISH_DIR: bin/publish
 
     steps:
       - uses: actions/checkout@v7
@@ -34,27 +32,16 @@ jobs:
       - name: Publish
         run: cd ${{ env.PUBLISH_PROJECT }} && dotnet publish --configuration Release --runtime ${{ env.RUNTIME }} -o ${{ env.PUBLISH_DIR }}
 
-      # extracts the version from the csproj file
-      # APP_VERSION is used by the iss file
-      - name: Set Version
-        run: |
-          echo "APP_VERSION=$(grep -E "<Version>.+?</Version>" ${{ env.PUBLISH_PROJECT }}/${{ env.PUBLISH_PROJECT }}.csproj | grep -oE "(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+([0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*))?")" >> $env:GITHUB_ENV
-
-      # ubuntu runners are unable to extract the version from the installer, so we need to pass it manually
-      - name: Export Version
-        id: export-version
-        run: echo "version=${{ env.APP_VERSION }}" >> $env:GITHUB_OUTPUT
-
-      # publishes to ${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}/${{ INSTALLER_FILE_NAME }}-${{ env.APP_VERSION }}.exe
+      # publishes to ${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}/${{ INSTALLER_FILE_NAME }}-${{ inputs.version }}.exe
       - name: Compile .ISS to .EXE Installer
         run: |
-          ."C:\Program Files (x86)\Inno Setup 6\ISCC.exe" ${{ env.PUBLISH_PROJECT }}/installer.iss /O"${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}" /F"${{ env.INSTALLER_FILE_NAME }}-${{ env.APP_VERSION }}" /DMyAppVersion=${{ env.APP_VERSION }}
+          ."C:\Program Files (x86)\Inno Setup 6\ISCC.exe" ${{ env.PUBLISH_PROJECT }}/installer.iss /O"${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}" /F"${{ env.INSTALLER_FILE_NAME }}-${{ inputs.version }}" /DMyAppVersion=${{ inputs.version }}
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.RUNTIME }}
-          path: ${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}/${{ env.INSTALLER_FILE_NAME }}-${{ env.APP_VERSION }}.exe
+          path: ${{ env.PUBLISH_PROJECT }}/${{ env.INSTALLER_FOLDER }}/${{ env.INSTALLER_FILE_NAME }}-${{ inputs.version }}.exe
 
 # todo: add osx/linux jobs
 
@@ -68,7 +55,7 @@ jobs:
 
     env:
       INSTALLER_PATH: installers
-      WINDOWS_VERSION: ${{ needs.build-windows.outputs.windows-version }}
+      APPLICATION_PRETTY_NAME: 'Argus'
 
     steps:
       - name: Download Artifacts win-x64
@@ -85,7 +72,7 @@ jobs:
         run: dotnet tool install --global NetSparkleUpdater.Tools.AppCastGenerator
 
       - name: Generate Windows appcast
-        run: netsparkle-generate-appcast -a . --single-file ${{ env.INSTALLER_FILE_NAME }}-${{env.WINDOWS_VERSION}}.exe -o windows-x64 -n "${{ env.APPLICATION_PRETTY_NAME }}" -u https://argusinstaller.dcsbios.com/ --file-version ${{ env.WINDOWS_VERSION }}
+        run: netsparkle-generate-appcast -a . --single-file ${{ env.INSTALLER_FILE_NAME }}-${{ inputs.version }}.exe -o windows-x64 -n "${{ env.APPLICATION_PRETTY_NAME }}" -u https://argusinstaller.dcsbios.com/ --file-version ${{ inputs.version }}
         env:
           SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
@@ -93,13 +80,13 @@ jobs:
       - name: Create Release
         uses: ncipollo/release-action@v1
         with:
-          allowUpdates: true
+          allowUpdates: false
           artifactErrorsFailBuild: true
-          artifacts: '${{ env.INSTALLER_FILE_NAME }}-${{ env.WINDOWS_VERSION }}.exe,appcast.xml,appcast.xml.signature'
+          artifacts: '${{ env.INSTALLER_FILE_NAME }}-${{ inputs.version }}.exe,appcast.xml,appcast.xml.signature'
           commit: main
           makeLatest: true
-          name: 'Rolling Build'
-          prerelease: true
+          name: 'Argus v${{ inputs.version }}'
+          prerelease: false
           removeArtifacts: true
-          tag: latest
+          tag: ${{ inputs.version }}
           updateOnlyUnreleased: true
