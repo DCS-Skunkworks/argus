@@ -16,6 +16,7 @@ using DownloadResult = Services.Core.Result<Services.Bios.Installer.DownloadStat
 
 namespace Services.Bios.Installer;
 
+/// <inheritdoc/>
 public class BiosInstallerService(
     IGithubClient githubClient,
     IFileSystem fileSystem,
@@ -26,11 +27,13 @@ public class BiosInstallerService(
 
     private static readonly Regex BiosConfigVersionMatcher = Regexer.BiosConfigVersionRegex();
 
+    /// <inheritdoc/>
     public async Task<GithubReleaseResponse?> GetLatestRelease()
     {
         return await githubClient.GetLatestRelease();
     }
 
+    /// <inheritdoc/>
     public async Task<CurrentVersionResult> GetCurrentVersion(string dcsBiosPath)
     {
         var configFilePath = Environment.ExpandEnvironmentVariables(
@@ -72,6 +75,7 @@ public class BiosInstallerService(
             : CurrentVersionResult.Fail(CurrentVersionStatus.InvalidVersion);
     }
 
+    /// <inheritdoc/>
     public async Task<DownloadResult> Download(GithubReleaseResponse release)
     {
         log.LogInformation("downloading latest version of dcs-bios");
@@ -102,6 +106,7 @@ public class BiosInstallerService(
         return DownloadResult.Success(path);
     }
 
+    /// <inheritdoc/>
     public async Task<InstallStatus> Install(string dcsBiosFile, string installDcsBiosPath)
     {
         if (!fileSystem.File.Exists(dcsBiosFile))
@@ -433,6 +438,7 @@ public class BiosInstallerService(
         return UpdateExportLuaResult.Success;
     }
 
+    /// <inheritdoc/>
     public async Task<UninstallStatus> Uninstall(string dcsBiosPath)
     {
         var deleteStatus = fileSystem.Directory.DeleteChecked(dcsBiosPath, true);

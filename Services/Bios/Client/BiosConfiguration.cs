@@ -98,6 +98,9 @@ internal class BiosConfiguration : IBiosConfiguration
     }
 }
 
+/// <summary>
+/// The build status.
+/// </summary>
 public enum BuildStatus
 {
     /// <summary>

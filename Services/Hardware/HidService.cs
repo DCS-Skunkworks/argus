@@ -8,21 +8,32 @@ using Services.Hardware.Devices;
 
 namespace Services.Hardware;
 
+/// <inheritdoc/>
 public class HidService : IHidService
 {
+    /// <inheritdoc/>
     public IHidDeviceFactory DeviceFactory { get; }
+
+    /// <inheritdoc/>
     public event EventHandler<HidDeviceConnectedEventArgs>? OnHidDeviceConnected;
+
+    /// <inheritdoc/>
     public event EventHandler<HidDeviceDisconnectedEventArgs>? OnHidDeviceDisconnected;
 
     private readonly Dictionary<HidDiscriminator, HidDevice> _devices = [];
     private readonly ILogger<HidService> _log;
 
+    /// <summary>
+    /// Constructs a new HID service.
+    /// </summary>
+    /// <param name="loggerFactory"></param>
     public HidService(ILoggerFactory loggerFactory)
     {
         _log = loggerFactory.CreateLogger<HidService>();
         DeviceFactory = new HidDeviceFactory(this, loggerFactory);
     }
 
+    /// <inheritdoc/>
     public void Monitor()
     {
         _devices.Clear();
@@ -38,6 +49,7 @@ public class HidService : IHidService
         return _devices.TryGetValue(discriminator, out device);
     }
 
+    /// <inheritdoc/>
     public List<HidDiscriminator> Devices(
         ushort? vendorId = null,
         ushort? productId = null,

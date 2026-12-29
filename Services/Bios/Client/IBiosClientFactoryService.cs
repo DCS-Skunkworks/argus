@@ -4,6 +4,13 @@ using DcsBios.Communicator.Configuration;
 
 namespace Services.Bios.Client;
 
+/// <summary>
+/// A DCS-BIOS server configuration.
+/// </summary>
+/// <param name="Type">The server type</param>
+/// <param name="IpAddress">The server IP address</param>
+/// <param name="SendPort">The port to use when sending from the application to the server</param>
+/// <param name="ReceivePort">The port to use when receiving from the server</param>
 public record Server(
     Server.ServerType Type,
     IPAddress IpAddress,
@@ -11,8 +18,14 @@ public record Server(
     ushort ReceivePort
 )
 {
+    /// <summary>
+    /// The server connection type.
+    /// </summary>
     public enum ServerType
     {
+        /// <summary>
+        /// A UDP connection.
+        /// </summary>
         Udp,
     }
 };
@@ -33,6 +46,9 @@ public interface IBiosClientFactoryService
     );
 }
 
+/// <summary>
+/// The client creation result.
+/// </summary>
 public enum CreateStatus
 {
     /// <summary>

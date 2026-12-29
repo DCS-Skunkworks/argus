@@ -3,8 +3,14 @@ using Services.Core;
 
 namespace Services.Bios.Client;
 
+/// <summary>
+/// Service for loading DCS-BIOS configuration.
+/// </summary>
 public interface IBiosConfigService
 {
+    /// <summary>
+    /// Whether the config has been loaded.
+    /// </summary>
     bool ConfigLoaded { get; }
 
     /// <summary>
@@ -20,6 +26,9 @@ public interface IBiosConfigService
     );
 }
 
+/// <summary>
+/// Status of reloading the configuration.
+/// </summary>
 public enum ReloadConfigurationStatus
 {
     /// <summary>

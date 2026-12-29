@@ -4,6 +4,9 @@ using Services.Hardware.Devices;
 
 namespace Services.Hardware;
 
+/// <summary>
+/// A service for interacting with HID devices.
+/// </summary>
 public interface IHidService
 {
     /// <summary>
@@ -39,6 +42,10 @@ public interface IHidService
     );
 }
 
+/// <summary>
+/// EventArgs sent when an HID device is connected
+/// </summary>
+/// <param name="discriminator">The discriminator of the connected device</param>
 public class HidDeviceConnectedEventArgs(HidDiscriminator discriminator) : EventArgs
 {
     /// <summary>
@@ -47,6 +54,10 @@ public class HidDeviceConnectedEventArgs(HidDiscriminator discriminator) : Event
     public HidDiscriminator Discriminator { get; } = discriminator;
 }
 
+/// <summary>
+/// EventArgs sent when an HID device is disconnected
+/// </summary>
+/// <param name="discriminator">The discriminator of the disconnected device</param>
 public class HidDeviceDisconnectedEventArgs(HidDiscriminator discriminator) : EventArgs
 {
     /// <summary>

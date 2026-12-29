@@ -10,19 +10,23 @@ using ReloadConfigurationResult = Services.Core.Result<
 
 namespace Services.Bios.Client;
 
+/// <inheritdoc/>
 public class BiosConfigService(ILoggerFactory loggerFactory) : IBiosConfigService
 {
+    /// <inheritdoc/>
     public bool ConfigLoaded => _biosConfiguration is not null;
 
     private readonly ILogger<BiosConfigService> _log =
         loggerFactory.CreateLogger<BiosConfigService>();
     private BiosConfiguration? _biosConfiguration;
 
+    /// <inheritdoc/>
     public IBiosConfiguration? GetCachedConfig()
     {
         return _biosConfiguration;
     }
 
+    /// <inheritdoc/>
     public async Task<ReloadConfigurationResult> ReloadConfiguration(
         string dcsBiosConfigurationPath
     )

@@ -2,6 +2,9 @@
 
 namespace Services.Hardware.Devices.Virpil;
 
+/// <summary>
+/// A Virpil device.
+/// </summary>
 public interface IVirpilDevice : IHidDevice
 {
     /// <summary>
@@ -50,6 +53,9 @@ public interface IVirpilDevice : IHidDevice
     /// </summary>
     SetDefaultStatus SetDefault();
 
+    /// <summary>
+    /// The status of sending a command.
+    /// </summary>
     enum SendCommandStatus
     {
         /// <summary>
@@ -73,6 +79,9 @@ public interface IVirpilDevice : IHidDevice
         UnknownError,
     }
 
+    /// <summary>
+    /// The status of sending a default command.
+    /// </summary>
     enum SetDefaultStatus
     {
         /// <summary>

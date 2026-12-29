@@ -3,6 +3,9 @@ using Services.Hardware.Devices.Virpil;
 
 namespace Services.Hardware.Devices;
 
+/// <summary>
+/// A factory for constructing HID devices.
+/// </summary>
 public interface IHidDeviceFactory
 {
     /// <summary>
@@ -13,6 +16,9 @@ public interface IHidDeviceFactory
         in HidDiscriminator discriminator
     );
 
+    /// <summary>
+    /// The connection status.
+    /// </summary>
     enum ConnectToVirpilDeviceStatus
     {
         /// <summary>

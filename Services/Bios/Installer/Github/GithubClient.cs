@@ -10,11 +10,13 @@ using Microsoft.Extensions.Logging;
 
 namespace Services.Bios.Installer.Github;
 
+/// <inheritdoc/>
 public class GithubClient(HttpClient client, ILogger<GithubClient> log) : IGithubClient
 {
     private const string LatestReleasesUrl =
         "https://api.github.com/repos/DCS-Skunkworks/dcs-bios/releases?per_page=2";
 
+    /// <inheritdoc/>
     public async Task<GithubReleaseResponse?> GetLatestRelease(bool prerelease = false)
     {
         try
@@ -34,6 +36,7 @@ public class GithubClient(HttpClient client, ILogger<GithubClient> log) : IGithu
         }
     }
 
+    /// <inheritdoc/>
     public async Task<Stream?> DownloadRelease(string assetUrl)
     {
         try

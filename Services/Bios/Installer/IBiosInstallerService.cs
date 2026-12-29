@@ -4,26 +4,78 @@ using Services.Core;
 
 namespace Services.Bios.Installer;
 
+/// <summary>
+/// Service for installing DCS-BIOS.
+/// </summary>
 public interface IBiosInstallerService
 {
+    /// <summary>
+    /// Gets the latest DCS-BIOS release.
+    /// </summary>
     Task<GithubReleaseResponse?> GetLatestRelease();
+
+    /// <summary>
+    /// Gets the currently-installed DCS-BIOS version.
+    /// </summary>
+    /// <param name="dcsBiosPath">The path of the user's DCS-BIOS install</param>
     Task<Result<CurrentVersionStatus, BiosVersion>> GetCurrentVersion(string dcsBiosPath);
+
+    /// <summary>
+    /// Downloads a DCS-BIOS release from GitHub.
+    /// </summary>
+    /// <param name="release">The release to download</param>
     Task<Result<DownloadStatus, string>> Download(GithubReleaseResponse release);
+
+    /// <summary>
+    /// Installs a DCS-BIOS download.
+    /// </summary>
+    /// <param name="downloadPath">The path to the DCS-BIOS zip file</param>
+    /// <param name="installDcsBiosPath">The path to unpack and install the zip file</param>
     Task<InstallStatus> Install(string downloadPath, string installDcsBiosPath);
+
+    /// <summary>
+    /// Uninstalls DCS-BIOS.
+    /// </summary>
+    /// <param name="dcsBiosPath">The DCS-BIOS path to uninstall</param>
     Task<UninstallStatus> Uninstall(string dcsBiosPath);
 }
 
+/// <summary>
+/// A DCS-BIOS version.
+/// </summary>
+/// <param name="Version">The base version number</param>
+/// <param name="Type">The release type</param>
 public record BiosVersion(System.Version Version, VersionType Type);
 
+/// <summary>
+/// A type of DCS-BIOS version.
+/// </summary>
 public enum VersionType
 {
+    /// <summary>
+    /// Stable release.
+    /// </summary>
     Stable,
+
+    /// <summary>
+    /// Nightly release.
+    /// </summary>
     Nightly,
+
+    /// <summary>
+    /// Local git clone setup.
+    /// </summary>
     Local,
 }
 
+/// <summary>
+/// The installation status.
+/// </summary>
 public enum InstallStatus
 {
+    /// <summary>
+    /// The installation was successful.
+    /// </summary>
     Success,
 
     /// <summary>
@@ -47,8 +99,14 @@ public enum InstallStatus
     UnauthorizedAccess,
 }
 
+/// <summary>
+/// The status of fetching the current version.
+/// </summary>
 public enum CurrentVersionStatus
 {
+    /// <summary>
+    /// The version was fetched successfully.
+    /// </summary>
     Success,
 
     /// <summary>
@@ -67,8 +125,14 @@ public enum CurrentVersionStatus
     InvalidVersion,
 }
 
+/// <summary>
+/// The status of downloading a release.
+/// </summary>
 public enum DownloadStatus
 {
+    /// <summary>
+    /// The release was downloaded successfully.
+    /// </summary>
     Success,
 
     /// <summary>
@@ -82,8 +146,14 @@ public enum DownloadStatus
     DownloadFailed,
 }
 
+/// <summary>
+/// The status of uninstalling a release.
+/// </summary>
 public enum UninstallStatus
 {
+    /// <summary>
+    /// The release was uninstalled successfully.
+    /// </summary>
     Success,
 
     /// <summary>

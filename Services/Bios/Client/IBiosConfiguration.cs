@@ -4,6 +4,9 @@ using DcsBios.Communicator.Configuration;
 
 namespace Services.Bios.Client;
 
+/// <summary>
+/// A DCS-BIOS configuration.
+/// </summary>
 public interface IBiosConfiguration
 {
     /// <summary>

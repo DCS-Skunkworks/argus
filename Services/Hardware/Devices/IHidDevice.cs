@@ -2,6 +2,9 @@
 
 namespace Services.Hardware.Devices;
 
+/// <summary>
+/// An HID device.
+/// </summary>
 public interface IHidDevice : IDisposable
 {
     /// <summary>

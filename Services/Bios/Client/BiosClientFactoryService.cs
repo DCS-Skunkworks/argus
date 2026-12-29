@@ -10,8 +10,10 @@ using CreateResult = Services.Core.Result<
 
 namespace Services.Bios.Client;
 
+/// <inheritdoc/>
 public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClientFactoryService
 {
+    /// <inheritdoc/>
     public CreateResult Create(
         in Server server,
         in IEnumerable<IAircraftBiosConfiguration> configurations

@@ -1,5 +1,8 @@
 namespace Services.Hardware.Devices.Virpil;
 
+/// <summary>
+/// A Virpil board type.
+/// </summary>
 public enum BoardType
 {
     /// <summary>

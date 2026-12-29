@@ -71,6 +71,9 @@ public interface IBiosClient
     /// <param name="data">The data to send</param>
     Task Send(string id, string data);
 
+    /// <summary>
+    /// The connection state.
+    /// </summary>
     enum ConnectionState
     {
         /// <summary>
@@ -94,8 +97,15 @@ public interface IBiosClient
         Disconnected,
     }
 
+    /// <summary>
+    /// EventArgs used on aircraft changed events.
+    /// </summary>
+    /// <param name="aircraftName">The name of the new aircraft</param>
     public class AircraftChangedEventArgs(string aircraftName) : EventArgs
     {
+        /// <summary>
+        /// The name of the new aircraft.
+        /// </summary>
         public string AircraftName { get; } = aircraftName;
     }
 }

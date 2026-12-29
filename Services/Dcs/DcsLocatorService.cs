@@ -5,6 +5,7 @@ using System.Linq;
 
 namespace Services.Dcs;
 
+/// <inheritdoc/>
 public class DcsLocatorService(IFileSystem fileSystem) : IDcsLocatorService
 {
     private const string DcsDirectoryName = "DCS";
@@ -28,6 +29,7 @@ public class DcsLocatorService(IFileSystem fileSystem) : IDcsLocatorService
         DcsOpenBetaDirectoryName
     );
 
+    /// <inheritdoc/>
     public List<string> FindDcsUserFolders()
     {
         List<string> results = [];

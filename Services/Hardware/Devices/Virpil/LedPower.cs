@@ -1,5 +1,8 @@
 namespace Services.Hardware.Devices.Virpil;
 
+/// <summary>
+/// Virpil LED power.
+/// </summary>
 public enum LedPower
 {
     /// <summary>
