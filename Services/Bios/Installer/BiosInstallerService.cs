@@ -13,7 +13,6 @@ using CurrentVersionResult = Services.Core.Result<
     Services.Bios.Installer.CurrentVersionStatus,
     Services.Bios.Installer.BiosVersion
 >;
-using DownloadResult = Services.Core.Result<Services.Bios.Installer.DownloadStatus, string>;
 
 namespace Services.Bios.Installer;
 
@@ -77,34 +76,48 @@ public class BiosInstallerService(
     }
 
     /// <inheritdoc/>
-    public async Task<DownloadResult> Download(GithubReleaseResponse release)
+    public async Task<string> Download(GithubReleaseResponse release)
     {
         log.LogInformation("downloading latest version of dcs-bios");
 
-        var asset = release.Assets.FirstOrDefault(a => a.Name == $"DCS-BIOS_{release.TagName}.zip");
+        var assetName = $"DCS-BIOS_{release.TagName}.zip";
+        var asset = release.Assets.FirstOrDefault(a => a.Name == assetName);
 
         if (asset is null)
         {
             log.LogWarning("unable to find release asset");
-            return DownloadResult.Fail(DownloadStatus.AssetNotFound);
+            throw new AssetNotFoundException(assetName, "unable to find asset");
         }
 
         await using var assetStream = await githubClient.DownloadRelease(asset.BrowserDownloadUrl);
 
         if (assetStream is null)
         {
-            return DownloadResult.Fail(DownloadStatus.DownloadFailed);
+            throw new DownloadFailedException(
+                asset.BrowserDownloadUrl,
+                "received null stream attempting to download asset"
+            );
         }
 
-        var location = fileSystem.Directory.CreateTempSubdirectory();
+        try
+        {
+            var location = fileSystem.Directory.CreateTempSubdirectory();
 
-        var path = fileSystem.Path.Combine(location.FullName, asset.Name);
-        await using var fileStream = fileSystem.File.OpenWrite(path); // if writing to a temp directory fails, eep
-        await assetStream.CopyToAsync(fileStream);
+            var path = fileSystem.Path.Combine(location.FullName, asset.Name);
+            await using var fileStream = fileSystem.File.OpenWrite(path); // if writing to a temp directory fails, eep
+            await assetStream.CopyToAsync(fileStream);
 
-        log.LogInformation("downloaded dcs-bios");
+            log.LogInformation("downloaded dcs-bios");
 
-        return DownloadResult.Success(path);
+            return path;
+        }
+        catch (Exception e)
+        {
+            throw new UnauthorizedAccessException(
+                "unable to store download in temporary directory",
+                e
+            );
+        }
     }
 
     /// <inheritdoc/>

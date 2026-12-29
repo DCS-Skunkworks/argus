@@ -212,9 +212,7 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, path) = await service.Download(latestRelease);
-
-        Assert.Equal(DownloadStatus.Success, status);
+        var path = await service.Download(latestRelease);
 
         Assert.True(fs.File.Exists(path));
     }
@@ -239,10 +237,8 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, path) = await service.Download(latestRelease);
 
-        Assert.Equal(DownloadStatus.AssetNotFound, status);
-        Assert.Null(path);
+        await Assert.ThrowsAsync<AssetNotFoundException>(() => service.Download(latestRelease));
     }
 
     [Fact]
@@ -265,10 +261,8 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, path) = await service.Download(latestRelease);
 
-        Assert.Equal(DownloadStatus.DownloadFailed, status);
-        Assert.Null(path);
+        await Assert.ThrowsAsync<DownloadFailedException>(() => service.Download(latestRelease));
     }
 
     #endregion

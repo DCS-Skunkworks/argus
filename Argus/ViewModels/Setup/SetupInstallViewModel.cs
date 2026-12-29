@@ -132,25 +132,36 @@ public partial class SetupInstallViewModel(
     public async Task<bool> Run(string dcsBiosPath, ICommand retry, ICommand check)
     {
         State = InstallState.Downloading;
-        var download = await installer.Download(_release!);
-        if (download is not { Status: DownloadStatus.Success, Data: { } downloadPath })
+
+        string downloadPath;
+
+        try
+        {
+            downloadPath = await installer.Download(_release!);
+        }
+        catch (AssetNotFoundException)
         {
             Fail(
-                download.Status switch
-                {
-                    DownloadStatus.AssetNotFound => new InstallError(
-                        CommonKeys.Error_NoFile_Title,
-                        CommonKeys.Error_NoFile_Text,
-                        check,
-                        true
-                    ),
-                    _ => new InstallError(
-                        CommonKeys.Error_Download_Title,
-                        CommonKeys.Error_Download_Text,
-                        retry
-                    ),
-                }
+                new InstallError(
+                    CommonKeys.Error_NoFile_Title,
+                    CommonKeys.Error_NoFile_Text,
+                    check,
+                    true
+                )
             );
+
+            return false;
+        }
+        catch (Exception)
+        {
+            Fail(
+                new InstallError(
+                    CommonKeys.Error_Download_Title,
+                    CommonKeys.Error_Download_Text,
+                    retry
+                )
+            );
+
             return false;
         }
 

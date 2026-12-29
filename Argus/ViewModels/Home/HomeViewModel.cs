@@ -165,24 +165,30 @@ public partial class HomeViewModel(
         ProgressLabel = CommonKeys.Bios_Downloading;
         RefreshUpdates();
 
-        var download = await installer.Download(_release!);
-        if (download is not { Status: DownloadStatus.Success, Data: { } downloadPath })
+        string downloadPath;
+
+        try
+        {
+            downloadPath = await installer.Download(_release!);
+        }
+        catch (AssetNotFoundException)
         {
             FailUpdate(
-                download.Status switch
-                {
-                    DownloadStatus.AssetNotFound => new UpdateError(
-                        CommonKeys.Error_NoFile_Title,
-                        CommonKeys.Error_NoFile_Text,
-                        false
-                    ),
-                    _ => new UpdateError(
-                        CommonKeys.Error_Download_Title,
-                        CommonKeys.Error_Download_Text,
-                        true
-                    ),
-                }
+                new UpdateError(CommonKeys.Error_NoFile_Title, CommonKeys.Error_NoFile_Text, false)
             );
+
+            return;
+        }
+        catch (Exception)
+        {
+            FailUpdate(
+                new UpdateError(
+                    CommonKeys.Error_Download_Title,
+                    CommonKeys.Error_Download_Text,
+                    true
+                )
+            );
+
             return;
         }
 

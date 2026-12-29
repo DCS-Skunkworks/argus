@@ -26,7 +26,10 @@ public interface IBiosInstallerService
     /// Downloads a DCS-BIOS release from GitHub.
     /// </summary>
     /// <param name="release">The release to download</param>
-    Task<Result<DownloadStatus, string>> Download(GithubReleaseResponse release);
+    /// <exception cref="UnauthorizedAccessException">An error occurred when attempting to save the asset to disk</exception>
+    /// <exception cref="DownloadFailedException">Downloading the GitHub asset failed</exception>
+    /// <exception cref="AssetNotFoundException">The GitHub asset could not be found</exception>
+    Task<string> Download(GithubReleaseResponse release);
 
     /// <summary>
     /// Installs a DCS-BIOS download.
@@ -86,37 +89,6 @@ public enum VersionType
 }
 
 /// <summary>
-/// The installation status.
-/// </summary>
-public enum InstallStatus
-{
-    /// <summary>
-    /// The installation was successful.
-    /// </summary>
-    Success,
-
-    /// <summary>
-    /// The download directory did not contain a DCS-BIOS download
-    /// </summary>
-    DownloadFileNotFound,
-
-    /// <summary>
-    /// The Export.lua file contained a sentinel start string, but no sentinel end string.
-    /// </summary>
-    InvalidExportLuaFormat,
-
-    /// <summary>
-    /// The volume to install to was not found.
-    /// </summary>
-    DirectoryNotFound,
-
-    /// <summary>
-    /// The user does not have permission to write to the specified install directory.
-    /// </summary>
-    UnauthorizedAccess,
-}
-
-/// <summary>
 /// The status of fetching the current version.
 /// </summary>
 public enum CurrentVersionStatus
@@ -143,43 +115,37 @@ public enum CurrentVersionStatus
 }
 
 /// <summary>
-/// The status of downloading a release.
+/// A GitHub asset was not found.
 /// </summary>
-public enum DownloadStatus
+/// <param name="assetName">The name of the asset</param>
+/// <param name="message">The exception message</param>
+/// <param name="innerException">The inner exception, if any</param>
+public class AssetNotFoundException(
+    string assetName,
+    string? message = null,
+    Exception? innerException = null
+) : Exception(message, innerException)
 {
     /// <summary>
-    /// The release was downloaded successfully.
+    /// The name of the asset.
     /// </summary>
-    Success,
-
-    /// <summary>
-    /// The release object did not have a valid DCS-BIOS release asset.
-    /// </summary>
-    AssetNotFound,
-
-    /// <summary>
-    /// The asset was unable to be downloaded.
-    /// </summary>
-    DownloadFailed,
+    public string AssetName { get; } = assetName;
 }
 
 /// <summary>
-/// The status of uninstalling a release.
+/// A download failed.
 /// </summary>
-public enum UninstallStatus
+/// <param name="url">The url of the attempted download</param>
+/// <param name="message">The exception message</param>
+/// <param name="innerException">The inner exception, if any</param>
+public class DownloadFailedException(
+    string url,
+    string? message = null,
+    Exception? innerException = null
+) : Exception(message, innerException)
 {
     /// <summary>
-    /// The release was uninstalled successfully.
+    /// The url of the attempted download.
     /// </summary>
-    Success,
-
-    /// <summary>
-    /// The user does not have access to edit or delete the files in question.
-    /// </summary>
-    UnauthorizedAccess,
-
-    /// <summary>
-    /// DCS-BIOS was deleted, but Export.lua could not be cleaned up due to a sentinel string mismatch.
-    /// </summary>
-    InvalidExportLuaFormat,
+    public string Url { get; } = url;
 }
