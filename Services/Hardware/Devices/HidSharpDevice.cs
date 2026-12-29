@@ -1,18 +1,16 @@
 ﻿using System;
+using System.IO;
 using HidSharp;
-using Microsoft.Extensions.Logging;
 
 namespace Services.Hardware.Devices;
 
 internal abstract class HidSharpDevice : IHidDevice
 {
     private readonly HidStream _stream;
-    private readonly ILogger _log;
 
-    internal HidSharpDevice(HidStream stream, ILogger log)
+    internal HidSharpDevice(HidStream stream)
     {
         _stream = stream;
-        _log = log;
         stream.Closed += OnConnectionPrematurelyClosed;
     }
 
@@ -22,24 +20,12 @@ internal abstract class HidSharpDevice : IHidDevice
         _stream.Close();
     }
 
-    protected SetFeatureStatus SetFeature(in byte[] buffer)
+    /// <exception cref="ObjectDisposedException">The device has been disposed</exception>
+    /// <exception cref="TimeoutException">A timeout has occurred connecting to the device</exception>
+    /// <exception cref="IOException">An IO error has occurred</exception>
+    protected void SetFeature(in byte[] buffer)
     {
-        try
-        {
-            _stream.SetFeature(buffer);
-        }
-        catch (ObjectDisposedException e)
-        {
-            _log.LogWarning(e, "device connection closed, unable to set feature");
-            return SetFeatureStatus.DeviceClosed;
-        }
-        catch (Exception e) // ioexception, timeoutexception
-        {
-            _log.LogError(e, "unknown error occurred attempting to set feature");
-            return SetFeatureStatus.UnknownError;
-        }
-
-        return SetFeatureStatus.Success;
+        _stream.SetFeature(buffer);
     }
 
     public event EventHandler? OnConnectionPrematurelyClosed;
@@ -49,12 +35,5 @@ internal abstract class HidSharpDevice : IHidDevice
         CloseConnection();
         _stream.Dispose();
         GC.SuppressFinalize(this);
-    }
-
-    internal enum SetFeatureStatus
-    {
-        Success,
-        DeviceClosed,
-        UnknownError,
     }
 }

@@ -5,13 +5,14 @@ using Microsoft.Extensions.Logging;
 namespace Services.Hardware.Devices.Virpil;
 
 internal class VirpilDevice(HidStream stream, ILogger<VirpilDevice> log)
-    : HidSharpDevice(stream, log),
+    : HidSharpDevice(stream),
         IVirpilDevice
 {
     private const byte OpenByte = 0x02;
     private const byte CloseByte = 0xf0;
 
-    public IVirpilDevice.SendCommandStatus SetLed(
+    /// <inheritdoc/>
+    public void SetLed(
         BoardType boardType,
         int ledNumber,
         LedPower red,
@@ -21,7 +22,11 @@ internal class VirpilDevice(HidStream stream, ILogger<VirpilDevice> log)
     {
         if (ledNumber is < 1 or > 20)
         {
-            return IVirpilDevice.SendCommandStatus.LedNumberOutOfRange;
+            throw new ArgumentOutOfRangeException(
+                nameof(ledNumber),
+                ledNumber,
+                "must be between 1-20"
+            );
         }
 
         var packet = PacketForCommand(boardType, ledNumber, red, green, blue);
@@ -34,31 +39,16 @@ internal class VirpilDevice(HidStream stream, ILogger<VirpilDevice> log)
             ledNumber
         );
 
-        var result = SetFeature(packet);
-
-        return result switch
-        {
-            SetFeatureStatus.Success => IVirpilDevice.SendCommandStatus.Success,
-            SetFeatureStatus.DeviceClosed => IVirpilDevice.SendCommandStatus.DeviceClosed,
-            SetFeatureStatus.UnknownError => IVirpilDevice.SendCommandStatus.UnknownError,
-            _ => throw new ArgumentOutOfRangeException(),
-        };
+        SetFeature(packet);
     }
 
-    public IVirpilDevice.SetDefaultStatus SetDefault()
+    /// <inheritdoc/>
+    public void SetDefault()
     {
         var packet = PacketForSetDefault();
         log.LogDebug("Sending default");
 
-        var result = SetFeature(packet);
-
-        return result switch
-        {
-            SetFeatureStatus.Success => IVirpilDevice.SetDefaultStatus.Success,
-            SetFeatureStatus.DeviceClosed => IVirpilDevice.SetDefaultStatus.DeviceClosed,
-            SetFeatureStatus.UnknownError => IVirpilDevice.SetDefaultStatus.UnknownError,
-            _ => throw new ArgumentOutOfRangeException(),
-        };
+        SetFeature(packet);
     }
 
     private static byte[] PacketForSetDefault()
@@ -98,6 +88,7 @@ internal class VirpilDevice(HidStream stream, ILogger<VirpilDevice> log)
         return b;
     }
 
+    /// <exception cref="ArgumentOutOfRangeException"></exception>
     private static byte CommandIdForCommand(BoardType boardType, int ledNumber)
     {
         return boardType switch
@@ -113,6 +104,7 @@ internal class VirpilDevice(HidStream stream, ILogger<VirpilDevice> log)
 
 internal static class EnumExtensions
 {
+    /// <exception cref="ArgumentOutOfRangeException"></exception>
     internal static byte Byte(this BoardType boardType)
     {
         return boardType switch
@@ -125,6 +117,7 @@ internal static class EnumExtensions
         };
     }
 
+    /// <exception cref="ArgumentOutOfRangeException"></exception>
     internal static byte Byte(this LedPower ledPower)
     {
         return ledPower switch

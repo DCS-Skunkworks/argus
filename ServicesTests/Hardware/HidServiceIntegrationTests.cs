@@ -28,25 +28,9 @@ public class HidServiceIntegrationTests
 
         Assert.Equal(IHidDeviceFactory.ConnectToVirpilDeviceStatus.Success, result);
 
-        var sendResult = device!.SetLed(
-            BoardType.OnBoard,
-            1,
-            LedPower.Full,
-            LedPower.Zero,
-            LedPower.Zero
-        );
+        device!.SetLed(BoardType.OnBoard, 1, LedPower.Full, LedPower.Zero, LedPower.Zero);
 
-        Assert.Equal(IVirpilDevice.SendCommandStatus.Success, sendResult);
-
-        var sendResult2 = device!.SetLed(
-            BoardType.OnBoard,
-            2,
-            LedPower.Zero,
-            LedPower.Full,
-            LedPower.Zero
-        );
-
-        Assert.Equal(IVirpilDevice.SendCommandStatus.Success, sendResult2);
+        device!.SetLed(BoardType.OnBoard, 2, LedPower.Zero, LedPower.Full, LedPower.Zero);
     }
 
     [Fact]
@@ -71,15 +55,9 @@ public class HidServiceIntegrationTests
 
         device!.CloseConnection();
 
-        var sendResult = device.SetLed(
-            BoardType.OnBoard,
-            1,
-            LedPower.Full,
-            LedPower.Zero,
-            LedPower.Zero
+        Assert.Throws<ObjectDisposedException>(() =>
+            device.SetLed(BoardType.OnBoard, 1, LedPower.Full, LedPower.Zero, LedPower.Zero)
         );
-
-        Assert.Equal(IVirpilDevice.SendCommandStatus.DeviceClosed, sendResult);
     }
 
     [Fact]
@@ -102,20 +80,11 @@ public class HidServiceIntegrationTests
 
         Assert.Equal(IHidDeviceFactory.ConnectToVirpilDeviceStatus.Success, result);
 
-        using (device)
-        {
-            Console.WriteLine("used device");
-        }
+        device!.Dispose();
 
-        var sendResult = device!.SetLed(
-            BoardType.OnBoard,
-            1,
-            LedPower.Full,
-            LedPower.Zero,
-            LedPower.Zero
+        Assert.Throws<ObjectDisposedException>(() =>
+            device.SetLed(BoardType.OnBoard, 1, LedPower.Full, LedPower.Zero, LedPower.Zero)
         );
-
-        Assert.Equal(IVirpilDevice.SendCommandStatus.DeviceClosed, sendResult);
     }
 
     [Fact]
@@ -138,9 +107,7 @@ public class HidServiceIntegrationTests
 
         Assert.Equal(IHidDeviceFactory.ConnectToVirpilDeviceStatus.Success, result);
 
-        var sendResult = device!.SetDefault();
-
-        Assert.Equal(IVirpilDevice.SetDefaultStatus.Success, sendResult);
+        device!.SetDefault();
     }
 
     private static void ServiceOnOnHidDeviceDisconnected(

@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace Services.Hardware.Devices.Virpil;
 
@@ -40,63 +42,17 @@ public interface IVirpilDevice : IHidDevice
     /// <param name="red">The red LED power</param>
     /// <param name="green">The green LED power</param>
     /// <param name="blue">The blue LED power</param>
-    SendCommandStatus SetLed(
-        BoardType boardType,
-        int ledNumber,
-        LedPower red,
-        LedPower green,
-        LedPower blue
-    );
+    /// <exception cref="ObjectDisposedException">The device has been disposed</exception>
+    /// <exception cref="TimeoutException">A timeout has occurred connecting to the device</exception>
+    /// <exception cref="IOException">An IO error has occurred</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An invalid ledNumber has been provided</exception>
+    void SetLed(BoardType boardType, int ledNumber, LedPower red, LedPower green, LedPower blue);
 
     /// <summary>
     /// Sets the LEDs to their default setting.
     /// </summary>
-    SetDefaultStatus SetDefault();
-
-    /// <summary>
-    /// The status of sending a command.
-    /// </summary>
-    enum SendCommandStatus
-    {
-        /// <summary>
-        /// The command was sent successfully.
-        /// </summary>
-        Success,
-
-        /// <summary>
-        /// The provided LED number was out of the valid range (1-20).
-        /// </summary>
-        LedNumberOutOfRange,
-
-        /// <summary>
-        /// The command was not sent as the connection to the device was closed.
-        /// </summary>
-        DeviceClosed,
-
-        /// <summary>
-        /// An error occurred while attempting to send the command.
-        /// </summary>
-        UnknownError,
-    }
-
-    /// <summary>
-    /// The status of sending a default command.
-    /// </summary>
-    enum SetDefaultStatus
-    {
-        /// <summary>
-        /// The command was sent successfully.
-        /// </summary>
-        Success,
-
-        /// <summary>
-        /// The command was not sent as the connection to the device was closed.
-        /// </summary>
-        DeviceClosed,
-
-        /// <summary>
-        /// An error occurred while attempting to send the command.
-        /// </summary>
-        UnknownError,
-    }
+    /// <exception cref="ObjectDisposedException">The device has been disposed</exception>
+    /// <exception cref="TimeoutException">A timeout has occurred connecting to the device</exception>
+    /// <exception cref="IOException">An IO error has occurred</exception>
+    void SetDefault();
 }
