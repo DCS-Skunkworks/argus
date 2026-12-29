@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Argus.Models;
 using Argus.Options;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

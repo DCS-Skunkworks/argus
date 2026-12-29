@@ -1,7 +1,7 @@
 ﻿using System;
 using Services.Bios.Installer.Github;
 
-namespace Services.Bios.Installer;
+namespace Argus.Models;
 
 public record UpdateResponse(Version? CurrentVersion, GithubReleaseResponse? LatestRelease)
 {

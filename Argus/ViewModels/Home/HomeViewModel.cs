@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Argus.Localization;
+using Argus.Models;
 using Argus.Options;
 using Argus.Services;
 using Argus.ViewModels.Setup;
