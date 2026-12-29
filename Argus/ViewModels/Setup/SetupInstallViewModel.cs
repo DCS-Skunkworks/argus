@@ -155,28 +155,33 @@ public partial class SetupInstallViewModel(
         }
 
         State = InstallState.Installing;
-        var status = await installer.Install(downloadPath, dcsBiosPath);
-        if (status == InstallStatus.Success)
+        try
         {
+            await installer.Install(downloadPath, dcsBiosPath);
             return true;
         }
-
-        Fail(
-            status switch
-            {
-                InstallStatus.InvalidExportLuaFormat => new InstallError(
+        catch (FormatException)
+        {
+            Fail(
+                new InstallError(
                     CommonKeys.Error_ExportLua_Title,
                     CommonKeys.Error_ExportLua_Text,
                     retry,
                     IsExportLuaInvalid: true
-                ),
-                _ => new InstallError(
+                )
+            );
+        }
+        catch (Exception)
+        {
+            Fail(
+                new InstallError(
                     CommonKeys.Error_Install_Title,
                     CommonKeys.Error_Install_Text,
                     retry
-                ),
-            }
-        );
+                )
+            );
+        }
+
         return false;
     }
 

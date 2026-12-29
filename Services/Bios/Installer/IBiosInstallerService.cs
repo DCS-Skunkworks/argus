@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Threading.Tasks;
 using Services.Bios.Installer.Github;
 using Services.Core;
@@ -29,15 +31,30 @@ public interface IBiosInstallerService
     /// <summary>
     /// Installs a DCS-BIOS download.
     /// </summary>
-    /// <param name="downloadPath">The path to the DCS-BIOS zip file</param>
+    /// <param name="dcsBiosFile">The path to the DCS-BIOS zip file</param>
     /// <param name="installDcsBiosPath">The path to unpack and install the zip file</param>
-    Task<InstallStatus> Install(string downloadPath, string installDcsBiosPath);
+    /// <exception cref="NotSupportedException">A file path contains an invalid format</exception>
+    /// <exception cref="DirectoryNotFoundException"></exception>
+    /// <exception cref="FileNotFoundException"><paramref name="dcsBiosFile"/> could not be found</exception>
+    /// <exception cref="PathTooLongException">One of the file paths is too long</exception>
+    /// <exception cref="UnauthorizedAccessException">The user does not have permission to complete one of the file actions</exception>
+    /// <exception cref="IOException"></exception>
+    /// <exception cref="InvalidDataException"><paramref name="dcsBiosFile"/> could not be read as a zip file</exception>
+    /// <exception cref="OperationCanceledException"></exception>
+    /// <exception cref="FormatException">The Export.lua format was invalid</exception>
+    Task Install(string dcsBiosFile, string installDcsBiosPath);
 
     /// <summary>
     /// Uninstalls DCS-BIOS.
     /// </summary>
     /// <param name="dcsBiosPath">The DCS-BIOS path to uninstall</param>
-    Task<UninstallStatus> Uninstall(string dcsBiosPath);
+    /// <exception cref="PathTooLongException">The file path was too long</exception>
+    /// <exception cref="UnauthorizedAccessException">The user does not have permissions to delete the provided folder</exception>
+    /// <exception cref="FormatException">The Export.lua format was invalid</exception>
+    /// <exception cref="OperationCanceledException"></exception>
+    /// <exception cref="IOException"></exception>
+    /// <exception cref="NotSupportedException"><paramref name="dcsBiosPath"/> format is invalid</exception>
+    Task Uninstall(string dcsBiosPath);
 }
 
 /// <summary>

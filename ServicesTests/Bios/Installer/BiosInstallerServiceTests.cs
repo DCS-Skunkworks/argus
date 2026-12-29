@@ -355,9 +355,8 @@ public class BiosInstallerServiceTests
         var zh = new ZipHelper(fs);
         await zh.ZipToFile([new FileData("Export.lua", zippedExportLuaContents)], biosZipFile);
 
-        var status = await service.Install(biosZipFile, InstallDir(fs));
+        await service.Install(biosZipFile, InstallDir(fs));
 
-        Assert.Equal(InstallStatus.Success, status);
         var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
         Assert.True(fs.File.Exists(exportLuaPath)); // the installer should add this
         Assert.NotEqual(
@@ -520,9 +519,8 @@ public class BiosInstallerServiceTests
             biosZipFile
         );
 
-        var status = await service.Install(biosZipFile, InstallDir(fs));
+        await service.Install(biosZipFile, InstallDir(fs));
 
-        Assert.Equal(InstallStatus.Success, status);
         var installedFile = fs.Path.Combine(ScriptsDir(fs), installFile);
         Assert.True(fs.File.Exists(installedFile));
         var installedFile2 = fs.Path.Combine(ScriptsDir(fs), installFile2);
@@ -542,9 +540,9 @@ public class BiosInstallerServiceTests
             new NullLogger<BiosInstallerService>()
         );
 
-        var status = await service.Install("fake.zip", InstallDir(fs));
-
-        Assert.Equal(InstallStatus.DownloadFileNotFound, status);
+        await Assert.ThrowsAsync<FileNotFoundException>(() =>
+            service.Install("fake.zip", InstallDir(fs))
+        );
     }
 
     [Fact]
@@ -572,9 +570,9 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        var status = await service.Install(biosZipFile, InstallDir(fs));
-
-        Assert.Equal(InstallStatus.InvalidExportLuaFormat, status);
+        await Assert.ThrowsAsync<FormatException>(() =>
+            service.Install(biosZipFile, InstallDir(fs))
+        );
     }
 
     [Fact]
@@ -613,9 +611,9 @@ public class BiosInstallerServiceTests
 
         const string fakeVolumePath = @"\\fake-server\path\dir\";
 
-        var status = await service.Install(biosZipFile, fakeVolumePath);
-
-        Assert.Equal(InstallStatus.DirectoryNotFound, status);
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(() =>
+            service.Install(biosZipFile, fakeVolumePath)
+        );
     }
 
     [Fact]
@@ -655,9 +653,9 @@ public class BiosInstallerServiceTests
         var installDir = fs.Directory.CreateDirectory("install/dir").FullName;
         fs.File.SetAttributes(installDir, FileAttributes.ReadOnly);
 
-        var status = await service.Install(biosZipFile, installDir);
-
-        Assert.Equal(InstallStatus.UnauthorizedAccess, status);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.Install(biosZipFile, installDir)
+        );
     }
 
     #endregion
@@ -712,9 +710,7 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        var status = await service.Uninstall(InstallDir(fs));
-
-        Assert.Equal(UninstallStatus.Success, status);
+        await service.Uninstall(InstallDir(fs));
 
         const string expectedExportLuaContents = $"""
             {line1}
@@ -771,9 +767,7 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        var status = await service.Uninstall(InstallDir(fs));
-
-        Assert.Equal(UninstallStatus.Success, status);
+        await service.Uninstall(InstallDir(fs));
 
         const string expectedExportLuaContents = $"""
             {line1}
@@ -820,9 +814,7 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        var status = await service.Uninstall(InstallDir(fs));
-
-        Assert.Equal(UninstallStatus.Success, status);
+        await service.Uninstall(InstallDir(fs));
 
         Assert.False(fs.Directory.Exists(installDir));
         Assert.Equal(
@@ -858,9 +850,7 @@ public class BiosInstallerServiceTests
 
         var exportLuaPath = fs.Path.Combine(ScriptsDir(fs), "Export.lua");
 
-        var status = await service.Uninstall(InstallDir(fs));
-
-        Assert.Equal(UninstallStatus.Success, status);
+        await service.Uninstall(InstallDir(fs));
 
         Assert.False(fs.Directory.Exists(installDir));
         Assert.False(fs.File.Exists(exportLuaPath));
@@ -878,9 +868,7 @@ public class BiosInstallerServiceTests
             new NullLogger<BiosInstallerService>()
         );
 
-        var status = await service.Uninstall("dcs");
-
-        Assert.Equal(UninstallStatus.Success, status);
+        await service.Uninstall("dcs");
 
         Assert.False(fs.Directory.Exists("dcs"));
     }
@@ -917,9 +905,9 @@ public class BiosInstallerServiceTests
 
         fs.File.SetAttributes(installDir, FileAttributes.ReadOnly);
 
-        var status = await service.Uninstall(InstallDir(fs));
-
-        Assert.Equal(UninstallStatus.UnauthorizedAccess, status);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.Uninstall(InstallDir(fs))
+        );
     }
 
     [Fact]
@@ -965,9 +953,7 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        var status = await service.Uninstall(InstallDir(fs));
-
-        Assert.Equal(UninstallStatus.InvalidExportLuaFormat, status);
+        await Assert.ThrowsAsync<FormatException>(() => service.Uninstall(InstallDir(fs)));
     }
 
     #endregion

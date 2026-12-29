@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Argus.Localization;
 using Argus.Models;
@@ -186,30 +187,29 @@ public partial class HomeViewModel(
         }
 
         ProgressLabel = CommonKeys.Bios_Installing;
-        var status = await installer.Install(downloadPath, Location!);
-        if (status == InstallStatus.Success)
+        try
         {
+            await installer.Install(downloadPath, Location!);
             _isUpdating = false;
             await LoadCommand.ExecuteAsync(null);
-            return;
         }
-
-        FailUpdate(
-            status switch
-            {
-                InstallStatus.InvalidExportLuaFormat => new UpdateError(
+        catch (FormatException)
+        {
+            FailUpdate(
+                new UpdateError(
                     CommonKeys.Error_ExportLua_Title,
                     CommonKeys.Error_ExportLua_Text,
                     true,
                     IsExportLuaInvalid: true
-                ),
-                _ => new UpdateError(
-                    CommonKeys.Error_Install_Title,
-                    CommonKeys.Error_Install_Text,
-                    true
-                ),
-            }
-        );
+                )
+            );
+        }
+        catch (Exception)
+        {
+            FailUpdate(
+                new UpdateError(CommonKeys.Error_Install_Title, CommonKeys.Error_Install_Text, true)
+            );
+        }
     }
 
     [RelayCommand]
