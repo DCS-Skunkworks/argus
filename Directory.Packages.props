@@ -36,6 +36,7 @@
     <PackageVersion Include="Testably.Abstractions" Version="11.1.0" />
     <PackageVersion Include="Testably.Abstractions.Compression" Version="8.1.3" />
     <PackageVersion Include="Testably.Abstractions.Testing" Version="8.1.3" />
+    <PackageVersion Include="Tetractic.CodeAnalysis.ExceptionAnalyzers" Version="1.5.1" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>

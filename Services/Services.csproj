@@ -5,10 +5,24 @@
     <Nullable>enable</Nullable>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
+
+  <!-- used for analyzers -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="DcsBios.Communicator" />
     <PackageReference Include="HidSharp" PrivateAssets="compile;contentfiles;build;analyzers" />
     <PackageReference Include="Testably.Abstractions" />
     <PackageReference Include="Testably.Abstractions.Compression" />
+    <PackageReference Include="Tetractic.CodeAnalysis.ExceptionAnalyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="ExceptionAdjustments.txt" />
   </ItemGroup>
 </Project>

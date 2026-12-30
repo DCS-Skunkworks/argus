@@ -13,7 +13,10 @@ public class DcsLocatorService(IFileSystem fileSystem) : IDcsLocatorService
 
     private const string SavedGamesFolderName = "Saved Games";
 
+    // this should never throw
+#pragma warning disable Ex0104
     private static readonly string UserProfileFolder = Environment.GetFolderPath(
+#pragma warning restore Ex0104
         Environment.SpecialFolder.UserProfile
     );
 
@@ -47,6 +50,9 @@ public class DcsLocatorService(IFileSystem fileSystem) : IDcsLocatorService
         return [.. results.OrderByDescending(LogFileDateModified)];
     }
 
+    /// <exception cref="UnauthorizedAccessException">Access to the log file is not allowed</exception>
+    /// <exception cref="System.IO.PathTooLongException">The log file path length is too long</exception>
+    /// <exception cref="NotSupportedException">The log file path format is invalid</exception>
     private DateTime? LogFileDateModified(string dcsFolder)
     {
         const string logFolderName = "Logs";
