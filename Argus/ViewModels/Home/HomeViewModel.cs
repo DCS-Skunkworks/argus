@@ -42,6 +42,9 @@ public partial class HomeViewModel(
     [ObservableProperty]
     public partial ResourceKey Version { get; set; }
 
+    [ObservableProperty]
+    public partial string? DcsBiosVersion { get; set; }
+
     public bool IsUpdatesChecking => UpdatesState == UpdatesState.Checking;
 
     public bool IsUpToDate => UpdatesState == UpdatesState.UpToDate;
@@ -61,7 +64,7 @@ public partial class HomeViewModel(
 
     public bool CanRetryUpdate => IsUpdateFailed && _updateError is { CanRetry: true };
 
-    public bool CanReport => IsUpdateFailed && _updateError is { CanRetry: false };
+    public bool CanReport => IsUpdateFailed && _updateError is { CanReport: true };
 
     public bool IsExportLuaInvalid =>
         IsUpdateFailed && _updateError is { IsExportLuaInvalid: true };
@@ -94,8 +97,6 @@ public partial class HomeViewModel(
 
     public string? LatestVersion => _release?.TagName;
 
-    public string? InstalledVersion => VersionName.Text(_installed);
-
     private GithubReleaseResponse? _release;
     private BiosVersion? _installed;
     private bool _isInstalled;
@@ -118,34 +119,7 @@ public partial class HomeViewModel(
             return;
         }
 
-        State = DcsBiosState.Checking;
-
-        BiosVersion? current = null;
-        var installed = true;
-
-        try
-        {
-            current = await installer.GetCurrentVersion(path);
-            Show(DcsBiosState.Installed, VersionName.Key(current));
-        }
-        catch (FileNotFoundException)
-        {
-            Show(DcsBiosState.NotFound, HomeKeys.Status_NotInstalled);
-            installed = false;
-        }
-        catch (Exception e) when (e is FileFormatException or FormatException)
-        {
-            Show(DcsBiosState.Installed, CommonKeys.Bios_Version_Unknown);
-        }
-        catch (Exception)
-        {
-            // todo: handle other cases?
-            Show(DcsBiosState.NotFound, HomeKeys.Status_NotInstalled);
-            installed = false;
-        }
-
-        _isInstalled = installed;
-        _installed = current;
+        (_isInstalled, _installed) = await ShowDcsBios(path);
         RefreshUpdates();
         if (_isInstalled)
         {
@@ -186,9 +160,24 @@ public partial class HomeViewModel(
         catch (AssetNotFoundException)
         {
             FailUpdate(
-                new UpdateError(CommonKeys.Error_NoFile_Title, CommonKeys.Error_NoFile_Text, false)
+                new UpdateError(
+                    CommonKeys.Error_NoFile_Title,
+                    CommonKeys.Error_NoFile_Text,
+                    CanRetry: false,
+                    CanReport: true
+                )
             );
-
+            return;
+        }
+        catch (DownloadFailedException)
+        {
+            FailUpdate(
+                new UpdateError(
+                    CommonKeys.Error_Download_Title,
+                    CommonKeys.Error_Download_Text,
+                    CanRetry: true
+                )
+            );
             return;
         }
         catch (Exception)
@@ -196,11 +185,11 @@ public partial class HomeViewModel(
             FailUpdate(
                 new UpdateError(
                     CommonKeys.Error_Download_Title,
-                    CommonKeys.Error_Download_Text,
-                    true
+                    CommonKeys.Error_Unknown_Text,
+                    CanRetry: true,
+                    CanReport: true
                 )
             );
-
             return;
         }
 
@@ -208,26 +197,48 @@ public partial class HomeViewModel(
         try
         {
             await installer.Install(downloadPath, Location!);
-            _isUpdating = false;
-            await LoadCommand.ExecuteAsync(null);
         }
-        catch (FormatException)
+        catch (FileFormatException)
         {
             FailUpdate(
                 new UpdateError(
                     CommonKeys.Error_ExportLua_Title,
                     CommonKeys.Error_ExportLua_Text,
-                    true,
+                    CanRetry: true,
                     IsExportLuaInvalid: true
                 )
             );
+            await ShowDcsBios(Location!);
+            return;
+        }
+        catch (Exception e) when (e is FileNotFoundException or InvalidDataException)
+        {
+            FailUpdate(
+                new UpdateError(
+                    CommonKeys.Error_Install_Title,
+                    CommonKeys.Error_Install_Text,
+                    CanRetry: true
+                )
+            );
+            await ShowDcsBios(Location!);
+            return;
         }
         catch (Exception)
         {
             FailUpdate(
-                new UpdateError(CommonKeys.Error_Install_Title, CommonKeys.Error_Install_Text, true)
+                new UpdateError(
+                    CommonKeys.Error_Install_Title,
+                    CommonKeys.Error_Unknown_Text,
+                    CanRetry: true,
+                    CanReport: true
+                )
             );
+            await ShowDcsBios(Location!);
+            return;
         }
+
+        _isUpdating = false;
+        await LoadCommand.ExecuteAsync(null);
     }
 
     [RelayCommand]
@@ -240,6 +251,29 @@ public partial class HomeViewModel(
     private Task OpenScriptsFolder()
     {
         return folderService.OpenFolder(options.ApplicationOptions.Bios.DcsScriptsPath!);
+    }
+
+    private async Task<(bool IsInstalled, BiosVersion? Version)> ShowDcsBios(string path)
+    {
+        State = DcsBiosState.Checking;
+
+        try
+        {
+            var version = await installer.GetCurrentVersion(path);
+            DcsBiosVersion = VersionName.Text(version);
+            Show(DcsBiosState.Installed, VersionName.Key(version));
+            return (true, version);
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            Show(DcsBiosState.NotFound, HomeKeys.Status_NotInstalled);
+            return (false, null);
+        }
+        catch (Exception)
+        {
+            Show(DcsBiosState.Installed, CommonKeys.Bios_Version_Unknown);
+            return (true, null);
+        }
     }
 
     private void Show(DcsBiosState state, ResourceKey version)
@@ -340,7 +374,6 @@ public partial class HomeViewModel(
         OnPropertyChanged(nameof(CanCheck));
         OnPropertyChanged(nameof(UpdateLabel));
         OnPropertyChanged(nameof(LatestVersion));
-        OnPropertyChanged(nameof(InstalledVersion));
     }
 }
 
@@ -367,5 +400,6 @@ public record UpdateError(
     ResourceKey Title,
     ResourceKey Text,
     bool CanRetry,
+    bool CanReport = false,
     bool IsExportLuaInvalid = false
 );

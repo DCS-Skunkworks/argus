@@ -68,7 +68,7 @@
                   <TextBlock.Text>
                     <l:Localize Key="{Binding Version}">
                       <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
-                      <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
+                      <l:Argument Name="installedBiosVersion" Value="{Binding DcsBiosVersion}" />
                     </l:Localize>
                   </TextBlock.Text>
                 </TextBlock>
@@ -188,7 +188,6 @@
                   <TextBlock.Text>
                     <l:Localize Key="{Binding UpdatesTitle}">
                       <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
-                      <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
                     </l:Localize>
                   </TextBlock.Text>
                 </TextBlock>
@@ -200,7 +199,7 @@
                   <TextBlock.Text>
                     <l:Localize Key="{Binding UpdatesText}">
                       <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
-                      <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
+                      <l:Argument Name="installedBiosVersion" Value="{Binding DcsBiosVersion}" />
                     </l:Localize>
                   </TextBlock.Text>
                 </TextBlock>
@@ -215,7 +214,6 @@
                 <ui:AppProgressBar.Label>
                   <l:Localize Key="{Binding ProgressLabel}">
                     <l:Argument Name="latestBiosVersion" Value="{Binding LatestVersion}" />
-                    <l:Argument Name="installedBiosVersion" Value="{Binding InstalledVersion}" />
                   </l:Localize>
                 </ui:AppProgressBar.Label>
               </ui:AppProgressBar>

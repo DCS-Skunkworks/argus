@@ -93,6 +93,9 @@
     <data name="Error_Install_Text" xml:space="preserve">
         <value>Le fichier téléchargé est introuvable. Réessayez pour le télécharger à nouveau.</value>
     </data>
+    <data name="Error_Unknown_Text" xml:space="preserve">
+        <value>Une erreur est survenue. Réessayez ou signalez le problème.</value>
+    </data>
     <data name="Bios_Version_Stable" xml:space="preserve">
         <value>{installedBiosVersion}</value>
     </data>

@@ -105,14 +105,11 @@ public partial class SettingsViewModel(
         {
             await installer.GetCurrentVersion(path);
         }
-        catch (FileNotFoundException)
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
             installed = false;
         }
-        catch (Exception)
-        {
-            // todo: handle
-        }
+        catch (Exception) { }
 
         IsInstalled = installed;
     }
@@ -161,17 +158,18 @@ public partial class SettingsViewModel(
         }
 
         IsUninstallFailed = false;
+        var isFailed = false;
         try
         {
             await installer.Uninstall(options.ApplicationOptions.Bios.DcsBiosPath!);
         }
         catch (Exception)
         {
-            IsUninstallFailed = true;
-            return;
+            isFailed = true;
         }
 
         await LoadCommand.ExecuteAsync(null);
+        IsUninstallFailed = isFailed;
     }
 
     [RelayCommand]

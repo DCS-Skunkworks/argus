@@ -114,10 +114,7 @@ public partial class SetupViewModel(
             {
                 version = await installer.GetCurrentVersion(DcsBiosPath);
             }
-            catch (Exception)
-            {
-                // todo: handle
-            }
+            catch (Exception) { }
 
             ShowReady(version);
         }
@@ -141,6 +138,20 @@ public partial class SetupViewModel(
 
     private async Task Check(string dcsPath)
     {
+        BiosVersion? current = null;
+
+        var isInstalled = true;
+
+        try
+        {
+            current = await installer.GetCurrentVersion(DcsBiosPath);
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            isInstalled = false;
+        }
+        catch (Exception) { }
+
         if (!IsChecking(dcsPath))
         {
             return;
@@ -150,23 +161,6 @@ public partial class SetupViewModel(
         if (!IsChecking(dcsPath))
         {
             return;
-        }
-
-        BiosVersion? current = null;
-
-        var isInstalled = true;
-
-        try
-        {
-            current = await installer.GetCurrentVersion(DcsBiosPath);
-        }
-        catch (FileNotFoundException)
-        {
-            isInstalled = false;
-        }
-        catch (Exception)
-        {
-            // todo: handle
         }
 
         var update = new UpdateResponse(current?.Version, release);

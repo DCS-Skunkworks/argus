@@ -92,14 +92,11 @@ public partial class SetupFindDcsViewModel(
         {
             await installer.GetCurrentVersion(new BiosOptions { DcsPath = path }.DcsBiosPath!);
         }
-        catch (FileNotFoundException)
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
             isInstalled = false;
         }
-        catch (Exception)
-        {
-            // todo: handle
-        }
+        catch (Exception) { }
 
         return new DcsFolder(path, isInstalled, isRecommended);
     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Argus.Localization;
@@ -10,6 +11,7 @@ using CommunityToolkit.Mvvm.Input;
 using RentADeveloper.ResXLocalization;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
+using Services.Exceptions;
 
 namespace Argus.ViewModels.Setup;
 
@@ -146,13 +148,12 @@ public partial class SetupInstallViewModel(
                     CommonKeys.Error_NoFile_Title,
                     CommonKeys.Error_NoFile_Text,
                     check,
-                    true
+                    CanReport: true
                 )
             );
-
             return false;
         }
-        catch (Exception)
+        catch (DownloadFailedException)
         {
             Fail(
                 new InstallError(
@@ -161,7 +162,18 @@ public partial class SetupInstallViewModel(
                     retry
                 )
             );
-
+            return false;
+        }
+        catch (Exception)
+        {
+            Fail(
+                new InstallError(
+                    CommonKeys.Error_Download_Title,
+                    CommonKeys.Error_Unknown_Text,
+                    retry,
+                    CanReport: true
+                )
+            );
             return false;
         }
 
@@ -171,7 +183,7 @@ public partial class SetupInstallViewModel(
             await installer.Install(downloadPath, dcsBiosPath);
             return true;
         }
-        catch (FormatException)
+        catch (FileFormatException)
         {
             Fail(
                 new InstallError(
@@ -182,13 +194,24 @@ public partial class SetupInstallViewModel(
                 )
             );
         }
-        catch (Exception)
+        catch (Exception e) when (e is FileNotFoundException or InvalidDataException)
         {
             Fail(
                 new InstallError(
                     CommonKeys.Error_Install_Title,
                     CommonKeys.Error_Install_Text,
                     retry
+                )
+            );
+        }
+        catch (Exception)
+        {
+            Fail(
+                new InstallError(
+                    CommonKeys.Error_Install_Title,
+                    CommonKeys.Error_Unknown_Text,
+                    retry,
+                    CanReport: true
                 )
             );
         }

@@ -73,7 +73,7 @@
         <value>This release can't be installed</value>
     </data>
     <data name="Error_NoFile_Text" xml:space="preserve">
-        <value>DCS-BIOS {latestBiosVersion} has no file to install yet. Try again in a few minutes. If it still doesn't work, report an issue.</value>
+        <value>DCS-BIOS {latestBiosVersion} has no file to install yet. Try again in a few minutes. If it still doesn't work, report the issue.</value>
     </data>
     <data name="Error_Download_Title" xml:space="preserve">
         <value>The download failed</value>
@@ -92,6 +92,9 @@
     </data>
     <data name="Error_Install_Text" xml:space="preserve">
         <value>The downloaded file is missing. Try again to download it.</value>
+    </data>
+    <data name="Error_Unknown_Text" xml:space="preserve">
+        <value>An error occurred. Try again or report the issue.</value>
     </data>
     <data name="Bios_Version_Stable" xml:space="preserve">
         <value>{installedBiosVersion}</value>
