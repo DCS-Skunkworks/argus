@@ -2,12 +2,15 @@
 using System.Threading;
 using System.Threading.Tasks;
 using DcsBios.Communicator;
+using Microsoft.Extensions.Logging;
 
 namespace Services.Bios.Client;
 
-internal class BiosClient(DcsBios.Communicator.IBiosClient client, BiosListener listener)
-    : IBiosClient,
-        IDisposable
+internal class BiosClient(
+    DcsBios.Communicator.IBiosClient client,
+    BiosListener listener,
+    ILogger<BiosClient> log
+) : IBiosClient, IDisposable
 {
     public event EventHandler<BiosPacket<string>>? OnStringReceive;
     public event EventHandler<BiosPacket<int>>? OnIntegerReceive;
@@ -69,17 +72,24 @@ internal class BiosClient(DcsBios.Communicator.IBiosClient client, BiosListener 
             OnDcsBiosConnected?.Invoke(this, EventArgs.Empty);
         }
 
-        DebounceBiosStatusEvents(_noRecentDataWindow, () =>
+        try
         {
-            State = IBiosClient.ConnectionState.AwaitingData;
-            OnDcsBiosNoRecentData?.Invoke(this, EventArgs.Empty);
-
-            DebounceBiosStatusEvents(_lostConnectionWindow, () =>
+            DebounceBiosStatusEvents(_noRecentDataWindow, () =>
             {
-                State = IBiosClient.ConnectionState.ConnectionLost;
-                OnDcsBiosConnectionLost?.Invoke(this, EventArgs.Empty);
+                State = IBiosClient.ConnectionState.AwaitingData;
+                OnDcsBiosNoRecentData?.Invoke(this, EventArgs.Empty);
+
+                DebounceBiosStatusEvents(_lostConnectionWindow, () =>
+                {
+                    State = IBiosClient.ConnectionState.ConnectionLost;
+                    OnDcsBiosConnectionLost?.Invoke(this, EventArgs.Empty);
+                });
             });
-        });
+        }
+        catch (TaskCanceledException e)
+        {
+            log.LogWarning(e, "debounce task canceled");
+        }
     }
 
     public void ReceiveAircraftChangedEvent(
@@ -97,25 +107,47 @@ internal class BiosClient(DcsBios.Communicator.IBiosClient client, BiosListener 
     public void ReceiveMissionEndEvent(object? sender, EventArgs args)
     {
         State = IBiosClient.ConnectionState.Disconnected;
-        _statusDebounceCts?.Cancel();
+        CancelDebounceToken();
         OnDcsBiosDisconnected?.Invoke(this, EventArgs.Empty);
     }
 
+    private void CancelDebounceToken()
+    {
+        try
+        {
+            _statusDebounceCts?.Cancel();
+        }
+        catch (Exception e)
+        {
+            log.LogWarning(e, "error while canceling debounce token");
+        }
+    }
+
+    /// <exception cref="TaskCanceledException"></exception>
     private void DebounceBiosStatusEvents(in TimeSpan window, Action onSuccess)
     {
         // debounce status calls, so that we only trigger status change events when no event has been received
-        _statusDebounceCts?.Cancel();
+        CancelDebounceToken();
         _statusDebounceCts = new CancellationTokenSource();
-        Task.Delay(window, _statusDebounceCts.Token)
-            .ContinueWith(
-                t =>
-                {
-                    if (t.IsCompletedSuccessfully)
+
+        try
+        {
+            Task.Delay(window, _statusDebounceCts.Token)
+                .ContinueWith(
+                    t =>
                     {
-                        onSuccess();
-                    }
-                },
-                TaskScheduler.Default
-            );
+                        if (t.IsCompletedSuccessfully)
+                        {
+                            onSuccess();
+                        }
+                    },
+                    TaskScheduler.Default
+                );
+        }
+        catch (Exception e)
+        {
+            // swallow, doesn't matter
+            log.LogWarning(e, "exception while debouncing bios status event");
+        }
     }
 }

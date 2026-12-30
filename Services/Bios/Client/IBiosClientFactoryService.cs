@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using DcsBios.Communicator.Configuration;
 
@@ -40,6 +41,7 @@ public interface IBiosClientFactoryService
     /// </summary>
     /// <param name="server">The server configuration to use</param>
     /// <param name="configurations">The DCS-BIOS aircraft configurations</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the server type is unsupported</exception>
     Core.Result<CreateStatus, IBiosClient> Create(
         in Server server,
         in IEnumerable<IAircraftBiosConfiguration> configurations

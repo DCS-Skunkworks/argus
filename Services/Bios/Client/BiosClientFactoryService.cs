@@ -22,7 +22,10 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
         return server.Type switch
         {
             Server.ServerType.Udp => MakeUdpClient(server, configurations),
-            _ => throw new ArgumentOutOfRangeException(),
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(server),
+                $"{nameof(Server.ServerType)} not supported"
+            ),
         };
     }
 
@@ -45,7 +48,7 @@ public class BiosClientFactoryService(ILoggerFactory loggerFactory) : IBiosClien
             listener.RegisterConfiguration(config);
         }
 
-        var udpClient = new BiosClient(client, listener);
+        var udpClient = new BiosClient(client, listener, loggerFactory.CreateLogger<BiosClient>());
 
         listener.OnStringDataReceived += udpClient.ReceiveStringData;
         listener.OnIntDataReceived += udpClient.ReceiveIntegerData;
