@@ -10,10 +10,6 @@ using Microsoft.Extensions.Logging;
 using Services.Bios.Installer.Github;
 using Services.Exceptions;
 using Testably.Abstractions;
-using CurrentVersionResult = Services.Core.Result<
-    Services.Bios.Installer.CurrentVersionStatus,
-    Services.Bios.Installer.BiosVersion
->;
 
 namespace Services.Bios.Installer;
 
@@ -35,18 +31,23 @@ public class BiosInstallerService(
     }
 
     /// <inheritdoc/>
-    public async Task<CurrentVersionResult> GetCurrentVersion(string dcsBiosPath)
+    public async Task<BiosVersion> GetCurrentVersion(string dcsBiosPath)
     {
         var configFilePath = Environment.ExpandEnvironmentVariables(
             fileSystem.Path.Combine(dcsBiosPath, BiosConfigFileName)
         );
 
-        if (!fileSystem.File.Exists(configFilePath))
+        IAsyncEnumerable<string> biosConfigLines;
+
+        try
         {
-            return CurrentVersionResult.Fail(CurrentVersionStatus.ConfigFileNotFound);
+            biosConfigLines = fileSystem.File.ReadLinesAsync(configFilePath);
+        }
+        catch (SecurityException e)
+        {
+            throw new UnauthorizedAccessException("unable to open config file", e);
         }
 
-        var biosConfigLines = fileSystem.File.ReadLinesAsync(configFilePath);
         var versionLine = await biosConfigLines
             .Select(l => l.Trim())
             .Select(l => BiosConfigVersionMatcher.Match(l))
@@ -54,7 +55,7 @@ public class BiosInstallerService(
 
         if (versionLine is null)
         {
-            return CurrentVersionResult.Fail(CurrentVersionStatus.VersionLineNotFound);
+            throw new FileFormatException(BiosConfigFileName, "version line not found");
         }
 
         var currentVersion = versionLine.Groups[1].Value;
@@ -71,9 +72,15 @@ public class BiosInstallerService(
             versionType = VersionType.Local;
         }
 
-        return Version.TryParse(currentVersion, out var v)
-            ? CurrentVersionResult.Success(new BiosVersion(v, versionType))
-            : CurrentVersionResult.Fail(CurrentVersionStatus.InvalidVersion);
+        try
+        {
+            var v = Version.Parse(currentVersion);
+            return new BiosVersion(v, versionType);
+        }
+        catch (OverflowException e)
+        {
+            throw new FormatException("invalid version format", e);
+        }
     }
 
     /// <inheritdoc/>

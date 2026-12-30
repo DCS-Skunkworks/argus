@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Services.Bios.Installer.Github;
-using Services.Core;
 using Services.Exceptions;
 
 namespace Services.Bios.Installer;
@@ -21,7 +20,15 @@ public interface IBiosInstallerService
     /// Gets the currently-installed DCS-BIOS version.
     /// </summary>
     /// <param name="dcsBiosPath">The path of the user's DCS-BIOS install</param>
-    Task<Result<CurrentVersionStatus, BiosVersion>> GetCurrentVersion(string dcsBiosPath);
+    /// <exception cref="DirectoryNotFoundException">The <paramref name="dcsBiosPath"/> directory was not found</exception>
+    /// <exception cref="FileNotFoundException">The config file was not found</exception>
+    /// <exception cref="PathTooLongException">The path to the config file was too long</exception>
+    /// <exception cref="UnauthorizedAccessException">The user is unable to read the config file</exception>
+    /// <exception cref="IOException"></exception>
+    /// <exception cref="FileFormatException">The config file did not contain a version line</exception>
+    /// <exception cref="OperationCanceledException"></exception>
+    /// <exception cref="FormatException">The format of the version in the config file was invalid</exception>
+    Task<BiosVersion> GetCurrentVersion(string dcsBiosPath);
 
     /// <summary>
     /// Downloads a DCS-BIOS release from GitHub.
@@ -66,7 +73,7 @@ public interface IBiosInstallerService
 /// </summary>
 /// <param name="Version">The base version number</param>
 /// <param name="Type">The release type</param>
-public record BiosVersion(System.Version Version, VersionType Type);
+public record BiosVersion(Version Version, VersionType Type);
 
 /// <summary>
 /// A type of DCS-BIOS version.
@@ -87,32 +94,6 @@ public enum VersionType
     /// Local git clone setup.
     /// </summary>
     Local,
-}
-
-/// <summary>
-/// The status of fetching the current version.
-/// </summary>
-public enum CurrentVersionStatus
-{
-    /// <summary>
-    /// The version was fetched successfully.
-    /// </summary>
-    Success,
-
-    /// <summary>
-    /// The provided DCS-BIOS path does not contain a config file.
-    /// </summary>
-    ConfigFileNotFound,
-
-    /// <summary>
-    /// The DCS-BIOS config file does not contain a version line.
-    /// </summary>
-    VersionLineNotFound,
-
-    /// <summary>
-    /// Failed to parse the version in the DCS-BIOS config file.
-    /// </summary>
-    InvalidVersion,
 }
 
 /// <summary>

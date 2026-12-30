@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using Argus.Localization;
 using Argus.Options;
@@ -98,8 +99,22 @@ public partial class SettingsViewModel(
             return;
         }
 
-        var current = await installer.GetCurrentVersion(path);
-        IsInstalled = current.Status != CurrentVersionStatus.ConfigFileNotFound;
+        var installed = true;
+
+        try
+        {
+            await installer.GetCurrentVersion(path);
+        }
+        catch (FileNotFoundException)
+        {
+            installed = false;
+        }
+        catch (Exception)
+        {
+            // todo: handle
+        }
+
+        IsInstalled = installed;
     }
 
     [RelayCommand]

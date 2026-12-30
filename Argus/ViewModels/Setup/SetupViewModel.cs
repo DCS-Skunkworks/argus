@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Threading.Tasks;
 using Argus.Models;
 using Argus.Options;
@@ -106,7 +108,18 @@ public partial class SetupViewModel(
         IsInstalling = true;
         if (await Install.Run(DcsBiosPath, InstallDcsBiosCommand, ContinueCommand))
         {
-            ShowReady((await installer.GetCurrentVersion(DcsBiosPath)).Data);
+            BiosVersion? version = null;
+
+            try
+            {
+                version = await installer.GetCurrentVersion(DcsBiosPath);
+            }
+            catch (Exception)
+            {
+                // todo: handle
+            }
+
+            ShowReady(version);
         }
 
         IsInstalling = false;
@@ -128,7 +141,6 @@ public partial class SetupViewModel(
 
     private async Task Check(string dcsPath)
     {
-        var current = await installer.GetCurrentVersion(DcsBiosPath);
         if (!IsChecking(dcsPath))
         {
             return;
@@ -140,8 +152,24 @@ public partial class SetupViewModel(
             return;
         }
 
-        var isInstalled = current.Status != CurrentVersionStatus.ConfigFileNotFound;
-        var update = new UpdateResponse(current.Data?.Version, release);
+        BiosVersion? current = null;
+
+        var isInstalled = true;
+
+        try
+        {
+            current = await installer.GetCurrentVersion(DcsBiosPath);
+        }
+        catch (FileNotFoundException)
+        {
+            isInstalled = false;
+        }
+        catch (Exception)
+        {
+            // todo: handle
+        }
+
+        var update = new UpdateResponse(current?.Version, release);
         if (
             release is null
             || update.Status == UpdateResponse.UpdateStatus.UnableToFetchLatestVersion
@@ -149,7 +177,7 @@ public partial class SetupViewModel(
         {
             if (isInstalled)
             {
-                ShowReady(current.Data);
+                ShowReady(current);
             }
             else
             {
@@ -161,15 +189,15 @@ public partial class SetupViewModel(
             Install.Confirm(release);
         }
         else if (
-            current.Data is { Type: VersionType.Stable }
+            current is { Type: VersionType.Stable }
             && update.Status == UpdateResponse.UpdateStatus.InstalledLatestVersion
         )
         {
-            ShowReady(current.Data);
+            ShowReady(current);
         }
         else
         {
-            Install.ShowAlreadyInstalled(release, current.Data);
+            Install.ShowAlreadyInstalled(release, current);
         }
     }
 

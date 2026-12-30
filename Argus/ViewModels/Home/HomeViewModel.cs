@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using Argus.Localization;
 using Argus.Models;
@@ -10,6 +11,7 @@ using CommunityToolkit.Mvvm.Input;
 using RentADeveloper.ResXLocalization;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
+using Services.Exceptions;
 
 namespace Argus.ViewModels.Home;
 
@@ -117,23 +119,33 @@ public partial class HomeViewModel(
         }
 
         State = DcsBiosState.Checking;
-        var current = await installer.GetCurrentVersion(path);
-        switch (current.Status)
+
+        BiosVersion? current = null;
+        var installed = true;
+
+        try
         {
-            case CurrentVersionStatus.Success:
-                Show(DcsBiosState.Installed, VersionName.Key(current.Data));
-                break;
-            case CurrentVersionStatus.ConfigFileNotFound:
-                Show(DcsBiosState.NotFound, HomeKeys.Status_NotInstalled);
-                break;
-            case CurrentVersionStatus.VersionLineNotFound:
-            case CurrentVersionStatus.InvalidVersion:
-                Show(DcsBiosState.Installed, CommonKeys.Bios_Version_Unknown);
-                break;
+            current = await installer.GetCurrentVersion(path);
+            Show(DcsBiosState.Installed, VersionName.Key(current));
+        }
+        catch (FileNotFoundException)
+        {
+            Show(DcsBiosState.NotFound, HomeKeys.Status_NotInstalled);
+            installed = false;
+        }
+        catch (Exception e) when (e is FileFormatException or FormatException)
+        {
+            Show(DcsBiosState.Installed, CommonKeys.Bios_Version_Unknown);
+        }
+        catch (Exception)
+        {
+            // todo: handle other cases?
+            Show(DcsBiosState.NotFound, HomeKeys.Status_NotInstalled);
+            installed = false;
         }
 
-        _isInstalled = current.Status != CurrentVersionStatus.ConfigFileNotFound;
-        _installed = current.Data;
+        _isInstalled = installed;
+        _installed = current;
         RefreshUpdates();
         if (_isInstalled)
         {

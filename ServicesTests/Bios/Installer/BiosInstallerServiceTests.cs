@@ -33,10 +33,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, biosVersion) = await service.GetCurrentVersion(InstallDir(fs));
+        var biosVersion = await service.GetCurrentVersion(InstallDir(fs));
 
-        Assert.Equal(CurrentVersionStatus.Success, status);
-        Assert.Equal(installedVersion, biosVersion!.Version.ToString());
+        Assert.Equal(installedVersion, biosVersion.Version.ToString());
         Assert.Equal(VersionType.Stable, biosVersion.Type);
     }
 
@@ -54,10 +53,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, biosVersion) = await service.GetCurrentVersion(InstallDir(fs));
+        var biosVersion = await service.GetCurrentVersion(InstallDir(fs));
 
-        Assert.Equal(CurrentVersionStatus.Success, status);
-        Assert.Equal(installedVersion, biosVersion!.Version.ToString());
+        Assert.Equal(installedVersion, biosVersion.Version.ToString());
         Assert.Equal(VersionType.Local, biosVersion.Type);
     }
 
@@ -75,10 +73,9 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, biosVersion) = await service.GetCurrentVersion(InstallDir(fs));
+        var biosVersion = await service.GetCurrentVersion(InstallDir(fs));
 
-        Assert.Equal(CurrentVersionStatus.Success, status);
-        Assert.Equal("2026.12.18", biosVersion!.Version.ToString());
+        Assert.Equal("2026.12.18", biosVersion.Version.ToString());
         Assert.Equal(VersionType.Nightly, biosVersion.Type);
     }
 
@@ -102,27 +99,13 @@ public class BiosInstallerServiceTests
             new NullLogger<BiosInstallerService>()
         );
 
-        var (status1, version1) = await service.GetCurrentVersion(folder1Name);
+        var version1 = await service.GetCurrentVersion(folder1Name);
 
-        Assert.Multiple(
-            () => Assert.Equal(CurrentVersionStatus.Success, status1),
-            () =>
-                Assert.Equal(
-                    new BiosVersion(new Version(folder1Version), VersionType.Stable),
-                    version1
-                )
-        );
+        Assert.Equal(new BiosVersion(new Version(folder1Version), VersionType.Stable), version1);
 
-        var (status2, version2) = await service.GetCurrentVersion(folder2Name);
+        var version2 = await service.GetCurrentVersion(folder2Name);
 
-        Assert.Multiple(
-            () => Assert.Equal(CurrentVersionStatus.Success, status2),
-            () =>
-                Assert.Equal(
-                    new BiosVersion(new Version(folder2Version), VersionType.Stable),
-                    version2
-                )
-        );
+        Assert.Equal(new BiosVersion(new Version(folder2Version), VersionType.Stable), version2);
     }
 
     [Fact]
@@ -136,10 +119,10 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, version) = await service.GetCurrentVersion(InstallDir(fs));
 
-        Assert.Equal(CurrentVersionStatus.ConfigFileNotFound, status);
-        Assert.Null(version);
+        await Assert.ThrowsAsync<FileNotFoundException>(() =>
+            service.GetCurrentVersion(InstallDir(fs))
+        );
     }
 
     [Fact]
@@ -157,10 +140,10 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, version) = await service.GetCurrentVersion(InstallDir(fs));
 
-        Assert.Equal(CurrentVersionStatus.VersionLineNotFound, status);
-        Assert.Null(version);
+        await Assert.ThrowsAsync<FileFormatException>(() =>
+            service.GetCurrentVersion(InstallDir(fs))
+        );
     }
 
     [Fact]
@@ -177,10 +160,8 @@ public class BiosInstallerServiceTests
             fs,
             new NullLogger<BiosInstallerService>()
         );
-        var (status, version) = await service.GetCurrentVersion(InstallDir(fs));
 
-        Assert.Equal(CurrentVersionStatus.InvalidVersion, status);
-        Assert.Null(version);
+        await Assert.ThrowsAsync<FormatException>(() => service.GetCurrentVersion(InstallDir(fs)));
     }
 
     #endregion

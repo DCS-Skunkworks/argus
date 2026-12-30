@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Argus.Localization;
@@ -85,14 +86,22 @@ public partial class SetupFindDcsViewModel(
 
     private async Task<DcsFolder> Describe(string path, bool isRecommended)
     {
-        var result = await installer.GetCurrentVersion(
-            new BiosOptions { DcsPath = path }.DcsBiosPath!
-        );
-        return new DcsFolder(
-            path,
-            result.Status != CurrentVersionStatus.ConfigFileNotFound,
-            isRecommended
-        );
+        var isInstalled = true;
+
+        try
+        {
+            await installer.GetCurrentVersion(new BiosOptions { DcsPath = path }.DcsBiosPath!);
+        }
+        catch (FileNotFoundException)
+        {
+            isInstalled = false;
+        }
+        catch (Exception)
+        {
+            // todo: handle
+        }
+
+        return new DcsFolder(path, isInstalled, isRecommended);
     }
 }
 
