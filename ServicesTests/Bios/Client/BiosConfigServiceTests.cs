@@ -1,5 +1,4 @@
-﻿using DcsBios.Communicator.Configuration;
-using Microsoft.Extensions.Logging.Abstractions;
+﻿using Microsoft.Extensions.Logging.Abstractions;
 using Services.Bios.Client;
 
 namespace ArgusTests.Bios.Client;
@@ -18,9 +17,8 @@ public class BiosConfigServiceTests
 
         var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration(configPath);
+        var data = await reader.ReloadConfiguration(configPath);
 
-        Assert.Equal(ReloadConfigurationStatus.Success, status);
         Assert.NotNull(data);
         // collection order can vary
         Assert.Equal(new List<string> { "A-10C", "CommonData" }.Order(), data.GetModules().Order());
@@ -51,11 +49,10 @@ public class BiosConfigServiceTests
 
         var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration(configPath);
+        var data = await reader.ReloadConfiguration(configPath);
 
         // commondata is invalid
 
-        Assert.Equal(ReloadConfigurationStatus.Success, status);
         Assert.NotNull(data);
         Assert.Equal(["A-10C"], data.GetModules());
         Assert.Equal(
@@ -79,9 +76,9 @@ public class BiosConfigServiceTests
 
         var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration(configPath);
-
-        Assert.Equal(ReloadConfigurationStatus.AircraftAliasesNotFound, status);
+        await Assert.ThrowsAsync<AircraftAliasesNotFoundException>(() =>
+            reader.ReloadConfiguration(configPath)
+        );
     }
 
     [Fact]
@@ -94,9 +91,9 @@ public class BiosConfigServiceTests
 
         var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration(configPath);
-
-        Assert.Equal(ReloadConfigurationStatus.ModulesNotFound, status);
+        await Assert.ThrowsAsync<ModulesNotFoundException>(() =>
+            reader.ReloadConfiguration(configPath)
+        );
     }
 
     [Fact]
@@ -109,9 +106,9 @@ public class BiosConfigServiceTests
 
         var reader = new BiosConfigService(NullLoggerFactory.Instance);
 
-        var (status, data) = await reader.ReloadConfiguration(configPath);
-
-        Assert.Equal(ReloadConfigurationStatus.ModulesNotFound, status);
+        await Assert.ThrowsAsync<ModulesNotFoundException>(() =>
+            reader.ReloadConfiguration(configPath)
+        );
     }
 
     #endregion

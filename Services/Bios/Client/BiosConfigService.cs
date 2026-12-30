@@ -1,12 +1,7 @@
-﻿using System;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Threading.Tasks;
 using DcsBios.Communicator.Configuration;
 using Microsoft.Extensions.Logging;
-using ReloadConfigurationResult = Services.Core.Result<
-    Services.Bios.Client.ReloadConfigurationStatus,
-    Services.Bios.Client.IBiosConfiguration
->;
 
 namespace Services.Bios.Client;
 
@@ -27,40 +22,16 @@ public class BiosConfigService(ILoggerFactory loggerFactory) : IBiosConfigServic
     }
 
     /// <inheritdoc/>
-    public async Task<ReloadConfigurationResult> ReloadConfiguration(
-        string dcsBiosConfigurationPath
-    )
+    public async Task<IBiosConfiguration> ReloadConfiguration(string dcsBiosConfigurationPath)
     {
-        IAircraftBiosConfiguration[] configurations;
-
-        try
-        {
-            configurations = await AircraftBiosConfiguration.AllConfigurations(
+        IAircraftBiosConfiguration[] configurations =
+            await AircraftBiosConfiguration.AllConfigurations(
                 "AircraftAliases.json",
                 loggerFactory.CreateLogger<AircraftBiosConfiguration>(),
                 dcsBiosConfigurationPath
             );
-        }
-        catch (JsonException e)
-        {
-            _log.LogError(e, "Exception occurred while reading dcs-bios configuration");
-            return ReloadConfigurationResult.Fail(ReloadConfigurationStatus.Exception);
-        }
 
-        var buildResult = BiosConfiguration.Build(configurations);
-
-        return buildResult switch
-        {
-            (BuildStatus.Success, { } data) => ReloadConfigurationResult.Success(
-                _biosConfiguration = data
-            ),
-            (BuildStatus.ControlsNotFound, _) => ReloadConfigurationResult.Fail(
-                ReloadConfigurationStatus.ModulesNotFound
-            ),
-            (BuildStatus.AliasesNotFound, _) => ReloadConfigurationResult.Fail(
-                ReloadConfigurationStatus.AircraftAliasesNotFound
-            ),
-            _ => throw new Exception("Invalid switch result"),
-        };
+        _biosConfiguration = BiosConfiguration.Build(configurations);
+        return _biosConfiguration;
     }
 }

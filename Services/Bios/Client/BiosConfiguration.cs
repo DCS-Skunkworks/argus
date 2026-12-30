@@ -3,10 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using DcsBios.Communicator.Configuration;
-using BuildResult = Services.Core.Result<
-    Services.Bios.Client.BuildStatus,
-    Services.Bios.Client.BiosConfiguration
->;
 
 namespace Services.Bios.Client;
 
@@ -28,7 +24,9 @@ internal class BiosConfiguration : IBiosConfiguration
         _aliases = aliases;
     }
 
-    internal static BuildResult Build(IAircraftBiosConfiguration[] configurations)
+    /// <exception cref="ModulesNotFoundException"></exception>
+    /// <exception cref="AircraftAliasesNotFoundException"></exception>
+    internal static BiosConfiguration Build(IAircraftBiosConfiguration[] configurations)
     {
         Dictionary<ControlKey, BiosControl> controls = [];
         Dictionary<string, HashSet<string>> aliases = [];
@@ -56,22 +54,20 @@ internal class BiosConfiguration : IBiosConfiguration
 
         if (controls.Count == 0)
         {
-            return BuildResult.Fail(BuildStatus.ControlsNotFound);
+            throw new ModulesNotFoundException("no modules were found");
         }
 
         if (aliases.Count == 0)
         {
-            return BuildResult.Fail(BuildStatus.AliasesNotFound);
+            throw new AircraftAliasesNotFoundException();
         }
 
-        return BuildResult.Success(
-            new BiosConfiguration(
-                configurations,
-                controls.ToFrozenDictionary(),
-                aliases
-                    .ToDictionary(kvp => kvp.Key, IReadOnlySet<string> (kvp) => kvp.Value)
-                    .ToFrozenDictionary()
-            )
+        return new BiosConfiguration(
+            configurations,
+            controls.ToFrozenDictionary(),
+            aliases
+                .ToDictionary(kvp => kvp.Key, IReadOnlySet<string> (kvp) => kvp.Value)
+                .ToFrozenDictionary()
         );
     }
 

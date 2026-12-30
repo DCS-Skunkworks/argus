@@ -103,15 +103,20 @@ public partial class HomeServerViewModel(
         await CloseClient();
         State = ServerState.Checking;
         var path = options.ApplicationOptions.Bios.DcsBiosConfigurationPath!;
-        var configuration = await Task.Run(() => configService.ReloadConfiguration(path));
-        if (cancellationToken.IsCancellationRequested)
+        IBiosConfiguration data;
+
+        try
         {
+            data = await Task.Run(() => configService.ReloadConfiguration(path), cancellationToken);
+        }
+        catch (Exception)
+        {
+            State = ServerState.FilesNotFound;
             return;
         }
 
-        if (configuration is not { Status: ReloadConfigurationStatus.Success, Data: { } data })
+        if (cancellationToken.IsCancellationRequested)
         {
-            State = ServerState.FilesNotFound;
             return;
         }
 
