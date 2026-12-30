@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging.Abstractions;
 using Services.Bios.Installer;
 using Services.Bios.Installer.Github;
+using Services.Exceptions;
 using Testably.Abstractions;
 using Testably.Abstractions.Testing;
 
@@ -564,7 +565,7 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        await Assert.ThrowsAsync<FormatException>(() =>
+        await Assert.ThrowsAsync<FileFormatException>(() =>
             service.Install(biosZipFile, InstallDir(fs))
         );
     }
@@ -947,7 +948,7 @@ public class BiosInstallerServiceTests
             TestContext.Current.CancellationToken
         );
 
-        await Assert.ThrowsAsync<FormatException>(() => service.Uninstall(InstallDir(fs)));
+        await Assert.ThrowsAsync<FileFormatException>(() => service.Uninstall(InstallDir(fs)));
     }
 
     #endregion

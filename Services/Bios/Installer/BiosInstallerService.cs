@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Services.Bios.Installer.Github;
+using Services.Exceptions;
 using Testably.Abstractions;
 using CurrentVersionResult = Services.Core.Result<
     Services.Bios.Installer.CurrentVersionStatus,
@@ -230,7 +231,7 @@ public class BiosInstallerService(
     }
 
     /// <exception cref="OperationCanceledException"></exception>
-    /// <exception cref="FormatException">The Export.lua format was invalid</exception>
+    /// <exception cref="FileFormatException">The Export.lua format was invalid</exception>
     /// <exception cref="DirectoryNotFoundException"></exception>
     /// <exception cref="UnauthorizedAccessException"></exception>
     /// <exception cref="PathTooLongException"></exception>
@@ -287,7 +288,7 @@ public class BiosInstallerService(
                 if (end < i)
                 {
                     log.LogError("invalid export.lua format, aborting update");
-                    throw new FormatException("invalid export.lua format");
+                    throw new FileFormatException("Export.lua", "invalid export.lua format");
                 }
 
                 i = end;

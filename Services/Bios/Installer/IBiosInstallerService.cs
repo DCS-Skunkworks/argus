@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Services.Bios.Installer.Github;
 using Services.Core;
+using Services.Exceptions;
 
 namespace Services.Bios.Installer;
 
@@ -44,7 +45,7 @@ public interface IBiosInstallerService
     /// <exception cref="IOException"></exception>
     /// <exception cref="InvalidDataException"><paramref name="dcsBiosFile"/> could not be read as a zip file</exception>
     /// <exception cref="OperationCanceledException"></exception>
-    /// <exception cref="FormatException">The Export.lua format was invalid</exception>
+    /// <exception cref="FileFormatException">The Export.lua format was invalid</exception>
     Task Install(string dcsBiosFile, string installDcsBiosPath);
 
     /// <summary>
@@ -53,7 +54,7 @@ public interface IBiosInstallerService
     /// <param name="dcsBiosPath">The DCS-BIOS path to uninstall</param>
     /// <exception cref="PathTooLongException">The file path was too long</exception>
     /// <exception cref="UnauthorizedAccessException">The user does not have permissions to delete the provided folder</exception>
-    /// <exception cref="FormatException">The Export.lua format was invalid</exception>
+    /// <exception cref="FileFormatException">The Export.lua format was invalid</exception>
     /// <exception cref="OperationCanceledException"></exception>
     /// <exception cref="IOException"></exception>
     /// <exception cref="NotSupportedException"><paramref name="dcsBiosPath"/> format is invalid</exception>
