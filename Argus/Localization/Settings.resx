@@ -90,4 +90,19 @@
     <data name="Language_Text" xml:space="preserve">
         <value>App display language.</value>
     </data>
+    <data name="Privacy_Title" xml:space="preserve">
+        <value>Privacy</value>
+    </data>
+    <data name="Telemetry_Text" xml:space="preserve">
+        <value>Versions, DCS modules used and errors help us find and fix problems.</value>
+    </data>
+    <data name="TelemetryId_Label" xml:space="preserve">
+        <value>Telemetry ID</value>
+    </data>
+    <data name="TelemetryId_Text" xml:space="preserve">
+        <value>A random ID sent with the data. It doesn't contain anything about you or your PC.</value>
+    </data>
+    <data name="TelemetryId_Generate" xml:space="preserve">
+        <value>Generate new ID</value>
+    </data>
 </root>

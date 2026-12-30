@@ -31,6 +31,7 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
         if (await Read() is { } data)
         {
             _options = data;
+            await SaveMissingTelemetryId();
         }
         else
         {
@@ -57,7 +58,21 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
     private async Task LoadDefaultOptions()
     {
         _options = new ApplicationOptions();
-        await Save(_ => { });
+        await Save(AddTelemetryId);
+    }
+
+    private async Task SaveMissingTelemetryId()
+    {
+        if (_options.TelemetryId is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            await Save(AddTelemetryId);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     public async Task Save(Action<ApplicationOptions> changeOptions)
@@ -81,7 +96,7 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
                 fileSystem.File.Move(FilePath, NewBackupLocation());
             }
 
-            await Save(_ => { });
+            await Save(AddTelemetryId);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -90,6 +105,11 @@ public class OptionsService(IFileSystem fileSystem, string saveDirectory) : IWri
 
         IsFailed = false;
         return true;
+    }
+
+    private static void AddTelemetryId(ApplicationOptions options)
+    {
+        options.TelemetryId ??= Guid.NewGuid();
     }
 
     private string NewBackupLocation()

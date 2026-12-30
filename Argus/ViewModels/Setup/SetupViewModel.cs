@@ -125,7 +125,11 @@ public partial class SetupViewModel(
     [RelayCommand]
     private async Task OpenArgus()
     {
-        await options.Save(o => o.CompletedSetupVersion = ApplicationOptions.CurrentSetupVersion);
+        await options.Save(o =>
+        {
+            o.CompletedSetupVersion = ApplicationOptions.CurrentSetupVersion;
+            o.IsTelemetryEnabled = Ready.IsTelemetryEnabled;
+        });
         OnPropertyChanged(nameof(CanCancel));
         IsOpen = false;
     }

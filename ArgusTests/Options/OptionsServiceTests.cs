@@ -33,6 +33,7 @@ public class OptionsServiceTests
             Theme = Theme.Dark,
             CheckForBiosUpdates = false,
             CheckForAppUpdates = false,
+            TelemetryId = Guid.NewGuid(),
         };
 
         await fs.File.WriteAllTextAsync(
@@ -53,8 +54,52 @@ public class OptionsServiceTests
     {
         var options = await NewOptionsService();
 
-        Assert.Equivalent(new ApplicationOptions(), options.ApplicationOptions);
+        var expected = new ApplicationOptions
+        {
+            TelemetryId = options.ApplicationOptions.TelemetryId,
+        };
+        Assert.Equivalent(expected, options.ApplicationOptions);
         Assert.False(options.IsFailed);
+    }
+
+    [Fact]
+    public async Task Load_NewOptions_SavesTelemetryId()
+    {
+        var fs = new MockFileSystem();
+        var os = await NewOptionsService(fs);
+
+        var reloaded = await NewOptionsService(fs);
+
+        Assert.NotNull(os.ApplicationOptions.TelemetryId);
+        Assert.Equal(os.ApplicationOptions.TelemetryId, reloaded.ApplicationOptions.TelemetryId);
+    }
+
+    [Fact]
+    public async Task Load_OptionsWithoutTelemetryId_SavesNewId()
+    {
+        var fs = new MockFileSystem();
+        await WriteSettings(fs, """{"Theme":2}""");
+        var os = await NewOptionsService(fs);
+
+        var reloaded = await NewOptionsService(fs);
+
+        Assert.NotNull(os.ApplicationOptions.TelemetryId);
+        Assert.Equal(os.ApplicationOptions.TelemetryId, reloaded.ApplicationOptions.TelemetryId);
+        Assert.Equal(Theme.Dark, reloaded.ApplicationOptions.Theme);
+    }
+
+    [Fact]
+    public async Task Load_UnsavableTelemetryId_KeepsIdInMemory()
+    {
+        const string contents = """{"Theme":2}""";
+        var fs = new MockFileSystem();
+        await WriteSettings(fs, contents);
+        fs.WithDrive(d => d.SetTotalSize(contents.Length));
+
+        var os = await NewOptionsService(fs);
+
+        Assert.NotNull(os.ApplicationOptions.TelemetryId);
+        Assert.False(os.IsFailed);
     }
 
     [Fact]
@@ -65,7 +110,11 @@ public class OptionsServiceTests
 
         var os = await NewOptionsService(fs);
 
-        var expected = new ApplicationOptions { Theme = Theme.Dark };
+        var expected = new ApplicationOptions
+        {
+            Theme = Theme.Dark,
+            TelemetryId = os.ApplicationOptions.TelemetryId,
+        };
         Assert.Equivalent(expected, os.ApplicationOptions);
     }
 
@@ -121,7 +170,9 @@ public class OptionsServiceTests
         Assert.Equal([contents], await ReadBackups(fs));
         var reloaded = await NewOptionsService(fs);
         Assert.False(reloaded.IsFailed);
-        Assert.Equivalent(new ApplicationOptions(), reloaded.ApplicationOptions);
+        Assert.NotNull(os.ApplicationOptions.TelemetryId);
+        var expected = new ApplicationOptions { TelemetryId = os.ApplicationOptions.TelemetryId };
+        Assert.Equivalent(expected, reloaded.ApplicationOptions);
     }
 
     [Fact]
@@ -138,7 +189,9 @@ public class OptionsServiceTests
         Assert.False(os.IsFailed);
         var reloaded = await NewOptionsService(fs);
         Assert.False(reloaded.IsFailed);
-        Assert.Equivalent(new ApplicationOptions(), reloaded.ApplicationOptions);
+        Assert.NotNull(os.ApplicationOptions.TelemetryId);
+        var expected = new ApplicationOptions { TelemetryId = os.ApplicationOptions.TelemetryId };
+        Assert.Equivalent(expected, reloaded.ApplicationOptions);
     }
 
     [Fact]

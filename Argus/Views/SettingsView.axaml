@@ -279,6 +279,77 @@
             </Border>
           </StackPanel>
         </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <ui:AppIcon
+                Width="20"
+                Height="20"
+                Path="/Assets/Icons/shield.svg"
+                TextElement.Foreground="{DynamicResource ColorTextLink}"
+              />
+              <TextBlock
+                Classes="h3"
+                Text="{l:Localize {x:Static res:SettingsKeys.Privacy_Title}}"
+              />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="32" Margin="0,16">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock
+                  Classes="label"
+                  Text="{l:Localize {x:Static res:CommonKeys.Telemetry_Label}}"
+                />
+                <TextBlock
+                  Classes="small"
+                  Text="{l:Localize {x:Static res:SettingsKeys.Telemetry_Text}}"
+                  TextWrapping="Wrap"
+                  Foreground="{DynamicResource ColorTextMuted}"
+                />
+              </StackPanel>
+              <ui:AppToggleSwitch
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                IsChecked="{Binding IsTelemetryEnabled}"
+                AutomationProperties.Name="{l:Localize {x:Static res:CommonKeys.Telemetry_Label}}"
+              />
+            </Grid>
+            <Border BorderBrush="{DynamicResource ColorBorderSubtle}" BorderThickness="0,1,0,0">
+              <Grid ColumnDefinitions="2*,3*" ColumnSpacing="32" Margin="0,16">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                  <TextBlock
+                    Classes="label"
+                    Text="{l:Localize {x:Static res:SettingsKeys.TelemetryId_Label}}"
+                  />
+                  <TextBlock
+                    Classes="small"
+                    Text="{l:Localize {x:Static res:SettingsKeys.TelemetryId_Text}}"
+                    TextWrapping="Wrap"
+                    Foreground="{DynamicResource ColorTextMuted}"
+                  />
+                </StackPanel>
+                <Grid
+                  Grid.Column="1"
+                  ColumnDefinitions="*,Auto"
+                  ColumnSpacing="12"
+                  VerticalAlignment="Center"
+                >
+                  <ui:AppTextBox
+                    Classes="path"
+                    IsReadOnly="True"
+                    Text="{Binding TelemetryId, Mode=OneWay}"
+                    AutomationProperties.Name="{l:Localize {x:Static res:SettingsKeys.TelemetryId_Label}}"
+                  />
+                  <ui:AppButton
+                    Grid.Column="1"
+                    Content="{l:Localize {x:Static res:SettingsKeys.TelemetryId_Generate}}"
+                    IconPath="/Assets/Icons/refresh-cw.svg"
+                    Command="{Binding GenerateTelemetryIdCommand}"
+                  />
+                </Grid>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Border>
       </StackPanel>
     </Grid>
   </StackPanel>

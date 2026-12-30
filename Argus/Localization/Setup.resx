@@ -60,4 +60,7 @@
     <data name="Ready_Text" xml:space="preserve">
         <value>Start a mission in DCS and DCS-BIOS will start sending data.</value>
     </data>
+    <data name="Ready_Telemetry_Text" xml:space="preserve">
+        <value>We collect technical data like versions, DCS modules used and errors to help find and fix problems.</value>
+    </data>
 </root>

@@ -63,5 +63,27 @@
         </StackPanel>
       </Grid>
     </Border>
+    <Border Classes="card">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock
+            Classes="label"
+            Text="{l:Localize {x:Static res:CommonKeys.Telemetry_Label}}"
+          />
+          <TextBlock
+            Classes="small"
+            Text="{l:Localize {x:Static res:SetupKeys.Ready_Telemetry_Text}}"
+            TextWrapping="Wrap"
+            Foreground="{DynamicResource ColorTextMuted}"
+          />
+        </StackPanel>
+        <ui:AppToggleSwitch
+          Grid.Column="1"
+          VerticalAlignment="Center"
+          IsChecked="{Binding IsTelemetryEnabled}"
+          AutomationProperties.Name="{l:Localize {x:Static res:CommonKeys.Telemetry_Label}}"
+        />
+      </Grid>
+    </Border>
   </StackPanel>
 </UserControl>

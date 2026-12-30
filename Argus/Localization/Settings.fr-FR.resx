@@ -90,4 +90,19 @@
     <data name="Language_Text" xml:space="preserve">
         <value>Langue de l'interface.</value>
     </data>
+    <data name="Privacy_Title" xml:space="preserve">
+        <value>Confidentialité</value>
+    </data>
+    <data name="Telemetry_Text" xml:space="preserve">
+        <value>Les versions, les modules DCS utilisés et les erreurs nous aident à identifier et à résoudre les problèmes.</value>
+    </data>
+    <data name="TelemetryId_Label" xml:space="preserve">
+        <value>ID de télémétrie</value>
+    </data>
+    <data name="TelemetryId_Text" xml:space="preserve">
+        <value>Un ID aléatoire envoyé avec les données. Il ne contient aucune information sur vous ou votre PC.</value>
+    </data>
+    <data name="TelemetryId_Generate" xml:space="preserve">
+        <value>Générer un nouvel ID</value>
+    </data>
 </root>

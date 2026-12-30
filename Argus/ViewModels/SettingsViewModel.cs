@@ -69,6 +69,18 @@ public partial class SettingsViewModel(
         SaveCheckForAppUpdatesCommand.Execute(value);
     }
 
+    [ObservableProperty]
+    public partial bool IsTelemetryEnabled { get; set; } =
+        options.ApplicationOptions.IsTelemetryEnabled;
+
+    partial void OnIsTelemetryEnabledChanged(bool value)
+    {
+        SaveIsTelemetryEnabledCommand.Execute(value);
+    }
+
+    [ObservableProperty]
+    public partial Guid? TelemetryId { get; set; } = options.ApplicationOptions.TelemetryId;
+
     public string InstalledAppVersion => $"v{appUpdates.InstalledVersion}";
 
     [ObservableProperty]
@@ -93,6 +105,8 @@ public partial class SettingsViewModel(
     private async Task Load()
     {
         IsUninstallFailed = false;
+        IsTelemetryEnabled = options.ApplicationOptions.IsTelemetryEnabled;
+        TelemetryId = options.ApplicationOptions.TelemetryId;
         if (options.ApplicationOptions.Bios.DcsBiosPath is not { } path)
         {
             IsInstalled = false;
@@ -173,6 +187,13 @@ public partial class SettingsViewModel(
     }
 
     [RelayCommand]
+    private Task GenerateTelemetryId()
+    {
+        TelemetryId = Guid.NewGuid();
+        return options.Save(o => o.TelemetryId = TelemetryId);
+    }
+
+    [RelayCommand]
     private Task SaveCheckForBiosUpdates(bool value)
     {
         return options.Save(o => o.CheckForBiosUpdates = value);
@@ -182,6 +203,12 @@ public partial class SettingsViewModel(
     private Task SaveCheckForAppUpdates(bool value)
     {
         return options.Save(o => o.CheckForAppUpdates = value);
+    }
+
+    [RelayCommand]
+    private Task SaveIsTelemetryEnabled(bool value)
+    {
+        return options.Save(o => o.IsTelemetryEnabled = value);
     }
 
     [RelayCommand]

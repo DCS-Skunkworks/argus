@@ -13,6 +13,9 @@ public partial class SetupReadyViewModel : ViewModelBase
     [ObservableProperty]
     public partial string DcsBiosPath { get; set; } = "";
 
+    [ObservableProperty]
+    public partial bool IsTelemetryEnabled { get; set; }
+
     public ResourceKey VersionKey => VersionName.Key(Version);
 
     public string? InstalledVersion => VersionName.Text(Version);
@@ -21,5 +24,6 @@ public partial class SetupReadyViewModel : ViewModelBase
     {
         Version = version;
         DcsBiosPath = dcsBiosPath;
+        IsTelemetryEnabled = true;
     }
 }

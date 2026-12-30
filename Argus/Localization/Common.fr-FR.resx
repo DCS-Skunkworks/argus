@@ -108,4 +108,7 @@
     <data name="Bios_Version_Unknown" xml:space="preserve">
         <value>Version inconnue</value>
     </data>
+    <data name="Telemetry_Label" xml:space="preserve">
+        <value>Envoyer les données d'utilisation et les erreurs</value>
+    </data>
 </root>
