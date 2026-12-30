@@ -7,7 +7,7 @@
     <PublishAot>true</PublishAot>
     <ApplicationIcon>Assets/logo.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
-    <Version>0.1.0-alpha.5</Version>
+    <Version>0.1.0</Version>
     <Description>Companion and manager for DCS-BIOS</Description>
     <Company>DCS Skunkworks</Company>
     <AssemblyVersion>0.1.0</AssemblyVersion>
