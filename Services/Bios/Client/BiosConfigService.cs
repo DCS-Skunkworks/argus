@@ -1,5 +1,4 @@
-﻿using System.Text.Json;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using DcsBios.Communicator.Configuration;
 using Microsoft.Extensions.Logging;
 

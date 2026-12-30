@@ -24,7 +24,6 @@
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="NetSparkleUpdater.UI.Avalonia" Version="4.0.0-preview20261129002" />
-    <PackageVersion Include="PostHog" Version="2.34.1" />
     <PackageVersion Include="ResXLocalization.Avalonia" Version="2.1.0" />
     <PackageVersion Include="ResXLocalization.MessageFormat" Version="2.1.0" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />

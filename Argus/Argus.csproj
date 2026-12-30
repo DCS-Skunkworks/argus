@@ -55,7 +55,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
     <PackageReference Include="NetSparkleUpdater.UI.Avalonia" />
-    <PackageReference Include="PostHog" />
     <PackageReference Include="ResXLocalization.Avalonia" />
     <PackageReference Include="ResXLocalization.MessageFormat" />
     <PackageReference Include="Serilog.Extensions.Logging" />
