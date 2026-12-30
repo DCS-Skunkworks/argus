@@ -55,8 +55,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
     <PackageReference Include="NetSparkleUpdater.UI.Avalonia" />
-    <PackageReference Include="OpenTelemetry" />
-    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="PostHog" />
     <PackageReference Include="ResXLocalization.Avalonia" />
     <PackageReference Include="ResXLocalization.MessageFormat" />

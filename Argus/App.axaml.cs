@@ -14,9 +14,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using OpenTelemetry.Exporter;
-using OpenTelemetry.Logs;
-using OpenTelemetry.Resources;
 using PostHog;
 using Serilog;
 using Services.Bios.Client;
@@ -61,31 +58,6 @@ public partial class App : Application
                         .WriteTo.File(filePath, rollingInterval: RollingInterval.Day)
                         .CreateLogger()
                 );
-
-            b.AddOpenTelemetry(l =>
-            {
-                l.SetResourceBuilder(
-                    ResourceBuilder
-                        .CreateDefault()
-                        .AddService(
-                            "argus",
-                            serviceVersion: Assembly
-                                .GetExecutingAssembly()
-                                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-                                ?.InformationalVersion
-                        )
-                );
-
-                l.IncludeFormattedMessage = true;
-                l.IncludeScopes = true;
-
-                l.AddOtlpExporter(o =>
-                {
-                    o.Endpoint = new Uri("https://eu.i.posthog.com/i/v1/logs");
-                    o.Protocol = OtlpExportProtocol.HttpProtobuf;
-                    o.Headers = $"Authorization=Bearer {PosthogProjectToken}";
-                });
-            });
         });
 
         var posthog = new PostHogClient(
