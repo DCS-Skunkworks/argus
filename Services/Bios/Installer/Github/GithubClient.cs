@@ -31,7 +31,7 @@ public class GithubClient(HttpClient client, ILogger<GithubClient> log) : IGithu
         {
             // probably a github rate limit. we'll just skip for now
             // network can also be offline
-            log.LogError("exception fetching latest version from github: {Exception}", ex);
+            log.LogError(ex, "exception fetching latest version from github");
             return null;
         }
     }
@@ -48,7 +48,7 @@ public class GithubClient(HttpClient client, ILogger<GithubClient> log) : IGithu
         {
             // probably a github rate limit. we'll just skip for now
             // network can also be offline
-            log.LogError("exception downloading release from github: {Exception}", ex);
+            log.LogError(ex, "exception downloading release from github");
             return null;
         }
     }
